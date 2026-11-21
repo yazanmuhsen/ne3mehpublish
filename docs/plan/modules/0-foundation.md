@@ -1,6 +1,6 @@
 # Module 0 — Foundation (brief)
 
-Branch: `module/0-foundation` · Status: brief approved 2026-11-21 (incl. Q-08, Q-09) · STEPs A–D built 2026-11-21 (user approved running B–D without stopping) · PR text: [0-foundation-pr.md](0-foundation-pr.md)
+Branch: `module/0-foundation` · Status: brief approved 2026-11-21 (incl. Q-08, Q-09) · STEPs A–D built and CI green 2026-11-22 (user approved running B–D without stopping) · PR text: [0-foundation-pr.md](0-foundation-pr.md)
 Sources read:
 - **DR:** CLAUDE.md; Developer Requirements v2.0 (2026-11-09) Part I, Part III and §2.12 BIA. Also §2.1 (login/status rules), §2.3 and §2.5 (AI interface) and §2.8 (device tokens), where the foundation touches them.
 - **SD:** System Design v1.2 (2026-11-15), used where DR is silent: §1.4, §3.1 ED-01..22, §6, §10, §12.3, §13. Q-08 asks whether it becomes an official source.

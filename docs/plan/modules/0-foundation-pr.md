@@ -49,6 +49,7 @@ Shared backend core, auth base, Flutter shell (2.12 BIA) and CI. Brief: [0-found
 ## Tests
 - **Backend:** 119 pytest tests on real PostgreSQL 16, all passing, also on the `docker compose` database with the default `.env`. Races use two connections (conditional update, SKIP LOCKED); time rules move the core clock.
 - **Mobile:** 38 Flutter tests against MockRepository, all passing; `flutter analyze` clean.
+- **CI (GitHub Actions):** green on `module/0-foundation`: the backend job (alembic upgrade on an empty DB + pytest) and the mobile job (flutter analyze + flutter test).
 - **Live check (web):** the web build of the same app, run against the real backend, logged in as the seeded admin, pending and donator accounts, flipped Arabic RTL ↔ English LTR, and returned to login with the localized message when the account was suspended mid-session.
 - **Live check (Android):** on the Android 16 emulator (Pixel 7, API 36), the debug build ran against the backend on the `docker compose` database. The seeded admin landed on the English Administrator home and the seeded charity on the Arabic RTL charity home; the welcome language switch flipped the layout.
 
@@ -56,6 +57,5 @@ Shared backend core, auth base, Flutter shell (2.12 BIA) and CI. Brief: [0-found
 None. Q-04 (the field codes) was answered from `openapi.yaml` plus one team decision (`INVALID_FORMAT`). Q-10 (a JSON body over 64 KB) is 400 `VALIDATION_ERROR`, and the limit is built.
 
 ## Not yet verified
-- The GitHub Actions run: there is no remote yet.
 - iOS: needs a Mac with Xcode.
 - A physical phone (only the emulator so far).
