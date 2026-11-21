@@ -19,7 +19,7 @@ Not supplied: the Module 2.1–2.5 files, Project Decisions & Standards, and SD'
 - **500:** `SERVER_ERROR`
 - **503:** `SERVICE_UNAVAILABLE`
 
-The values of `fields[].code` are still open (Q-04).
+`fields[].code` values: `FIELD_REQUIRED`, `LENGTH_INVALID`, `VALUE_OUT_OF_RANGE`, `INVALID_FORMAT` (Q-04, answered).
 
 ## 1. Purpose
 
@@ -192,9 +192,4 @@ None sent by the foundation. The outbox is the transport 2.8 will use. Device-to
 Dev-only passwords live in `backend/.env.example` / seed file; status logs are written as SYSTEM.
 
 ## 13. Open questions (also in docs/plan/questions.md)
-Answered from the supplied files: Q-01, Q-02, Q-03, Q-05, Q-06, Q-07, and part of Q-04.
-
-Still open:
-- **Q-04** (`fields[].code` values): doesn't block STEP A. Validation errors return `VALIDATION_ERROR` with each field's name, and the field codes stay TODO constants until `openapi.yaml` is supplied.
-- **Q-08:** add SD and FRS to CLAUDE.md §2 as sources?
-- **Q-09:** settings table shape and where kg per meal lives.
+All answered (see questions.md): Q-01..Q-03 and Q-05..Q-07 from the supplied files, Q-04 from `openapi.yaml` plus one team decision (`INVALID_FORMAT`), and Q-08..Q-10 by the user. None is open.

@@ -11,7 +11,7 @@ Paths: `b/` = `backend/`, `m/` = `mobile/`. Tests: backend `b/tests/â€¦::test_â€
 | GR-01 | 0 | BUILT | b/app/core/permissions.py, b/app/core/auth/service.py, m/lib/core/router.dart, m/lib/features/auth/screens/status_screen.dart | b/tests/core/test_permissions.py::test_gr_01_*, test_auth.py::test_gr_01_*; m/test/auth_flow_test.dart (pending/rejected status screen), core_test.dart (GR-01 routing rules) | |
 | GR-02 | 0 | BUILT | b/app/core/permissions.py | b/tests/core/test_permissions.py::test_gr_02_* (one per step + order) | |
 | GR-03 | 0 | BUILT | b/app/core/permissions.py (authenticate, lock_account_for_update) | test_auth.py::test_gr_03_*, test_ac_ovam_38_* | |
-| GR-04 | 0 | BUILT | b/app/core/errors.py, b/app/main.py, m/lib/core/api/api_exception.dart | test_errors.py::test_gr_04_*; m/test/core_test.dart (GR-04 error parsing) | field codes provisional (Q-04) |
+| GR-04 | 0 | BUILT | b/app/core/errors.py, b/app/core/body_limit.py, b/app/main.py, m/lib/core/api/api_exception.dart | test_errors.py::test_gr_04_*, test_sd_13_4_*; m/test/core_test.dart (GR-04 error parsing) | field codes per Q-04; 64 KB limit per Q-10 |
 | GR-05 | 0 | BUILT | b/app/core/clock.py | test_core_misc.py::test_gr_05_* | |
 | GR-06 | 0 | BUILT | b/app/core/db.py (unit_of_work, lock_in_order) | test_core_misc.py::test_gr_06_* | |
 | GR-07 | 0 | BUILT | b/app/core/jobs/*, b/app/core/db.py (after_commit), b/app/worker.py | test_jobs.py::test_gr_07_*, test_core_misc.py::test_gr_07_* | |

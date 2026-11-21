@@ -21,7 +21,15 @@ Auth: `Authorization: Bearer <token>` (opaque, stored as SHA-256 on the server; 
 | 413 / 415 | `FILE_TOO_LARGE` / `FILE_TYPE_NOT_ALLOWED` |
 | 500 / 503 | `SERVER_ERROR` / `SERVICE_UNAVAILABLE` (nothing was changed) |
 
-`fields[].code` values (`REQUIRED`, `TOO_SHORT`, `TOO_LONG`, `OUT_OF_RANGE`, `INVALID_FORMAT`) are **provisional** until Q-04 is answered.
+Generic `fields[].code` values (Q-04):
+- `FIELD_REQUIRED`: missing
+- `LENGTH_INVALID`: too short or too long
+- `VALUE_OUT_OF_RANGE`: a number outside its range
+- `INVALID_FORMAT`: wrong type or format
+
+Modules add their own business field codes, e.g. `START_IN_PAST`. Field paths follow openapi.yaml: `collection_windows[1].end_time`.
+
+JSON request bodies are limited to 64 KB (SD §13.4). A larger body gets 400 `VALIDATION_ERROR` with no `fields` (Q-10). Multipart uploads are exempt; their files are limited to 5 MB (GR-12).
 
 ## GR-02 check order (every endpoint)
 

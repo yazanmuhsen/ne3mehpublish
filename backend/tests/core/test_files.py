@@ -90,7 +90,7 @@ def test_gr_12_over_5_mb_refused_while_receiving(upload_client, store):
 
 def test_gr_12_missing_file_is_validation_error(upload_client):
     r = upload_client.post("/api/v1/_files/image", data={"other": "x"})
-    assert r.status_code == 400 and r.json()["error"]["fields"] == [{"field": "file", "code": "REQUIRED"}]
+    assert r.status_code == 400 and r.json()["error"]["fields"] == [{"field": "file", "code": "FIELD_REQUIRED"}]
 
 
 def test_gr_12_failed_transaction_leaves_no_file_and_no_row(upload_client, store):

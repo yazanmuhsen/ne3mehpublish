@@ -37,16 +37,17 @@ class ErrorCode(StrEnum):
 
 
 class FieldCode(StrEnum):
-    """Values of `fields[].code`.
+    """Generic values of `fields[].code` (Q-04, answered).
 
-    PROVISIONAL — Q-04 is open: the real list is in System Design `openapi.yaml`, which was not
-    supplied. Replace these when it arrives; the app maps unknown field codes to a generic message.
+    FIELD_REQUIRED and LENGTH_INVALID come from SD openapi.yaml (FieldError), VALUE_OUT_OF_RANGE
+    from DR PFR-AIDM-04. INVALID_FORMAT is a team decision (Q-04): no spec names a code for a value
+    of the wrong type or format. Business field codes (START_IN_PAST, WEIGHTS_TOTAL_INVALID, …)
+    are raised by their modules.
     """
 
-    REQUIRED = "REQUIRED"
-    TOO_SHORT = "TOO_SHORT"
-    TOO_LONG = "TOO_LONG"
-    OUT_OF_RANGE = "OUT_OF_RANGE"
+    FIELD_REQUIRED = "FIELD_REQUIRED"
+    LENGTH_INVALID = "LENGTH_INVALID"
+    VALUE_OUT_OF_RANGE = "VALUE_OUT_OF_RANGE"
     INVALID_FORMAT = "INVALID_FORMAT"
 
 
@@ -155,25 +156,29 @@ def error_response(error: AppError) -> JSONResponse:
 # ---- validation -> fields -------------------------------------------------------------
 
 _PYDANTIC_TYPE_TO_FIELD_CODE: dict[str, FieldCode] = {
-    "missing": FieldCode.REQUIRED,
-    "string_too_short": FieldCode.TOO_SHORT,
-    "too_short": FieldCode.TOO_SHORT,
-    "string_too_long": FieldCode.TOO_LONG,
-    "too_long": FieldCode.TOO_LONG,
-    "greater_than": FieldCode.OUT_OF_RANGE,
-    "greater_than_equal": FieldCode.OUT_OF_RANGE,
-    "less_than": FieldCode.OUT_OF_RANGE,
-    "less_than_equal": FieldCode.OUT_OF_RANGE,
+    "missing": FieldCode.FIELD_REQUIRED,
+    "string_too_short": FieldCode.LENGTH_INVALID,
+    "too_short": FieldCode.LENGTH_INVALID,
+    "string_too_long": FieldCode.LENGTH_INVALID,
+    "too_long": FieldCode.LENGTH_INVALID,
+    "greater_than": FieldCode.VALUE_OUT_OF_RANGE,
+    "greater_than_equal": FieldCode.VALUE_OUT_OF_RANGE,
+    "less_than": FieldCode.VALUE_OUT_OF_RANGE,
+    "less_than_equal": FieldCode.VALUE_OUT_OF_RANGE,
 }
 
 _LOCATION_PREFIXES = {"body", "query", "path", "header", "cookie"}
 
 
 def _field_name(loc: tuple[Any, ...]) -> str:
+    """Field path as SD openapi.yaml writes it, e.g. collection_windows[1].end_time."""
     parts = list(loc)
     if parts and parts[0] in _LOCATION_PREFIXES:
         parts = parts[1:]
-    return ".".join(str(p) for p in parts) or "body"
+    path = ""
+    for part in parts:
+        path += f"[{part}]" if isinstance(part, int) else (f".{part}" if path else str(part))
+    return path or "body"
 
 
 def _field_code(error_type: str) -> str:

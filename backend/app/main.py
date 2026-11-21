@@ -11,6 +11,7 @@ from sqlalchemy.exc import DBAPIError, OperationalError
 
 from app.api import health
 from app.core.auth import router as auth_router
+from app.core.body_limit import BodySizeLimit
 from app.core.errors import AppError, ErrorCode, error_response, install_error_handlers
 from app.core.logging import configure_logging, request_id_var
 from app.models import load_all_models
@@ -42,6 +43,8 @@ def create_app() -> FastAPI:
             request_id_var.reset(token)
         response.headers["X-Request-ID"] = rid
         return response
+
+    app.add_middleware(BodySizeLimit)  # SD §13.4: JSON bodies ≤ 64 KB (Q-10)
 
     api = APIRouter(prefix=API_PREFIX)
     api.include_router(health.router)

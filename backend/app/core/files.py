@@ -133,7 +133,7 @@ async def receive_upload(
     ctype, params = parse_options_header(request.headers.get("content-type", ""))
     boundary = params.get(b"boundary")
     if ctype != b"multipart/form-data" or not boundary:
-        raise AppError(ErrorCode.VALIDATION_ERROR, fields=[FieldError(field_name, FieldCode.REQUIRED)])
+        raise AppError(ErrorCode.VALIDATION_ERROR, fields=[FieldError(field_name, FieldCode.FIELD_REQUIRED)])
 
     declared = request.headers.get("content-length")
     if declared and declared.isdigit() and int(declared) > MAX_FILE_BYTES + _MULTIPART_OVERHEAD:
@@ -203,7 +203,7 @@ async def receive_upload(
 
     if state["files"] != 1 or state["size"] == 0:
         temp.unlink(missing_ok=True)
-        raise AppError(ErrorCode.VALIDATION_ERROR, fields=[FieldError(field_name, FieldCode.REQUIRED)])
+        raise AppError(ErrorCode.VALIDATION_ERROR, fields=[FieldError(field_name, FieldCode.FIELD_REQUIRED)])
     content_type = sniff_content_type(state["head"])
     if content_type not in ALLOWED_TYPES[kind]:
         temp.unlink(missing_ok=True)
