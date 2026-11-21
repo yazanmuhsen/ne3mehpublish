@@ -71,3 +71,5 @@ Without a backend: `flutter run --dart-define=USE_MOCK=true`.
 ## Machine requirements
 
 Docker Desktop and the Android emulator both need CPU virtualization turned on in the BIOS/UEFI (Intel VT-x or AMD SVM Mode) and WSL 2.
+
+Android builds need the Android SDK command-line tools, NDK 28.2.13676358 and a system image for the emulator. Install them from Android Studio (SDK Manager / Device Manager) or with `sdkmanager`. A Pixel 7 device on Android 16 (API 36, Google APIs x86_64) is the one tested.
