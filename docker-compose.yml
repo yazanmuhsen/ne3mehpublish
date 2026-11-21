@@ -1,0 +1,21 @@
+# Local development database. The app and worker run on the host (see README).
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ne3meh
+      POSTGRES_PASSWORD: ne3meh
+      POSTGRES_DB: ne3meh
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./backend/scripts/create-test-db.sql:/docker-entrypoint-initdb.d/01-create-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ne3meh -d ne3meh"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  db-data:

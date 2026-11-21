@@ -1,0 +1,58 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/l10n/formatters.dart';
+import '../../../core/l10n/language.dart';
+import '../../../core/widgets/settings_sheet.dart';
+import '../../../l10n/app_localizations.dart';
+import '../data/models.dart';
+import '../providers/auth_controller.dart';
+
+/// Home placeholder per role (admin / Donator / Receiver / Volunteer Provider).
+/// Modules replace the body with their real home content.
+class HomeScreen extends ConsumerWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final auth = ref.watch(authControllerProvider);
+    if (auth is! SignedIn) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    final account = auth.account;
+    final language = ref.watch(languageProvider);
+    final (title, icon) = switch ((account.role, account.orgType)) {
+      (Role.admin, _) => (l.homeAdminTitle, Icons.admin_panel_settings_outlined),
+      (_, OrgType.donator) => (l.homeDonatorTitle, Icons.storefront_outlined),
+      (_, OrgType.receiver) => (l.homeReceiverTitle, Icons.volunteer_activism_outlined),
+      (_, OrgType.volunteerProvider) => (l.homeVolunteerTitle, Icons.groups_outlined),
+      _ => (l.appTitle, Icons.home_outlined),
+    };
+
+    return Scaffold(
+      appBar: AppBar(title: Text(title, key: const Key('home-title')), actions: const [SettingsButton()]),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsetsDirectional.all(24),
+          children: [
+            Icon(icon, size: 56, color: theme.colorScheme.primary),
+            const SizedBox(height: 16),
+            // The organization name is shown as entered, never translated (GR-14).
+            Text(l.homeGreeting(account.name), style: theme.textTheme.headlineSmall),
+            const SizedBox(height: 8),
+            Text(l.todayIs(formatLongDate(DateTime.now(), language.name)), key: const Key('today')),
+            const SizedBox(height: 24),
+            Card(
+              child: Padding(
+                padding: const EdgeInsetsDirectional.all(16),
+                child: Text(l.homePlaceholder, style: theme.textTheme.bodyLarge),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

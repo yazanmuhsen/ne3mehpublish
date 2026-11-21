@@ -1,0 +1,53 @@
+"""FastAPI application: `uvicorn app.main:app`."""
+
+from __future__ import annotations
+
+import logging
+import uuid
+from collections.abc import Awaitable, Callable
+
+from fastapi import APIRouter, FastAPI, Request, Response
+from sqlalchemy.exc import DBAPIError, OperationalError
+
+from app.api import health
+from app.core.auth import router as auth_router
+from app.core.errors import AppError, ErrorCode, error_response, install_error_handlers
+from app.core.logging import configure_logging, request_id_var
+from app.models import load_all_models
+
+API_PREFIX = "/api/v1"  # GR-04
+log = logging.getLogger("ne3meh.api")
+
+
+def create_app() -> FastAPI:
+    configure_logging()
+    load_all_models()
+    app = FastAPI(title="Ne3meh API", version="0.1.0", openapi_url=f"{API_PREFIX}/openapi.json", docs_url=f"{API_PREFIX}/docs", redoc_url=None)
+    install_error_handlers(app)
+
+    @app.middleware("http")
+    async def request_context(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
+        rid = request.headers.get("x-request-id") or uuid.uuid4().hex
+        token = request_id_var.set(rid)
+        try:
+            response = await call_next(request)
+        except (OperationalError, DBAPIError) as exc:
+            # Database unreachable or connection lost: nothing was changed (System Design §10.3).
+            log.error("database unavailable", exc_info=exc, extra={"method": request.method, "path": request.url.path})
+            response = error_response(AppError(ErrorCode.SERVICE_UNAVAILABLE))
+        except Exception as exc:  # noqa: BLE001 — the user only ever receives a code
+            log.error("unhandled error", exc_info=exc, extra={"method": request.method, "path": request.url.path})
+            response = error_response(AppError(ErrorCode.SERVER_ERROR))
+        finally:
+            request_id_var.reset(token)
+        response.headers["X-Request-ID"] = rid
+        return response
+
+    api = APIRouter(prefix=API_PREFIX)
+    api.include_router(health.router)
+    api.include_router(auth_router.router)
+    app.include_router(api)
+    return app
+
+
+app = create_app()

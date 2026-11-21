@@ -44,3 +44,9 @@ Thumbs.db
 # Local uploads and logs
 backend/uploads/
 *.log
+
+# Backend local data
+backend/var/
+
+# Flutter generated localizations (flutter gen-l10n)
+mobile/lib/l10n/app_localizations*.dart

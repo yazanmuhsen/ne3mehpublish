@@ -8,8 +8,10 @@ Team: Yazan (backend lead), Zain (AI + backend), Salma (Flutter + backend). Thir
 ## 2. Sources of truth (in this order)
 1. docs/specs/Ne3meh_Developer_Requirements.md — the authority for every rule, number, status, field, error code and permission.
 2. docs/specs/Ne3meh_Module_2.x_*.md (modules 2.1–2.5) and Ne3meh_Project_Decisions_and_Standards.md — use ONLY where (1) is silent. If they disagree with (1), (1) wins.
-3. docs/contracts/<code>.md — the agreed API contract of a module. Code must match it.
-4. docs/plan/ — module briefs, questions.md, traceability.md.
+3. docs/specs/Ne3meh_System_Design.docx (v1.2) — error codes, HTTP statuses, table names, endpoint paths, engineering decisions ED-01..ED-22. Use ONLY where (1) and (2) are silent.
+4. docs/specs/Ne3meh_FRS_detailed.docx — original FRS, for intent only; superseded wherever (1) changed it.
+5. docs/contracts/<code>.md — the agreed API contract of a module. Code must match it.
+6. docs/plan/ — module briefs, questions.md, traceability.md.
 Part I of the Developer Requirements (P1–P6, GR-01..GR-16, §5 shared lists, §6 settings, §7 entities) applies to EVERY module.
 
 ## 3. Hard rules

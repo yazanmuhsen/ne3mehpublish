@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "module/**", "task/**"]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ne3meh
+          POSTGRES_PASSWORD: ne3meh
+          POSTGRES_DB: ne3meh
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ne3meh -d ne3meh"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      ENV: test
+      DATABASE_URL: postgresql+psycopg://ne3meh:ne3meh@localhost:5432/ne3meh
+      TEST_DATABASE_URL: postgresql+psycopg://ne3meh:ne3meh@localhost:5432/ne3meh_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Create test database
+        run: PGPASSWORD=ne3meh psql -h localhost -U ne3meh -d ne3meh -f scripts/create-test-db.sql
+      - name: Alembic upgrade on an empty database
+        run: uv run alembic upgrade head
+      - name: Tests
+        run: uv run pytest
+
+  mobile:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Install packages
+        run: flutter pub get
+      - name: Generate localizations
+        run: flutter gen-l10n
+      - name: Analyze
+        run: flutter analyze
+      - name: Tests
+        run: flutter test
