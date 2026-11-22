@@ -24,17 +24,17 @@ def _sessions(account_id):  # noqa: ANN001, ANN202
 # ---- login ------------------------------------------------------------------------------------------
 
 def test_fr_ovam_04_login_returns_token_and_account(client):
-    acc = make_account(language="en")
+    acc = make_account(language="EN")
     r = client.post("/api/v1/auth/login", json={"email": acc.email, "password": TEST_PASSWORD})
     assert r.status_code == 200
     body = r.json()
     assert body["account"]["id"] == str(acc.id) and body["account"]["status"] == "APPROVED"
-    assert body["account"]["org_type"] == "DONATOR" and len(body["token"]) >= 40
+    assert body["account"]["org_type"] == "DONATOR" and len(body["session"]["token"]) >= 40
 
 
 def test_nfr_sec_07_token_stored_only_as_sha256(client):
     acc = make_account()
-    token = client.post("/api/v1/auth/login", json={"email": acc.email, "password": TEST_PASSWORD}).json()["token"]
+    token = client.post("/api/v1/auth/login", json={"email": acc.email, "password": TEST_PASSWORD}).json()["session"]["token"]
     [session] = _sessions(acc.id)
     assert session.token_hash == hashlib.sha256(token.encode()).hexdigest()
     assert token not in session.token_hash
@@ -87,14 +87,14 @@ def test_gr_01_suspended_with_wrong_password_reveals_nothing(client):
 
 def test_gr_01_pending_logs_in_and_sees_status(client):
     """FR-OVAM-01: new accounts are logged in and shown 'under review'."""
-    h = login(client, make_account(status=AccountStatus.PENDING_APPROVAL))
+    h = login(client, make_account(status=AccountStatus.PENDING))
     r = client.get("/api/v1/me", headers=h)
-    assert r.status_code == 200 and r.json()["status"] == "PENDING_APPROVAL"
+    assert r.status_code == 200 and r.json()["account"]["status"] == "PENDING"
 
 
 def test_fr_ovam_04_admin_login_routes_as_admin(client):
     h = login(client, make_account(role=Role.ADMIN))
-    me = client.get("/api/v1/me", headers=h).json()
+    me = client.get("/api/v1/me", headers=h).json()["account"]
     assert me["role"] == "ADMIN" and me["status"] == "APPROVED" and me["org_type"] is None
 
 
@@ -124,7 +124,7 @@ def test_gr_03_deactivated_next_request_refused(client):
 
 def test_gr_03_status_read_at_query_time(client):
     """Approval takes effect on the next request without logging in again (status never copied)."""
-    acc = make_account(status=AccountStatus.PENDING_APPROVAL)
+    acc = make_account(status=AccountStatus.PENDING)
     h = login(client, acc)
     assert _code(client.get("/api/v1/_test/org-approved", headers=h)) == "ACCOUNT_NOT_APPROVED"
     set_status(acc.id, AccountStatus.APPROVED)
@@ -178,31 +178,31 @@ def test_fr_ovam_04_logout_ends_only_this_session(client):
 # ---- language (FR-BIA-03) ---------------------------------------------------------------------------------------
 
 def test_fr_bia_03_language_saved_to_account_and_applied_at_login(client):
-    acc = make_account(language="ar")
+    acc = make_account(language="AR")
     h = login(client, acc)
-    r = client.put("/api/v1/me/language", headers=h, json={"language": "en"})
-    assert r.status_code == 200 and r.json()["language"] == "en"
+    r = client.put("/api/v1/me/language", headers=h, json={"preferred_language": "EN"})
+    assert r.status_code == 204
     r = client.post("/api/v1/auth/login", json={"email": acc.email, "password": TEST_PASSWORD})
-    assert r.json()["account"]["language"] == "en"
+    assert r.json()["account"]["preferred_language"] == "EN"
 
 
 def test_fr_bia_03_pending_account_may_change_language(client):
-    h = login(client, make_account(status=AccountStatus.PENDING_APPROVAL))
-    assert client.put("/api/v1/me/language", headers=h, json={"language": "en"}).status_code == 200
+    h = login(client, make_account(status=AccountStatus.PENDING))
+    assert client.put("/api/v1/me/language", headers=h, json={"preferred_language": "EN"}).status_code == 204
 
 
 def test_fr_bia_03_unsupported_language_rejected(client):
     h = login(client, make_account())
-    r = client.put("/api/v1/me/language", headers=h, json={"language": "fr"})
-    assert r.status_code == 400 and r.json()["error"]["fields"][0]["field"] == "language"
+    r = client.put("/api/v1/me/language", headers=h, json={"preferred_language": "FR"})
+    assert r.status_code == 400 and r.json()["error"]["fields"][0]["field"] == "preferred_language"
 
 
 def test_gr_08_language_noop_changes_nothing(client):
-    acc = make_account(language="ar")
+    acc = make_account(language="AR")
     h = login(client, acc)
     with new_session() as s:
         before = s.get(Account, acc.id).updated_at
-    client.put("/api/v1/me/language", headers=h, json={"language": "ar"})
+    client.put("/api/v1/me/language", headers=h, json={"preferred_language": "AR"})
     with new_session() as s:
         assert s.get(Account, acc.id).updated_at == before
 

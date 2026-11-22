@@ -64,7 +64,7 @@ def test_gr_02_role_admin_on_admin_endpoint_ok(client):
 # ---- step 3: status gate (GR-01) -------------------------------------------------------------------------
 
 def test_gr_01_pending_account_not_approved(client):
-    h = login(client, make_account(status=AccountStatus.PENDING_APPROVAL))
+    h = login(client, make_account(status=AccountStatus.PENDING))
     r = client.get("/api/v1/_test/org-approved", headers=h)
     assert r.status_code == 403 and _code(r) == "ACCOUNT_NOT_APPROVED"
 
@@ -97,13 +97,13 @@ def test_gr_02_org_type_donator_passes(client):
 
 def test_gr_02_order_role_before_status_gate(client):
     """A Pending organization calling an admin endpoint fails at the role step, not the status gate."""
-    h = login(client, make_account(status=AccountStatus.PENDING_APPROVAL))
+    h = login(client, make_account(status=AccountStatus.PENDING))
     assert _code(client.get("/api/v1/_test/admin-only", headers=h)) == "FORBIDDEN"
 
 
 def test_gr_02_order_status_gate_before_org_type(client):
     """A Pending charity calling a Donator endpoint fails at the status gate, not the type step."""
-    h = login(client, make_account(category=Category.CHARITY, status=AccountStatus.PENDING_APPROVAL))
+    h = login(client, make_account(category=Category.CHARITY, status=AccountStatus.PENDING))
     assert _code(client.get("/api/v1/_test/donator-only", headers=h)) == "ACCOUNT_NOT_APPROVED"
 
 

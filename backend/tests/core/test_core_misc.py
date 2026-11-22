@@ -145,7 +145,7 @@ def test_gr_10_log_tables_are_append_only(table):
             write_admin_action(s, admin_id=admin.id, action="TEST", target_type="account", target_id=admin.id)
         elif table == "account_status_log":
             write_status_log(s, AccountStatusLog, account_id=admin.id, from_status=None, to_status="APPROVED",
-                             event="TEST", actor_type=ActorType.SYSTEM, actor_id=None)
+                             event="APPROVED", actor_type=ActorType.SYSTEM, actor_id=None)
         else:
             s.execute(text(f"INSERT INTO {table} (id, settings_version, field_name, old_value, new_value, actor_id, created_at) "
                            "VALUES (gen_random_uuid(), 1, 'x', '1', '2', :a, now())"), {"a": admin.id})

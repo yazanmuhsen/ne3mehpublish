@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 
 os.environ["ENV"] = "test"  # before any app import: enables the test clock and the test database
+os.environ.setdefault("RATE_LIMIT_PER_MINUTE", "100000")  # SD ED-13 limit tested on its own (it overrides config)
 
 import uuid
 from collections.abc import Iterator
@@ -27,9 +28,10 @@ from app.core.auth.models import CATEGORY_TYPE, Account, AccountStatus, Category
 from app.core.auth.passwords import hash_password
 from app.core.config import get_config
 from app.core.db import get_engine, unit_of_work
-from app.models import load_all_models
+from app.models import load_all_jobs, load_all_models
 
 load_all_models()
+load_all_jobs()
 
 BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEEP_TABLES = {"alembic_version", "platform_settings", "matching_settings"}
@@ -102,14 +104,28 @@ def make_account(
     role: Role = Role.ORG,
     status: AccountStatus = AccountStatus.APPROVED,
     category: Category | None = Category.BUSINESS,
-    language: str = "ar",
+    language: str = "AR",
     email: str | None = None,
+    name: str = "Test Org",
 ) -> TestAccount:
+    """A complete account of the given category (BR-OVAM-01 fields filled, sample document stored)."""
+    from app.seed import _sample_document
+
     if role == Role.ADMIN:
         category, status = None, AccountStatus.APPROVED
     org_type, kind = CATEGORY_TYPE[category] if category else (None, None)
     email = email or f"user-{uuid.uuid4().hex[:10]}@test.example"
+    org: dict = {}
+    if category is not None:
+        org = {"address_text": "Amman", "contact_person_name": "Test Contact", "phone": "+962791234567"}
+        if category == Category.INDEPENDENT_VOLUNTEER:
+            org["participant_count"] = 5
+        else:
+            org["registration_number"] = "REG-1"
+        if category in (Category.BUSINESS, Category.CHARITY):
+            org.update(latitude=31.95, longitude=35.91)
     with unit_of_work() as uow:
+        doc = _sample_document(uow, None) if category and category != Category.INDEPENDENT_VOLUNTEER else None
         acc = Account(
             email=email,
             password_hash=_PASSWORD_HASH,
@@ -118,11 +134,15 @@ def make_account(
             category=category.value if category else None,
             org_type=org_type.value if org_type else None,
             kind=kind.value if kind else None,
-            name="Test Org",
-            language=language,
+            name=name,
+            preferred_language=language.upper(),
+            document_file_id=doc.id if doc else None,
+            **org,
         )
         uow.session.add(acc)
         uow.session.flush()
+        if doc is not None:
+            doc.owner_account_id = acc.id
         account_id = acc.id
     return TestAccount(account_id, email)
 
@@ -135,4 +155,4 @@ def set_status(account_id: uuid.UUID, status: AccountStatus) -> None:
 def login(client: TestClient, account: TestAccount) -> dict[str, str]:
     r = client.post("/api/v1/auth/login", json={"email": account.email, "password": account.password})
     assert r.status_code == 200, r.text
-    return {"Authorization": f"Bearer {r.json()['token']}"}
+    return {"Authorization": f"Bearer {r.json()['session']['token']}"}
