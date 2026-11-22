@@ -8,15 +8,38 @@ import '../features/auth/screens/login_screen.dart';
 import '../features/auth/screens/splash_screen.dart';
 import '../features/auth/screens/status_screen.dart';
 import '../features/auth/screens/welcome_screen.dart';
+import '../features/auth/data/models.dart';
+import '../features/ovam/screens/admin_account_screen.dart';
+import '../features/ovam/screens/admin_change_request_screen.dart';
+import '../features/ovam/screens/admin_queue_screen.dart';
+import '../features/ovam/screens/change_request_screen.dart';
+import '../features/ovam/screens/edit_profile_screen.dart';
+import '../features/ovam/screens/organization_screen.dart';
+import '../features/ovam/screens/profile_screen.dart';
+import '../features/ovam/screens/register_screen.dart';
+import '../features/ovam/screens/reset_screens.dart';
 
-/// Where the auth state allows the user to be (GR-01). The app only routes; the backend decides.
+/// The deep link in the reset email (`ne3meh://reset?token=…`, A-OVAM-16) as an app route.
+String? resetDeepLink(Uri uri) =>
+    uri.scheme == 'ne3meh' && uri.host == 'reset' ? Uri(path: '/reset/confirm', queryParameters: uri.queryParameters).toString() : null;
+
+/// Where the auth state allows the user to be (GR-01, FR-OVAM-04.6). The app only routes;
+/// the backend decides.
 String? authRedirect(AuthState auth, String location) {
-  const signedOutPages = {'/welcome', '/login'};
+  bool under(String prefix) => location == prefix || location.startsWith('$prefix/');
+  // The reset screens work in any state: opening the link never logs anyone in (S4b).
+  if (under('/reset')) return null;
   return switch (auth) {
     AuthChecking() || AuthCheckFailed() => location == '/splash' ? null : '/splash',
-    SignedOut() => signedOutPages.contains(location) ? null : (location == '/splash' ? '/welcome' : '/login'),
-    SignedIn(:final account) when account.needsStatusScreen => location == '/status' ? null : '/status',
-    SignedIn() => location == '/home' ? null : '/home',
+    SignedOut(:final reasonCode) =>
+      (location == '/welcome' || location == '/login' || location == '/register')
+          ? null
+          : (reasonCode != null ? '/login' : '/welcome'),
+    // Administrators land on the review queue (A-OVAM-18).
+    SignedIn(:final account) when account.isAdmin => (under('/admin') || location == '/profile') ? null : '/admin',
+    SignedIn(:final account) when account.needsStatusScreen =>
+      (location == '/status' || (location == '/status/edit' && account.status == AccountStatus.rejected)) ? null : '/status',
+    SignedIn() => (location == '/home' || under('/profile') || under('/organizations')) ? null : '/home',
   };
 }
 
@@ -31,13 +54,24 @@ final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: '/splash',
     refreshListenable: refresh,
-    redirect: (context, state) => authRedirect(ref.read(authControllerProvider), state.matchedLocation),
+    redirect: (context, state) => resetDeepLink(state.uri) ?? authRedirect(ref.read(authControllerProvider), state.matchedLocation),
     routes: [
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
       GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
-      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
-      GoRoute(path: '/status', builder: (_, _) => const StatusScreen()),
+      GoRoute(path: '/login', builder: (_, s) => LoginScreen(initialEmail: s.uri.queryParameters['email'])),
+      GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
+      GoRoute(path: '/reset', builder: (_, _) => const ResetRequestScreen()),
+      GoRoute(path: '/reset/confirm', builder: (_, s) => ResetConfirmScreen(token: s.uri.queryParameters['token'])),
+      GoRoute(path: '/status', builder: (_, s) => StatusScreen(notApproved: s.uri.queryParameters['notApproved'] == '1')),
+      GoRoute(path: '/status/edit', builder: (_, _) => const EditProfileScreen(resubmitMode: true)),
       GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
+      GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
+      GoRoute(path: '/profile/edit', builder: (_, _) => const EditProfileScreen(resubmitMode: false)),
+      GoRoute(path: '/profile/change', builder: (_, _) => const ChangeRequestScreen()),
+      GoRoute(path: '/organizations/:id', builder: (_, s) => OrganizationScreen(key: ValueKey(s.pathParameters['id']), id: s.pathParameters['id']!)),
+      GoRoute(path: '/admin', builder: (_, _) => const AdminQueueScreen()),
+      GoRoute(path: '/admin/accounts/:id', builder: (_, s) => AdminAccountScreen(key: ValueKey(s.pathParameters['id']), id: s.pathParameters['id']!)),
+      GoRoute(path: '/admin/change-requests/:id', builder: (_, s) => AdminChangeRequestScreen(key: ValueKey(s.pathParameters['id']), id: s.pathParameters['id']!)),
     ],
   );
   ref.onDispose(() {

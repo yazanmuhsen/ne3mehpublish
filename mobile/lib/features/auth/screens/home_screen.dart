@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/formatters.dart';
@@ -32,7 +33,15 @@ class HomeScreen extends ConsumerWidget {
     };
 
     return Scaffold(
-      appBar: AppBar(title: Text(title, key: const Key('home-title')), actions: const [SettingsButton()]),
+      appBar: AppBar(title: Text(title, key: const Key('home-title')), actions: [
+        IconButton(
+          key: const Key('open-profile'),
+          tooltip: l.myProfile,
+          icon: const Icon(Icons.account_circle_outlined),
+          onPressed: () => context.go('/profile'),
+        ),
+        const SettingsButton(),
+      ]),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsetsDirectional.all(24),

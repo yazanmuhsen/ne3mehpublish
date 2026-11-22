@@ -39,6 +39,12 @@ class WelcomeScreen extends StatelessWidget {
                     label: Text(l.goToLogin),
                     onPressed: () => context.go('/login'),
                   ),
+                  const SizedBox(height: 12),
+                  OutlinedButton(
+                    key: const Key('go-to-register'),
+                    onPressed: () => context.push('/register'),
+                    child: Text(l.goToRegister),
+                  ),
                 ],
               ),
             ),

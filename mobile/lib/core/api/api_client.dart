@@ -23,7 +23,8 @@ class ApiClient {
              BaseOptions(
                baseUrl: baseUrl,
                connectTimeout: const Duration(seconds: 10),
-               receiveTimeout: const Duration(seconds: 20),
+               receiveTimeout: const Duration(seconds: 30), // A-OVAM-15
+               sendTimeout: const Duration(seconds: 30),
                contentType: Headers.jsonContentType,
                responseType: ResponseType.json,
              ),
@@ -60,7 +61,14 @@ class ApiClient {
   final TokenStore tokenStore;
   final SessionEndedCallback? onSessionEnded;
 
-  Future<Map<String, dynamic>> getJson(String path) => _send(() => dio.get<Object?>(path));
+  /// Uploads may take up to 120 s (A-OVAM-15); other requests 30 s.
+  static const uploadTimeout = Duration(seconds: 120);
+
+  Future<Map<String, dynamic>> getJson(String path, {Map<String, Object?>? query}) =>
+      _send(() => dio.get<Object?>(path, queryParameters: query == null ? null : {
+            for (final e in query.entries)
+              if (e.value != null) e.key: e.value,
+          }));
 
   Future<Map<String, dynamic>> postJson(String path, [Object? body]) =>
       _send(() => dio.post<Object?>(path, data: body));
@@ -68,8 +76,35 @@ class ApiClient {
   Future<Map<String, dynamic>> putJson(String path, [Object? body]) =>
       _send(() => dio.put<Object?>(path, data: body));
 
+  Future<Map<String, dynamic>> patchJson(String path, Object? body) =>
+      _send(() => dio.patch<Object?>(path, data: body));
+
   Future<void> postEmpty(String path) async {
     await _send(() => dio.post<Object?>(path));
+  }
+
+  Future<void> delete(String path) async {
+    await _send(() => dio.delete<Object?>(path));
+  }
+
+  /// multipart/form-data with the 120 s upload timeouts.
+  Future<Map<String, dynamic>> sendMultipart(String method, String path, FormData form) => _send(
+    () => dio.request<Object?>(
+      path,
+      data: form,
+      options: Options(method: method, sendTimeout: uploadTimeout, receiveTimeout: uploadTimeout),
+    ),
+  );
+
+  /// A file stream (documents, logos) with its content type.
+  Future<(List<int>, String)> getBytes(String path) async {
+    try {
+      final response = await dio.get<List<int>>(path, options: Options(responseType: ResponseType.bytes));
+      return (response.data ?? const <int>[], response.headers.value('content-type') ?? 'application/octet-stream');
+    } on DioException catch (e) {
+      final inner = e.error;
+      throw inner is ApiException ? inner : ApiException.fromDio(e);
+    }
   }
 
   Future<Map<String, dynamic>> _send(Future<Response<Object?>> Function() request) async {

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../features/auth/providers/auth_controller.dart';
 import '../../l10n/app_localizations.dart';
 import '../l10n/language.dart';
+import 'form_kit.dart';
 
 /// Language switch (FR-BIA-03). Each option is labeled in its own language.
 class LanguageSwitch extends ConsumerWidget {
@@ -74,9 +75,11 @@ class SettingsSheet extends ConsumerWidget {
                 key: const Key('logout'),
                 icon: const Icon(Icons.logout),
                 label: Text(l.logout),
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  ref.read(authControllerProvider.notifier).logout();
+                onPressed: () async {
+                  // G7: log out asks for confirmation.
+                  if (!await confirmDialog(context, message: l.logoutConfirm, action: l.logout)) return;
+                  if (context.mounted) Navigator.of(context).pop();
+                  await ref.read(authControllerProvider.notifier).logout();
                 },
               ),
             ],

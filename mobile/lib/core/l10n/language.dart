@@ -10,7 +10,11 @@ enum AppLanguage {
 
   Locale get locale => Locale(name);
 
-  static AppLanguage? tryParse(String? code) => switch (code) {
+  /// The API value (`preferred_language`: AR / EN, module 2.1 contract).
+  String get apiCode => name.toUpperCase();
+
+  /// Accepts locale codes (ar/en) and API codes (AR/EN).
+  static AppLanguage? tryParse(String? code) => switch (code?.toLowerCase()) {
     'ar' => AppLanguage.ar,
     'en' => AppLanguage.en,
     _ => null,

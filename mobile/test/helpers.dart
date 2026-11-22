@@ -7,25 +7,48 @@ import 'package:ne3meh/core/l10n/language.dart';
 import 'package:ne3meh/features/auth/data/auth_repository.dart';
 import 'package:ne3meh/features/auth/data/mock_auth_repository.dart';
 import 'package:ne3meh/features/auth/providers/auth_controller.dart';
+import 'package:ne3meh/features/ovam/data/mock_backend.dart';
+import 'package:ne3meh/features/ovam/data/mock_ovam_repository.dart';
+import 'package:ne3meh/features/ovam/data/models.dart';
+import 'package:ne3meh/features/ovam/providers/ovam_providers.dart';
+import 'package:ne3meh/features/ovam/providers/pickers.dart';
 
 Future<void> initDates() async {
   await initializeDateFormatting('ar');
   await initializeDateFormatting('en');
 }
 
-/// Pumps the whole app against a MockRepository (CLAUDE.md §9).
+/// Files and map points the fake pickers hand back (no file system, no map tiles in tests).
+class FakePickers {
+  PickedFile? nextFile = PickedFile(name: 'licence.pdf', bytes: MockBackend.samplePdf);
+  GeoPoint? nextPoint = const GeoPoint(31.9539, 35.9106);
+  int fileCalls = 0;
+}
+
+/// Pumps the whole app against the MockRepositories (CLAUDE.md §9), sharing one [MockBackend].
 Future<ProviderContainer> pumpApp(
   WidgetTester tester, {
+  MockBackend? backend,
   AuthRepository? repository,
   AppLanguage? deviceLanguage = AppLanguage.en,
   MemoryLanguageStore? store,
+  FakePickers? pickers,
 }) async {
+  final b = backend ?? MockBackend();
+  final p = pickers ?? FakePickers();
   final languageStore = store ?? MemoryLanguageStore(deviceLanguage);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        authRepositoryProvider.overrideWithValue(repository ?? MockAuthRepository()),
+        mockBackendProvider.overrideWithValue(b),
+        authRepositoryProvider.overrideWithValue(repository ?? MockAuthRepository(b)),
+        ovamRepositoryProvider.overrideWithValue(MockOvamRepository(b)),
         languageStoreProvider.overrideWithValue(languageStore),
+        filePickerProvider.overrideWithValue(({required bool allowPdf}) async {
+          p.fileCalls++;
+          return p.nextFile;
+        }),
+        locationPickerProvider.overrideWithValue((_, _) async => p.nextPoint),
       ],
       child: const Ne3mehApp(),
     ),
@@ -38,17 +61,28 @@ Future<void> logIn(WidgetTester tester, String email, {String password = MockAut
   if (find.byKey(const Key('go-to-login')).evaluate().isNotEmpty) {
     await tapVisible(tester, find.byKey(const Key('go-to-login')));
   }
-  await tester.enterText(find.byKey(const Key('email')), email);
-  await tester.enterText(find.byKey(const Key('password')), password);
+  await tester.enterText(find.descendant(of: find.byKey(const Key('email')), matching: find.byType(EditableText)), email);
+  await tester.enterText(find.descendant(of: find.byKey(const Key('password')), matching: find.byType(EditableText)), password);
   await tapVisible(tester, find.byKey(const Key('login-submit')));
 }
 
-/// Scrolls the widget into view first (large text sizes push buttons below the fold).
+/// Scrolls the widget into view first (large text sizes and long forms push it below the fold).
 Future<void> tapVisible(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
   await tester.tap(finder);
   await tester.pumpAndSettle();
+}
+
+/// The text field whose label is [label].
+Finder fieldByLabel(String label) => find.widgetWithText(TextFormField, label);
+
+Future<void> fill(WidgetTester tester, String label, String text) async {
+  final f = fieldByLabel(label);
+  await tester.ensureVisible(f);
+  await tester.pumpAndSettle();
+  await tester.enterText(f, text);
+  await tester.pump();
 }
 
 TextDirection directionOf(WidgetTester tester) =>

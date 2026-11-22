@@ -16,6 +16,7 @@ class ApiException implements Exception {
     this.statusCode,
     this.fields = const [],
     this.currentStatus,
+    this.lockedUntil,
   });
 
   /// Client-side only: the server could not be reached. Not an API code.
@@ -26,6 +27,12 @@ class ApiException implements Exception {
   final int? statusCode;
   final List<FieldError> fields;
   final String? currentStatus;
+
+  /// With ACCOUNT_LOCKED: when login is allowed again (FR-OVAM-04.2).
+  final DateTime? lockedUntil;
+
+  /// The code of the first field error for [field], if any.
+  String? fieldCode(String field) => fields.where((f) => f.field == field).firstOrNull?.code;
 
   /// Codes after which the app must forget the session and return to login (GR-01, AC-OVAM-38).
   static const sessionEndingCodes = {
@@ -53,6 +60,7 @@ class ApiException implements Exception {
           statusCode: statusCode,
           fields: fields,
           currentStatus: error['current_status'] as String?,
+          lockedUntil: error['locked_until'] is String ? DateTime.tryParse(error['locked_until'] as String) : null,
         );
       }
     }

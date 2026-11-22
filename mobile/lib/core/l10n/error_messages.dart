@@ -1,11 +1,15 @@
+import 'package:intl/intl.dart';
+
 import '../../l10n/app_localizations.dart';
 import '../api/api_exception.dart';
+import 'digits.dart';
 
-/// Backend error code -> the user's-language message that explains the fix (SR-05, NFR-USAB-03).
-/// Modules add their codes here as they are built.
-String errorMessage(AppLocalizations l, String code) => switch (code) {
+/// Backend error code -> the user's-language message (SR-05, NFR-USAB-03, module 2.1 §5).
+/// [lockedUntil] fills ACCOUNT_LOCKED's time; [types] fills FILE_TYPE_NOT_ALLOWED.
+String errorMessage(AppLocalizations l, String code, {DateTime? lockedUntil, String types = 'PDF, JPG, PNG'}) => switch (code) {
   'INVALID_CREDENTIALS' => l.errorInvalidCredentials,
-  'ACCOUNT_LOCKED' => l.errorAccountLocked,
+  'ACCOUNT_LOCKED' =>
+    lockedUntil == null ? l.errorAccountLocked : l.errorAccountLockedUntil(normalizeDigits(DateFormat.Hm().format(lockedUntil.toLocal()))),
   'ACCOUNT_SUSPENDED' => l.errorAccountSuspended,
   'ACCOUNT_DEACTIVATED' => l.errorAccountDeactivated,
   'SESSION_EXPIRED' => l.errorSessionExpired,
@@ -16,9 +20,44 @@ String errorMessage(AppLocalizations l, String code) => switch (code) {
   'INVALID_STATUS' => l.errorInvalidStatus,
   'VALIDATION_ERROR' => l.errorValidation,
   'FILE_TOO_LARGE' => l.errorFileTooLarge,
-  'FILE_TYPE_NOT_ALLOWED' => l.errorFileTypeNotAllowed,
+  'FILE_TYPE_NOT_ALLOWED' => l.errorFileTypeNotAllowed(types),
   'SERVER_ERROR' => l.errorServer,
   'SERVICE_UNAVAILABLE' => l.errorServiceUnavailable,
+  'EMAIL_TAKEN' => l.errorEmailTaken,
+  'INVALID_OR_EXPIRED_TOKEN' => l.errorInvalidOrExpiredToken,
+  'CHANGE_REQUEST_PENDING' => l.errorChangeRequestPending,
+  'USE_CHANGE_REQUEST' => l.errorUseChangeRequest,
+  'FIELD_NOT_EDITABLE' => l.errorFieldNotEditable,
+  'NOT_EDITABLE_IN_STATUS' => l.errorNotEditableInStatus,
+  'RATE_LIMITED' => l.errorRateLimited,
   ApiException.networkError => l.errorNetwork,
   _ => l.errorUnknown,
+};
+
+/// The message for an [ApiException], including its lock time.
+String apiErrorMessage(AppLocalizations l, ApiException e) => errorMessage(l, e.code, lockedUntil: e.lockedUntil);
+
+/// Field code -> message shown under the field (module 2.1 §5 message catalogue).
+/// [min]/[max] fill LENGTH_INVALID; a [min] of 0 shows the max-only message.
+String fieldMessage(AppLocalizations l, String code, {int min = 0, int max = 0, String types = 'PDF, JPG, PNG'}) => switch (code) {
+  'FIELD_REQUIRED' => l.fieldRequired,
+  'LENGTH_INVALID' => min <= 1 ? l.fieldMaxLength(max) : l.fieldLengthInvalid(min, max),
+  'EMAIL_INVALID' => l.fieldEmailInvalid,
+  'EMAIL_TAKEN' => l.errorEmailTaken,
+  'PHONE_INVALID' => l.fieldPhoneInvalid,
+  'PASSWORD_WEAK' => l.fieldPasswordWeak,
+  'PASSWORD_MISMATCH' => l.fieldPasswordMismatch,
+  'LOCATION_REQUIRED' => l.fieldLocationRequired,
+  'LOCATION_INVALID' => l.fieldLocationInvalid,
+  'PARTICIPANTS_INVALID' => l.fieldParticipantsInvalid,
+  'DOCUMENT_REQUIRED' => l.fieldDocumentRequired,
+  'REASON_REQUIRED' => l.fieldReasonRequired,
+  'CHANGE_NOTHING_CHANGED' => l.fieldChangeNothingChanged,
+  'CATEGORY_INVALID' => l.fieldCategoryInvalid,
+  'VALUE_OUT_OF_RANGE' => l.fieldValueOutOfRange,
+  'FILE_TOO_LARGE' => l.errorFileTooLarge,
+  'FILE_TYPE_NOT_ALLOWED' => l.errorFileTypeNotAllowed(types),
+  'USE_CHANGE_REQUEST' => l.errorUseChangeRequest,
+  'FIELD_NOT_EDITABLE' => l.errorFieldNotEditable,
+  _ => l.fieldInvalidFormat,
 };

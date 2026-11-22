@@ -64,7 +64,7 @@ void main() {
 
   group('login and routing by role and status (GR-01)', () {
     final homes = {
-      'admin@ne3meh.test': 'Administrator',
+      'university@ne3meh.test': 'Volunteer provider',
       'school@ne3meh.test': 'Volunteer provider',
       'volunteer@ne3meh.test': 'Volunteer provider',
     };
@@ -86,14 +86,14 @@ void main() {
     testWidgets('pending account sees only the status screen', (tester) async {
       await pumpApp(tester);
       await logIn(tester, 'pending@ne3meh.test');
-      expect(find.text('حسابك قيد المراجعة'), findsOneWidget);
+      expect(find.text('تسجيلك قيد المراجعة'), findsOneWidget);
       expect(find.byKey(const Key('home-title')), findsNothing);
     });
 
     testWidgets('rejected account sees the rejected status', (tester) async {
       await pumpApp(tester);
       await logIn(tester, 'rejected@ne3meh.test');
-      expect(find.text('Your registration was not approved'), findsOneWidget);
+      expect(find.text('Registration not approved'), findsOneWidget);
     });
 
     testWidgets('"Check again" moves an approved account to its home', (tester) async {
@@ -109,19 +109,19 @@ void main() {
     testWidgets('wrong password shows the localized INVALID_CREDENTIALS message', (tester) async {
       await pumpApp(tester);
       await logIn(tester, 'admin@ne3meh.test', password: 'wrong-password-1');
-      expect(find.text('The email or password is incorrect. Check them and try again.'), findsOneWidget);
+      expect(find.text('Email or password is incorrect.'), findsOneWidget);
     });
 
     testWidgets('wrong password message in Arabic', (tester) async {
       await pumpApp(tester, deviceLanguage: AppLanguage.ar);
       await logIn(tester, 'admin@ne3meh.test', password: 'wrong-password-1');
-      expect(find.text('البريد الإلكتروني أو كلمة المرور غير صحيحة. تحقق منهما وحاول مرة أخرى.'), findsOneWidget);
+      expect(find.text('البريد الإلكتروني أو كلمة المرور غير صحيحة.'), findsOneWidget);
     });
 
     testWidgets('suspended account is refused at login', (tester) async {
       await pumpApp(tester);
       await logIn(tester, 'suspended@ne3meh.test');
-      expect(find.text('This account is suspended. Contact the Ne3meh team for help.'), findsOneWidget);
+      expect(find.text('This account is suspended. Check your email for details.'), findsOneWidget);
     });
 
     testWidgets('empty fields are required', (tester) async {
@@ -130,32 +130,41 @@ void main() {
       expect(find.text('This field is required.'), findsNWidgets(2));
     });
 
-    testWidgets('logout from settings returns to login', (tester) async {
+    testWidgets('administrator lands on the review queue (AC-OVAM-14, A-OVAM-18)', (tester) async {
       await pumpApp(tester);
       await logIn(tester, 'admin@ne3meh.test');
+      expect(find.byKey(const Key('admin-queue-title')), findsOneWidget);
+    });
+
+    testWidgets('logout from settings asks to confirm, then returns to welcome (G7, S6)', (tester) async {
+      await pumpApp(tester);
+      await logIn(tester, 'donator@ne3meh.test');
       await tester.tap(find.byKey(const Key('open-settings')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('logout')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('login-submit')), findsOneWidget);
+      expect(find.byKey(const Key('dialog-confirm')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('dialog-confirm')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('go-to-login')), findsOneWidget);
     });
   });
 
   testWidgets('AC-OVAM-38: a session the backend ends sends the user to login with the reason', (tester) async {
     final container = await pumpApp(tester);
-    await logIn(tester, 'admin@ne3meh.test');
+    await logIn(tester, 'school@ne3meh.test');
     expect(find.byKey(const Key('home-title')), findsOneWidget);
     container.read(sessionEventsProvider).report('ACCOUNT_SUSPENDED');
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('login-submit')), findsOneWidget);
-    expect(find.text('This account is suspended. Contact the Ne3meh team for help.'), findsOneWidget);
+    expect(find.text('This account is suspended. Check your email for details.'), findsOneWidget);
   });
 
   testWidgets('startup error state with retry when the server cannot be reached', (tester) async {
     final repo = _FailingRestoreRepository();
     await pumpApp(tester, repository: repo);
     expect(find.byKey(const Key('splash-error')), findsOneWidget);
-    expect(find.text('No connection to the server. Check your internet connection and try again.'), findsOneWidget);
+    expect(find.text("Couldn't reach the server. Check your connection and try again."), findsOneWidget);
     repo.fail = false;
     await tester.tap(find.byKey(const Key('splash-retry')));
     await tester.pumpAndSettle();

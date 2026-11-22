@@ -9,13 +9,17 @@ import '../../../core/l10n/language.dart';
 import '../../../core/storage/token_store.dart';
 import '../data/api_auth_repository.dart';
 import '../data/auth_repository.dart';
+import '../../ovam/data/mock_backend.dart';
 import '../data/mock_auth_repository.dart';
 import '../data/models.dart';
+
+/// The in-memory backend behind every MockRepository (mock mode and widget tests).
+final mockBackendProvider = Provider<MockBackend>((ref) => MockBackend());
 
 /// One-line switch between the backend and mock data (CLAUDE.md §8).
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => AppConfig.useMock
-      ? MockAuthRepository()
+      ? MockAuthRepository(ref.watch(mockBackendProvider))
       : ApiAuthRepository(ref.watch(apiClientProvider), ref.watch(tokenStoreProvider)),
 );
 
@@ -98,6 +102,13 @@ class AuthController extends Notifier<AuthState> {
       }
       rethrow;
     }
+  }
+
+  /// After registration (BR-OVAM-05.7: the applicant is logged in) or an own-account change
+  /// (profile edit, resubmit, change request), the router follows the new account.
+  Future<void> signedIn(Account account, {bool applyLanguage = false}) async {
+    if (applyLanguage) await _applyAccountLanguage(account);
+    state = SignedIn(account);
   }
 
   Future<void> logout() async {

@@ -1,10 +1,10 @@
 import '../../../core/api/api_client.dart';
-import '../../../core/api/api_exception.dart';
 import '../../../core/l10n/language.dart';
 import '../../../core/storage/token_store.dart';
 import 'auth_repository.dart';
 import 'models.dart';
 
+/// Auth endpoints of docs/contracts/ovam.md (2, 3, 6 and PUT /me/language).
 class ApiAuthRepository implements AuthRepository {
   ApiAuthRepository(this._api, this._tokens);
 
@@ -13,8 +13,8 @@ class ApiAuthRepository implements AuthRepository {
 
   @override
   Future<Account> login(String email, String password) async {
-    final body = await _api.postJson('/auth/login', {'email': email, 'password': password});
-    await _tokens.write(body['token'] as String);
+    final body = await _api.postJson('/auth/login', {'email': email.trim().toLowerCase(), 'password': password});
+    await _tokens.write((body['session'] as Map<String, dynamic>)['token'] as String);
     return Account.fromJson(body['account'] as Map<String, dynamic>);
   }
 
@@ -25,14 +25,17 @@ class ApiAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<Account> me() async => Account.fromJson(await _api.getJson('/me'));
+  Future<Account> me() async {
+    final body = await _api.getJson('/me');
+    return Account.fromJson(body['account'] as Map<String, dynamic>);
+  }
 
   @override
   Future<void> logout() async {
     try {
       await _api.postEmpty('/auth/logout');
-    } on ApiException {
-      // The session may already be over on the server; logging out locally is what matters.
+    } catch (_) {
+      // The token is cleared even if the call fails (S6: "clear token even if the call fails").
     } finally {
       await _tokens.clear();
     }
@@ -42,6 +45,8 @@ class ApiAuthRepository implements AuthRepository {
   Future<void> forget() => _tokens.clear();
 
   @override
-  Future<Account> setLanguage(AppLanguage language) async =>
-      Account.fromJson(await _api.putJson('/me/language', {'language': language.name}));
+  Future<Account> setLanguage(AppLanguage language) async {
+    await _api.putJson('/me/language', {'preferred_language': language.apiCode});
+    return me();
+  }
 }
