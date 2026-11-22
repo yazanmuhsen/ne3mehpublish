@@ -46,3 +46,43 @@ Paths: `b/` = `backend/`, `m/` = `mobile/`. Tests: backend `b/tests/…::test_�
 | NFR-DATA-02/03 | 0 | BUILT | = GR-10 | = GR-10 | |
 | NFR-MAIN-01/02/03 | 0 | BUILT | folders; settings tables; b/app/core/logging.py | test_errors.py::test_gr_04_request_id_echoed | |
 | NFR-SEC-02, SEC-05, PERF-*, REL-01..03, SCAL-*, AIQ-* | 0 | POSTPONED | — | — | deployment / 2.1 / measured later (brief §2) |
+
+## Module 2.1 — OVAM
+
+Paths: `O/` = `backend/app/modules/ovam/`. Backend tests in `b/tests/ovam/`: **RL** = test_register_login.py, **PR** = test_profile.py, **AD** = test_admin.py, **JB** = test_jobs.py. **W** = `m/test/ovam_screens_test.dart` (MockRepository). **LIVE** = `m/test_live/ovam_api_live_test.dart` (ApiRepositories against a running backend, run by hand).
+
+| Requirement ID | Module | Status | File(s) | Test(s) | Note |
+|---|---|---|---|---|---|
+| PFR-OVAM-01.1 | 2.1 | BUILT | one account = one login (no sub-users) | PR::test_ac_ovam_32_* | FR-OVAM-07 removed (D-01) |
+| PFR-OVAM-01.2 | 2.1 | BUILT | O/service.py register (role/status never from the client); b/app/admin.py owner CLI | RL::test_ac_ovam_06_* | |
+| PFR-OVAM-01.3 | 2.1 | BUILT | uq_account_email, lowercase CHECK | RL::test_ac_ovam_01_*, test_ac_ovam_42_*, test_br_ovam_14_simultaneous_*; AD::test_ac_ovam_28_* | |
+| PFR-OVAM-01.4 | 2.1 | BUILT | O/service.py _org_target, admin_accounts, public_profile | AD::test_ac_ovam_39_*; W AC-OVAM-39 | |
+| FR-OVAM-01.1–01.5 | 2.1 | BUILT | O/router.py (1), O/service.py register, b/app/core/files.py receive_form; m register_screen, map_picker_screen | RL::test_ac_ovam_01..06_*; W AC-OVAM-01/42, 02, 04, 05, 43, 46; LIVE demo 1 | |
+| FR-OVAM-02.1–02.7 | 2.1 | BUILT | O/service.py admin_accounts, admin_account, admin_account_action, resubmit; m admin_queue, admin_account, status_screen | AD::test_ac_ovam_07/08/09/11_*; PR::test_ac_ovam_10_*; W AC-OVAM-07..11; LIVE demo 2 | "within 1 minute" delivery → 2.8 |
+| FR-OVAM-03.1–03.2 | 2.1 | BUILT | b/app/core/permissions.py status gate; m router authRedirect | PR::test_ac_ovam_12_*, test_ac_ovam_48_*, test_br_ovam_03_* | real feature endpoints → 2.2, 2.4, 2.16 |
+| FR-OVAM-03.3 | 2.1 | BUILT (core) | access(org_types=…) | PR::test_ac_ovam_13_* (stand-in) | AC-OVAM-13 on real offer/request endpoints → 2.2, 2.4 |
+| FR-OVAM-04.1–04.7 | 2.1 | BUILT | O/service.py login, request/confirm_password_reset; core permissions.authenticate; m login, reset_screens | RL::test_ac_ovam_14..20_*; AD::test_ac_ovam_38_*; W AC-OVAM-14, 16, 17, 38 | |
+| FR-OVAM-05.1–05.5 | 2.1 | BUILT | O/service.py update_profile, replace_logo, change requests, public_profile; m profile, edit_profile, change_request, organization, admin_change_request; logo_avatar.dart | PR::test_ac_ovam_21..23_*, 33..36_*, 40_*; W AC-OVAM-21, 23, 33..35; LIVE demo 1 | |
+| FR-OVAM-06.1–06.6 | 2.1 | BUILT | O/service.py admin_account_action (one transaction) | AD::test_ac_ovam_24..28_*, 30_*, 37_*; W AC-OVAM-26, 37, 47; LIVE demo 1 | |
+| FR-OVAM-07 | 2.1 | REMOVED | — | PR::test_ac_ovam_32_* | D-01 |
+| BR-OVAM-01 | 2.1 | BUILT | b/app/core/auth/models.py CATEGORY_TYPE, CHECKs | RL::test_br_ovam_01_*; PR::test_ac_ovam_10_* | |
+| BR-OVAM-02 | 2.1 | BUILT | O/service.py _ACTIONS + conditional_update | AD::test_br_ovam_02_*, test_ac_ovam_30_* | |
+| BR-OVAM-03 | 2.1 | BUILT | O/service.py _editable; status gate | PR::test_br_ovam_03_*, test_ac_ovam_21_pending_* | |
+| BR-OVAM-04 | 2.1 | BUILT | O/validation.py | RL::test_br_ovam_04_*, test_ac_ovam_05_* | |
+| BR-OVAM-05 | 2.1 | BUILT | O/service.py login/reset; platform settings | RL::test_ac_ovam_15..17_*, test_br_ovam_05_* | |
+| BR-OVAM-06 | 2.1 | BUILT | O/service.py public_profile, account_is_active | PR::test_ac_ovam_23_*, test_br_ovam_06_* | tags → 2.15, rating → 2.13 (stubs) |
+| BR-OVAM-07 | 2.1 | BUILT (stubs) | O/service.py → O/stubs.py notify / send_account_email (after commit) | AD::test_br_ovam_07_*, test_ac_ovam_27_*; PR::test_ac_ovam_35_* | delivery → 2.8 |
+| BR-OVAM-08 | 2.1 | BUILT (part) | participant_count | RL::test_br_ovam_08_*, test_ac_ovam_04_* | minimum of 5 → 2.16 |
+| BR-OVAM-09 | 2.1 | BUILT | b/app/core/files.py | PR::test_ac_ovam_29_*, test_ac_ovam_41_*; RL::test_br_ovam_09_* | |
+| BR-OVAM-10 | 2.1 | BUILT | O/service.py update_profile | PR::test_br_ovam_10_* | |
+| BR-OVAM-11 | 2.1 | BUILT | status logs + admin_action_log (append-only) | AD::test_br_ovam_11_*, test_ac_ovam_31_* | |
+| BR-OVAM-12 | 2.1 | BUILT | O/models.py ProfileChangeRequest (one pending), O/service.py | PR::test_ac_ovam_33..36_*, test_br_ovam_12_*; AD::test_ac_ovam_37_* | |
+| BR-OVAM-13 | 2.1 | BUILT | admin_shape CHECK; b/app/admin.py | AD::test_br_ovam_13_*, test_ac_ovam_39_* | |
+| BR-OVAM-14 | 2.1 | BUILT | conditional updates, unique constraints | RL::test_br_ovam_14_*; AD::test_br_ovam_14_*, test_ac_ovam_11_*; PR::test_ac_ovam_36_*, test_br_ovam_14_*; W AC-OVAM-11, 44 | |
+| AC-OVAM-43..47 | 2.1 | BUILT | m register_screen, form_kit.dart, admin_dialogs.dart | W AC-OVAM-43, 44, 45, 46, 47, 09/47 | app behavior |
+| NFR-SEC-05 | 2.1 | BUILT | lockout | RL::test_ac_ovam_16_* | |
+| SD ED-13 | 2.1 | BUILT | O/rate_limit.py | RL::test_sd_ed_13_* | |
+| SR-08 (exposed) | 2.1 | BUILT | O/service.py account_is_active, active_account_clause | JB::test_sr_08_* | used by 2.2, 2.4, 2.5, 2.16 |
+| Housekeeping (brief §7) | 2.1 | BUILT | O/jobs.py | JB::test_housekeeping_*, test_ac_ovam_38_*_after_housekeeping_* | |
+| GR-13 | 2.1 | BUILT | admin lists, 20 per page | AD::test_ac_ovam_07_*; PR::test_br_ovam_12_admin_lists_* | completes the foundation row |
+| GR-15 | 2.1 | BUILT (stub) | O/stubs.py send_account_email (account events + reset only) | AD::test_br_ovam_07_*; RL::test_ac_ovam_17_* | SMTP delivery → 2.8 |
