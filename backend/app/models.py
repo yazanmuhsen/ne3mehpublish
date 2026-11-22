@@ -10,4 +10,9 @@ def load_all_models() -> None:
     import app.core.jobs.models  # noqa: F401
     import app.core.settings  # noqa: F401
 
-    # Business modules add their models here, e.g. `import app.modules.ovam.models`.
+    import app.modules.ovam.models  # noqa: F401 (2.1)
+
+
+def load_all_jobs() -> None:
+    """Imports every module's job handlers and periodic tasks (worker, tests)."""
+    import app.modules.ovam.jobs  # noqa: F401 (2.1)

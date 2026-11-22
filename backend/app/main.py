@@ -7,11 +7,11 @@ import uuid
 from collections.abc import Awaitable, Callable
 
 from fastapi import APIRouter, FastAPI, Request, Response
-from sqlalchemy.exc import DBAPIError, OperationalError
+from sqlalchemy.exc import InterfaceError, OperationalError
 
 from app.api import health
-from app.core.auth import router as auth_router
 from app.core.body_limit import BodySizeLimit
+from app.modules.ovam import router as ovam_router
 from app.core.errors import AppError, ErrorCode, error_response, install_error_handlers
 from app.core.logging import configure_logging, request_id_var
 from app.models import load_all_models
@@ -32,7 +32,7 @@ def create_app() -> FastAPI:
         token = request_id_var.set(rid)
         try:
             response = await call_next(request)
-        except (OperationalError, DBAPIError) as exc:
+        except (OperationalError, InterfaceError) as exc:
             # Database unreachable or connection lost: nothing was changed (System Design §10.3).
             log.error("database unavailable", exc_info=exc, extra={"method": request.method, "path": request.url.path})
             response = error_response(AppError(ErrorCode.SERVICE_UNAVAILABLE))
@@ -48,7 +48,7 @@ def create_app() -> FastAPI:
 
     api = APIRouter(prefix=API_PREFIX)
     api.include_router(health.router)
-    api.include_router(auth_router.router)
+    api.include_router(ovam_router.router)  # 2.1 (also login, logout, /me, language)
     app.include_router(api)
     return app
 

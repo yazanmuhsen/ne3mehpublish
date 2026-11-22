@@ -14,7 +14,7 @@ from app.core.config import get_config
 from app.core.jobs import dispatch_once
 from app.core.jobs.scheduler import SchedulerLeader
 from app.core.logging import configure_logging
-from app.models import load_all_models
+from app.models import load_all_jobs, load_all_models
 
 log = logging.getLogger("ne3meh.worker")
 
@@ -24,6 +24,7 @@ LEADER_RETRY_SECONDS = 60
 def main() -> None:
     configure_logging()
     load_all_models()
+    load_all_jobs()
     cfg = get_config()
     stop = threading.Event()
 

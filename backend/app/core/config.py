@@ -23,6 +23,9 @@ class Config(BaseSettings):
     file_storage_dir: Path = Path("var/files")
     log_level: str = "INFO"
 
+    # SD ED-13: requests per minute per IP and per email on public endpoints (an engineering value).
+    rate_limit_per_minute: int = 10
+
     # Worker tuning (engineering choices, not business rules).
     worker_poll_seconds: float = 2.0
     job_lease_seconds: int = 300

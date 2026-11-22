@@ -14,6 +14,7 @@ Flow:
 from __future__ import annotations
 
 import hashlib
+import urllib.parse
 import os
 import uuid
 from dataclasses import dataclass
@@ -121,32 +122,62 @@ class _TooLarge(Exception):
     pass
 
 
-async def receive_upload(
+class _FieldTooLarge(Exception):
+    pass
+
+
+MAX_TEXT_FIELD_BYTES = 4096  # a text part of a multipart form (names, numbers, addresses)
+MAX_TEXT_FIELDS = 40
+
+
+@dataclass(frozen=True)
+class ReceivedForm:
+    """Text fields of a multipart form plus the one optional file part."""
+
+    fields: dict[str, str]
+    file: ReceivedFile | None
+
+    def discard(self) -> None:
+        if self.file is not None:
+            self.file.discard()
+
+
+async def receive_form(
     request: Request,
     kind: FileKind,
     *,
-    field_name: str = "file",
+    file_field: str = "file",
     store: LocalFileStore | None = None,
-) -> ReceivedFile:
-    """Stream exactly one file part named `field_name` from a multipart/form-data request."""
+) -> ReceivedForm:
+    """Stream a multipart/form-data body: text parts (≤ 4 KB each) and at most one file part
+    named `file_field`, written to a temp file while counting bytes (GR-12). The file type is
+    checked from its content. A form without the file part returns `file=None`."""
     store = store or get_file_store()
     ctype, params = parse_options_header(request.headers.get("content-type", ""))
     boundary = params.get(b"boundary")
+    if ctype == b"application/x-www-form-urlencoded":
+        # A form without a file (e.g. an Independent volunteer's registration) may come URL-encoded;
+        # the 64 KB body limit applies to it (core/body_limit.py).
+        body = (await request.body()).decode("utf-8", errors="replace")
+        pairs = urllib.parse.parse_qsl(body, keep_blank_values=True)
+        return ReceivedForm({k: val for k, val in pairs}, None)
     if ctype != b"multipart/form-data" or not boundary:
-        raise AppError(ErrorCode.VALIDATION_ERROR, fields=[FieldError(field_name, FieldCode.FIELD_REQUIRED)])
+        raise AppError(ErrorCode.VALIDATION_ERROR, fields=[FieldError(file_field, FieldCode.FIELD_REQUIRED)])
 
     declared = request.headers.get("content-length")
-    if declared and declared.isdigit() and int(declared) > MAX_FILE_BYTES + _MULTIPART_OVERHEAD:
+    limit = MAX_FILE_BYTES + _MULTIPART_OVERHEAD + MAX_TEXT_FIELDS * MAX_TEXT_FIELD_BYTES
+    if declared and declared.isdigit() and int(declared) > limit:
         raise AppError(ErrorCode.FILE_TOO_LARGE)
 
     temp = store.new_temp_path()
     digest = hashlib.sha256()
-    state = {"in_file": False, "files": 0, "size": 0, "head": b"", "hname": b"", "hval": b"", "headers": {}}
+    fields: dict[str, bytearray] = {}
+    state: dict = {"part": None, "files": 0, "size": 0, "head": b"", "hname": b"", "hval": b"", "headers": {}}
     out = temp.open("wb")
 
     def on_part_begin() -> None:
         state["headers"] = {}
-        state["in_file"] = False
+        state["part"] = None
 
     def on_header_field(data: bytes, start: int, end: int) -> None:
         state["hname"] += data[start:end]
@@ -160,14 +191,30 @@ async def receive_upload(
 
     def on_headers_finished() -> None:
         _, disp = parse_options_header(state["headers"].get(b"content-disposition", b""))
-        if disp.get(b"name", b"").decode(errors="replace") == field_name and b"filename" in disp:
-            state["in_file"] = True
-            state["files"] += 1
+        name = disp.get(b"name", b"").decode("utf-8", errors="replace")
+        if b"filename" in disp:
+            if name == file_field:
+                state["files"] += 1
+                state["part"] = ("file", name)
+            return  # other file parts are ignored
+        if len(fields) >= MAX_TEXT_FIELDS and name not in fields:
+            raise _FieldTooLarge
+        fields[name] = bytearray()
+        state["part"] = ("text", name)
 
     def on_part_data(data: bytes, start: int, end: int) -> None:
-        if not state["in_file"] or state["files"] > 1:
+        part = state["part"]
+        if part is None:
             return
         chunk = data[start:end]
+        if part[0] == "text":
+            buf = fields[part[1]]
+            buf += chunk
+            if len(buf) > MAX_TEXT_FIELD_BYTES:
+                raise _FieldTooLarge
+            return
+        if state["files"] > 1:
+            return
         state["size"] += len(chunk)
         if state["size"] > MAX_FILE_BYTES:
             raise _TooLarge
@@ -195,20 +242,39 @@ async def receive_upload(
         out.close()
         temp.unlink(missing_ok=True)
         raise AppError(ErrorCode.FILE_TOO_LARGE) from None
+    except _FieldTooLarge:
+        out.close()
+        temp.unlink(missing_ok=True)
+        raise AppError(ErrorCode.VALIDATION_ERROR) from None
     except BaseException:
         out.close()
         temp.unlink(missing_ok=True)
         raise
     out.close()
 
-    if state["files"] != 1 or state["size"] == 0:
+    text = {k: bytes(v).decode("utf-8", errors="replace") for k, v in fields.items()}
+    if state["files"] == 0 or state["size"] == 0:
         temp.unlink(missing_ok=True)
-        raise AppError(ErrorCode.VALIDATION_ERROR, fields=[FieldError(field_name, FieldCode.FIELD_REQUIRED)])
+        return ReceivedForm(text, None)
     content_type = sniff_content_type(state["head"])
     if content_type not in ALLOWED_TYPES[kind]:
         temp.unlink(missing_ok=True)
         raise AppError(ErrorCode.FILE_TYPE_NOT_ALLOWED)
-    return ReceivedFile(temp, state["size"], content_type, digest.hexdigest())
+    return ReceivedForm(text, ReceivedFile(temp, state["size"], content_type, digest.hexdigest()))
+
+
+async def receive_upload(
+    request: Request,
+    kind: FileKind,
+    *,
+    field_name: str = "file",
+    store: LocalFileStore | None = None,
+) -> ReceivedFile:
+    """Exactly one file part named `field_name` (required)."""
+    form = await receive_form(request, kind, file_field=field_name, store=store)
+    if form.file is None:
+        raise AppError(ErrorCode.VALIDATION_ERROR, fields=[FieldError(field_name, FieldCode.FIELD_REQUIRED)])
+    return form.file
 
 
 def store_file(

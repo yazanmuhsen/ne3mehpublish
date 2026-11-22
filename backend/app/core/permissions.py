@@ -34,35 +34,34 @@ _REFUSED_AT_AUTH = {
     AccountStatus.SUSPENDED.value: (ErrorCode.ACCOUNT_SUSPENDED, SessionEndReason.ACCOUNT_SUSPENDED),
     AccountStatus.DEACTIVATED.value: (ErrorCode.ACCOUNT_DEACTIVATED, SessionEndReason.ACCOUNT_DEACTIVATED),
 }
-_NOT_APPROVED = {AccountStatus.PENDING_APPROVAL.value, AccountStatus.REJECTED.value}
+_NOT_APPROVED = {AccountStatus.PENDING.value, AccountStatus.REJECTED.value}
 
 
 @dataclass(frozen=True)
 class Principal:
-    """The caller of this request, read from the database at query time (GR-03)."""
+    """The caller of this request, read from the database at query time (GR-03).
+
+    id/role/status/org_type/category are plain copies taken at authentication, so they stay
+    readable after the request's session is rolled back or committed (which expires ORM objects).
+    State-changing transactions still re-read the status under a lock (lock_account_for_update).
+    """
 
     account: Account
     session_id: uuid.UUID
+    id: uuid.UUID
+    role: str
+    status: str
+    org_type: str | None
+    category: str | None
 
-    @property
-    def id(self) -> uuid.UUID:
-        return self.account.id
-
-    @property
-    def role(self) -> str:
-        return self.account.role
-
-    @property
-    def status(self) -> str:
-        return self.account.status
-
-    @property
-    def org_type(self) -> str | None:
-        return self.account.org_type
+    @classmethod
+    def of(cls, account: Account, session_id: uuid.UUID) -> Principal:
+        return cls(account=account, session_id=session_id, id=account.id, role=account.role, status=account.status,
+                   org_type=account.org_type, category=account.category)
 
     @property
     def is_admin(self) -> bool:
-        return self.account.role == Role.ADMIN.value
+        return self.role == Role.ADMIN.value
 
 
 def _bearer_token(request: Request) -> str | None:
@@ -96,9 +95,18 @@ def authenticate(request: Request, session: Session = Depends(get_session)) -> P
     auth_session = session.execute(
         select(AuthSession).where(AuthSession.token_hash == hash_token(token)).with_for_update()
     ).scalar_one_or_none()
-    if auth_session is None or auth_session.ended_at is not None:
+    if auth_session is None:
         session.rollback()
         raise AppError(ErrorCode.UNAUTHENTICATED)
+    if auth_session.ended_at is not None:
+        # A session ended by suspension/deactivation (FR-OVAM-04.7, AC-OVAM-38) keeps answering
+        # with that reason while the account is still restricted; otherwise it is simply over.
+        code = None
+        if auth_session.end_reason in (SessionEndReason.ACCOUNT_SUSPENDED.value, SessionEndReason.ACCOUNT_DEACTIVATED.value):
+            owner = session.get(Account, auth_session.account_id)
+            code = _REFUSED_AT_AUTH.get(owner.status, (None,))[0] if owner else None
+        session.rollback()
+        raise AppError(code or ErrorCode.UNAUTHENTICATED)
 
     now = utcnow()
     idle_limit = timedelta(minutes=get_platform_settings(session).session_idle_minutes)
@@ -122,7 +130,7 @@ def authenticate(request: Request, session: Session = Depends(get_session)) -> P
     auth_session.last_seen_at = now
     session.commit()
     account_id_var.set(str(account.id))
-    return Principal(account=account, session_id=auth_session.id)
+    return Principal.of(account, auth_session.id)
 
 
 # ---- 2-4. role, status gate, organization type ---------------------------------------------------------
