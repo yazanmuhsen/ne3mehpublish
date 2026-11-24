@@ -208,11 +208,15 @@ def test_ac_ovam_19_logout_ends_the_session(client):
     assert code(client.get("/api/v1/me", headers=h)) == "UNAUTHENTICATED"
 
 
-def test_sd_ed_13_rate_limit_per_ip_and_email(client, monkeypatch):
+def test_sd_ed_13_rate_limit_per_ip_and_email(client, monkeypatch, fixed_clock):
+    """10 per minute window; the clock is fixed so all calls fall in one window (never the wall clock)."""
     monkeypatch.setattr(get_config(), "rate_limit_per_minute", 10)
     acc = make_account()
     codes = [_login(client, acc.email, "Wrong-pass-1").status_code for _ in range(11)]
-    assert codes[-1] == 429 and code(_login(client, acc.email, TEST_PASSWORD)) == "RATE_LIMITED"
+    assert 429 not in codes[:10] and codes[10] == 429
+    assert code(_login(client, acc.email, TEST_PASSWORD)) == "RATE_LIMITED"
+    fixed_clock.advance(minutes=1)  # a new window: the limit no longer applies (the 15-minute lock still does)
+    assert code(_login(client, acc.email, TEST_PASSWORD)) == "ACCOUNT_LOCKED"
 
 
 # ---- password reset ---------------------------------------------------------------------------------------
