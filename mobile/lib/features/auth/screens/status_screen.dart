@@ -8,6 +8,7 @@ import '../../../core/l10n/formatters.dart';
 import '../../../core/widgets/form_kit.dart';
 import '../../../core/widgets/settings_sheet.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../na/widgets/notification_bell.dart';
 import '../../ovam/widgets/labels.dart';
 import '../data/models.dart';
 import '../providers/auth_controller.dart';
@@ -58,7 +59,7 @@ class _StatusScreenState extends ConsumerState<StatusScreen> {
     final rejected = account?.status == AccountStatus.rejected;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l.appTitle), actions: const [SettingsButton()]),
+      appBar: AppBar(title: Text(l.appTitle), actions: const [NotificationBell(), SettingsButton()]),
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: _refresh,

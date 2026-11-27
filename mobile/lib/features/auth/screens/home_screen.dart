@@ -6,6 +6,7 @@ import '../../../core/l10n/formatters.dart';
 import '../../../core/l10n/language.dart';
 import '../../../core/widgets/settings_sheet.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../na/widgets/notification_bell.dart';
 import '../data/models.dart';
 import '../providers/auth_controller.dart';
 
@@ -34,6 +35,7 @@ class HomeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(title, key: const Key('home-title')), actions: [
+        const NotificationBell(),
         IconButton(
           key: const Key('open-profile'),
           tooltip: l.myProfile,

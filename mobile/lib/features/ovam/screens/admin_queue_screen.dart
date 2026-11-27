@@ -8,6 +8,7 @@ import '../../../core/l10n/formatters.dart';
 import '../../../core/widgets/form_kit.dart';
 import '../../../core/widgets/settings_sheet.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../na/widgets/notification_bell.dart';
 import '../../auth/data/models.dart';
 import '../data/models.dart';
 import '../providers/ovam_providers.dart';
@@ -75,6 +76,7 @@ class _AdminQueueScreenState extends ConsumerState<AdminQueueScreen> {
         appBar: AppBar(
           title: Text(l.adminQueueTitle, key: const Key('admin-queue-title')),
           actions: [
+            const NotificationBell(),
             IconButton(key: const Key('admin-profile'), tooltip: l.myProfile, icon: const Icon(Icons.account_circle_outlined), onPressed: () => context.push('/profile')),
             const SettingsButton(),
           ],

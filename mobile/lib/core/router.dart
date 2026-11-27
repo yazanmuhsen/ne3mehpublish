@@ -9,6 +9,7 @@ import '../features/auth/screens/splash_screen.dart';
 import '../features/auth/screens/status_screen.dart';
 import '../features/auth/screens/welcome_screen.dart';
 import '../features/auth/data/models.dart';
+import '../features/na/screens/notification_center_screen.dart';
 import '../features/ovam/screens/admin_account_screen.dart';
 import '../features/ovam/screens/admin_change_request_screen.dart';
 import '../features/ovam/screens/admin_queue_screen.dart';
@@ -29,6 +30,8 @@ String? authRedirect(AuthState auth, String location) {
   bool under(String prefix) => location == prefix || location.startsWith('$prefix/');
   // The reset screens work in any state: opening the link never logs anyone in (S4b).
   if (under('/reset')) return null;
+  // The notification center is open to every signed-in account (FR-NA-05; openapi status gate).
+  if (location == '/notifications' && auth is SignedIn) return null;
   return switch (auth) {
     AuthChecking() || AuthCheckFailed() => location == '/splash' ? null : '/splash',
     SignedOut(:final reasonCode) =>
@@ -69,6 +72,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/profile/edit', builder: (_, _) => const EditProfileScreen(resubmitMode: false)),
       GoRoute(path: '/profile/change', builder: (_, _) => const ChangeRequestScreen()),
       GoRoute(path: '/organizations/:id', builder: (_, s) => OrganizationScreen(key: ValueKey(s.pathParameters['id']), id: s.pathParameters['id']!)),
+      GoRoute(path: '/notifications', builder: (_, _) => const NotificationCenterScreen()),
       GoRoute(path: '/admin', builder: (_, _) => const AdminQueueScreen()),
       GoRoute(path: '/admin/accounts/:id', builder: (_, s) => AdminAccountScreen(key: ValueKey(s.pathParameters['id']), id: s.pathParameters['id']!)),
       GoRoute(path: '/admin/change-requests/:id', builder: (_, s) => AdminChangeRequestScreen(key: ValueKey(s.pathParameters['id']), id: s.pathParameters['id']!)),

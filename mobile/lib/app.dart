@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/l10n/language.dart';
 import 'core/router.dart';
 import 'core/theme.dart';
+import 'features/na/providers/na_providers.dart';
 import 'l10n/app_localizations.dart';
 
 class Ne3mehApp extends ConsumerWidget {
@@ -12,9 +13,12 @@ class Ne3mehApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final language = ref.watch(languageProvider);
+    // Push: device registration after login, taps and foreground pushes (PFR-NA-01).
+    ref.watch(pushCoordinatorProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: ref.watch(scaffoldMessengerKeyProvider),
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
       // The app language decides RTL (Arabic) or LTR (English) for the whole app (FR-BIA-02).

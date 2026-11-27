@@ -3,6 +3,8 @@
     <!-- "Use my location" on the map picker (S2-M) -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <!-- Push notifications (PFR-NA-01); Android 13+ asks the user at runtime -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
         android:label="Ne3meh"
         android:name="${applicationName}"
@@ -38,6 +40,10 @@
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <!-- Pushes land on the channel MainActivity creates (contract: ne3meh_default, high importance) -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="ne3meh_default" />
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />

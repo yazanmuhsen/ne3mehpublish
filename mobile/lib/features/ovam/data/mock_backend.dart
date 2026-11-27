@@ -5,6 +5,7 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/l10n/language.dart';
 import '../../../core/validation.dart';
 import '../../auth/data/models.dart';
+import '../../na/data/models.dart';
 import 'models.dart';
 
 /// In-memory stand-in for the module 2.1 backend (docs/contracts/ovam.md), shared by
@@ -28,6 +29,12 @@ class MockBackend {
   final List<_ChangeRequest> _changeRequests = [];
   final Map<String, _ResetToken> _resetTokens = {};
   int _ids = 100;
+  int _noteIds = 1;
+
+  /// Module 2.8: stored notifications (newest last) and push tokens (token → account id).
+  final List<AppNotification> _notes = [];
+  final Map<String, String> _noteRecipient = {};
+  final Map<String, String> deviceTokens = {};
 
   /// The account of the one session this device holds (null = logged out).
   String? currentId;
@@ -75,7 +82,11 @@ class MockBackend {
 
   Account me() => view(_current().account.id);
 
-  void logout() => currentId = null;
+  void logout() {
+    // The device token registered by this session is removed at logout (Q-15).
+    deviceTokens.removeWhere((_, owner) => owner == currentId);
+    currentId = null;
+  }
 
   void setLanguage(AppLanguage language) {
     final r = _current();
@@ -405,6 +416,11 @@ class MockBackend {
     );
     _log(r, event, from, to, 'ADMIN', admin.account.name, reason: trimmed);
     if (to == AccountStatus.suspended || to == AccountStatus.deactivated) {
+      deviceTokens.removeWhere((_, owner) => owner == id); // nothing may be pushed to it (FR-NA-02)
+    } else {
+      notify(id, 'ACCOUNT_$event', {'reason': ?trimmed}, targetType: 'ACCOUNT', targetId: id);
+    }
+    if (to == AccountStatus.suspended || to == AccountStatus.deactivated) {
       final cr = _pendingFor(id);
       if (cr != null) _decide(cr, ChangeRequestStatus.cancelled, 'SYSTEM', null); // AC-OVAM-37
     }
@@ -441,12 +457,94 @@ class MockBackend {
       throw ApiException('INVALID_STATUS', statusCode: 409, currentStatus: cr.request.status.api);
     }
     final r = _records[cr.request.accountId]!;
+    final before = r.account;
     if (approve) {
       r.account = r.account.copyWith(name: cr.request.requestedName, registrationNumber: cr.request.requestedRegistrationNumber);
       if (cr.document != null) r.document = cr.document; // the old file is kept, no longer referenced (GR-11)
     }
     _decide(cr, approve ? ChangeRequestStatus.approved : ChangeRequestStatus.rejected, 'ADMIN', reason?.trim(), adminId: admin.account.id);
+    final q = cr.request;
+    final requested = {
+      if (q.requestedName != null) 'name': q.requestedName,
+      if (q.requestedRegistrationNumber != null) 'registration_number': q.requestedRegistrationNumber,
+    };
+    notify(
+      q.accountId,
+      approve ? 'CHANGE_REQUEST_APPROVED' : 'CHANGE_REQUEST_REJECTED',
+      approve
+          ? {
+              'previous': {
+                if (q.requestedName != null) 'name': before.name,
+                if (q.requestedRegistrationNumber != null) 'registration_number': before.registrationNumber,
+              },
+              'new': requested,
+            }
+          : {'reason': reason?.trim(), 'requested': requested},
+      targetType: 'PROFILE_CHANGE_REQUEST',
+      targetId: q.id,
+    );
     return _withCurrent(cr);
+  }
+
+  // ======================================================================== notifications (2.8)
+
+  /// N2: the caller's notifications, newest first, 20 per page, with the unread count.
+  NotificationPage notifications({int page = 1, bool unreadOnly = false}) {
+    final me = _current().account.id;
+    final mine = _notes.where((n) => _noteRecipient[n.id] == me).toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final shown = unreadOnly ? mine.where((n) => !n.read).toList() : mine;
+    final start = (page - 1) * 20;
+    return NotificationPage(
+      items: shown.skip(start).take(20).toList(),
+      page: page,
+      total: shown.length,
+      unreadCount: mine.where((n) => !n.read).length,
+    );
+  }
+
+  /// N3: another account's id → NOT_FOUND (GR-02); already read → no change.
+  void markNotificationRead(String id) {
+    final me = _current().account.id;
+    final i = _notes.indexWhere((n) => n.id == id && _noteRecipient[n.id] == me);
+    if (i < 0) throw const ApiException('NOT_FOUND', statusCode: 404);
+    _notes[i] = _notes[i].copyWith(read: true);
+  }
+
+  /// N4.
+  void markAllNotificationsRead() {
+    final me = _current().account.id;
+    for (var i = 0; i < _notes.length; i++) {
+      if (_noteRecipient[_notes[i].id] == me && !_notes[i].read) _notes[i] = _notes[i].copyWith(read: true);
+    }
+  }
+
+  /// N1: idempotent; a token held by another account moves to the caller.
+  void registerDevice(String token, DevicePlatform platform) {
+    deviceTokens[token] = _current().account.id;
+  }
+
+  /// What `notify()` does on the server: one in-app row, none for a Suspended/Deactivated recipient (FR-NA-02).
+  void notify(String recipientId, String eventCode, Map<String, dynamic> params, {String? targetType, String? targetId, DateTime? at}) {
+    final r = _records[recipientId];
+    if (r == null || r.account.status == AccountStatus.suspended || r.account.status == AccountStatus.deactivated) return;
+    final n = AppNotification(
+      id: 'mock-n-${_noteIds++}',
+      eventCode: eventCode,
+      params: params,
+      targetType: targetType,
+      targetId: targetId,
+      read: false,
+      createdAt: at ?? now,
+    );
+    _notes.add(n);
+    _noteRecipient[n.id] = recipientId;
+  }
+
+  /// Test hook: unread notifications of an account.
+  int unreadFor(String email) {
+    final id = _byEmail(email)!.account.id;
+    return _notes.where((n) => _noteRecipient[n.id] == id && !n.read).length;
   }
 
   // ======================================================================== test / demo hooks
@@ -723,6 +821,20 @@ class MockBackend {
       ),
       DownloadedFile(bytes: samplePdf, contentType: 'application/pdf'),
     ));
+
+    // Module 2.8: a realistic notification center (events of later modules use their catalogue codes).
+    void seedNote(String to, String code, Map<String, dynamic> params, Duration ago, {String? type, String? target, bool read = false}) {
+      notify(to, code, params, targetType: type, targetId: target, at: now.subtract(ago));
+      if (read) _notes[_notes.length - 1] = _notes.last.copyWith(read: true);
+    }
+
+    seedNote('mock-2', 'ACCOUNT_APPROVED', {}, const Duration(days: 17), type: 'ACCOUNT', target: 'mock-2', read: true);
+    seedNote('mock-2', 'MATCH_PROPOSED', {'count': 2}, const Duration(hours: 1), type: 'OFFER', target: 'mock-offer-1');
+    seedNote('mock-2', 'NEW_MESSAGE', {'sender_name': 'جمعية الخير الخيرية'}, const Duration(minutes: 10), type: 'MATCH', target: 'mock-match-1');
+    seedNote('mock-3', 'ACCOUNT_APPROVED', {}, const Duration(days: 16), type: 'ACCOUNT', target: 'mock-3', read: true);
+    seedNote('mock-4', 'OPPORTUNITY_PUBLISHED', {'title': 'Food parcel packing day'}, const Duration(hours: 3), type: 'OPPORTUNITY', target: 'mock-opp-1');
+    seedNote('mock-10', 'ACCOUNT_REJECTED', {'reason': 'The licence image is unreadable. Please upload a clear copy.'},
+        const Duration(days: 11), type: 'ACCOUNT', target: 'mock-10');
   }
 }
 

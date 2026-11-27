@@ -146,6 +146,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Your registration is under review'), findsOneWidget);
       expect(backend.accountByEmail('new.org@test.example').status, AccountStatus.pending);
+      await tester.pump(const Duration(seconds: 3)); // let the slow mock finish the device registration and badge calls
     });
 
     testWidgets('G8: leaving the form with input asks "Discard changes?"', (tester) async {
