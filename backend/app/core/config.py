@@ -31,6 +31,21 @@ class Config(BaseSettings):
     job_lease_seconds: int = 300
     job_max_attempts: int = 5
 
+    # Notifications (2.8). Providers chosen by configuration, like the AI (NFR-REL-05).
+    # LOG writes the localized message to the log instead of sending it (development, tests).
+    push_provider: Literal["LOG", "FCM"] = "LOG"
+    fcm_credentials_file: Path | None = None  # Firebase service-account JSON (Q-17), kept out of git
+    email_provider: Literal["LOG", "SMTP"] = "LOG"
+    smtp_host: str = "localhost"
+    smtp_port: int = 1025  # Mailpit in docker compose
+    smtp_user: str | None = None
+    smtp_password: str | None = None
+    smtp_starttls: bool = False
+    smtp_from: str = "Ne3meh <no-reply@ne3meh.local>"
+    # SD §12.3: back-off 1, 2, 4, 8, 16 min; FAILED after 6 attempts.
+    notification_max_attempts: int = 6
+    notification_batch_size: int = 50
+
     @property
     def effective_database_url(self) -> str:
         return self.test_database_url if self.env == "test" else self.database_url

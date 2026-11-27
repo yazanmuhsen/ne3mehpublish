@@ -12,6 +12,7 @@ import time
 
 from app.core.config import get_config
 from app.core.jobs import dispatch_once
+from app.core.jobs.pollers import run_pollers
 from app.core.jobs.scheduler import SchedulerLeader
 from app.core.logging import configure_logging
 from app.models import load_all_jobs, load_all_models
@@ -51,6 +52,9 @@ def main() -> None:
                     pass
             except Exception:  # noqa: BLE001
                 log.exception("job dispatch failed")
+            # Outbox pollers (2.8 push and email): every poll, so delivery is within 1 min (NFR-PERF-05).
+            while not stop.is_set() and run_pollers():
+                pass
             stop.wait(cfg.worker_poll_seconds)
     finally:
         leader.stop()

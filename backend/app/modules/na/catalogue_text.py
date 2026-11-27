@@ -1,0 +1,73 @@
+"""Push titles per event, in Arabic and English (FR-BIA-04). Same wording as the app's ARB
+(mobile/lib/l10n/app_*.arb, generated from it in module 2.8 STEP 5): a push and its in-app row read alike."""
+
+from __future__ import annotations
+
+TITLES: dict[str, dict[str, str]] = {
+    "ACCOUNT_APPROVED": {"EN": "Your account was approved", "AR": "تمت الموافقة على حسابك"},
+    "ACCOUNT_REJECTED": {"EN": "Your registration was not approved", "AR": "لم تتم الموافقة على تسجيلك"},
+    "ACCOUNT_REACTIVATED": {"EN": "Your account was reactivated", "AR": "تمت إعادة تفعيل حسابك"},
+    "CHANGE_REQUEST_APPROVED": {"EN": "Your profile change was approved", "AR": "تمت الموافقة على تعديل ملفك"},
+    "CHANGE_REQUEST_REJECTED": {"EN": "Your profile change was not approved", "AR": "لم تتم الموافقة على تعديل ملفك"},
+    "OFFER_EXPIRED": {"EN": "Your offer has expired", "AR": "انتهت صلاحية عرضك"},
+    "PROPOSAL_CANCELLED": {"EN": "A proposed match was cancelled", "AR": "أُلغي اقتراح مطابقة"},
+    "MATCHED_OFFER_CANCELLED": {"EN": "A matched offer was cancelled", "AR": "أُلغي عرض تمت مطابقته"},
+    "DRAFTS_READY": {"EN": "Your donation drafts are ready to review", "AR": "مسودات تبرعك جاهزة للمراجعة"},
+    "EXTRACTION_FAILED": {"EN": "We couldn't read your donation details", "AR": "تعذّرت قراءة تفاصيل تبرعك"},
+    "EXTRACTION_NO_ITEMS": {"EN": "No items were found in your description", "AR": "لم يتم العثور على أصناف في وصفك"},
+    "REQUEST_EXPIRED": {"EN": "Your request has expired", "AR": "انتهت صلاحية طلبك"},
+    "REQUEST_CLOSED_DONATION_CONTINUES": {"EN": "The request was closed; your donation continues", "AR": "أُغلق الطلب، ويستمر تبرعك"},
+    "MATCH_PROPOSED": {"EN": "New match suggestions", "AR": "اقتراحات مطابقة جديدة"},
+    "MATCH_ACCEPTED_BY_OTHER": {"EN": "The other party accepted a match", "AR": "قبل الطرف الآخر المطابقة"},
+    "MATCH_CONFIRMED": {"EN": "Donation confirmed", "AR": "تم تأكيد التبرع"},
+    "MATCH_REJECTED": {"EN": "A match was declined", "AR": "رُفضت مطابقة"},
+    "MATCH_EXPIRED": {"EN": "A match proposal expired", "AR": "انتهت مهلة اقتراح مطابقة"},
+    "MATCH_CANCELLED_COMPETING": {"EN": "A match was cancelled because another was confirmed", "AR": "أُلغيت مطابقة بسبب تأكيد مطابقة أخرى"},
+    "MATCH_CANCELLED_WINDOW_ENDED": {"EN": "A match was cancelled: the collection window ended", "AR": "أُلغيت مطابقة لانتهاء فترة الاستلام"},
+    "COUNTERPARTY_UNAVAILABLE": {"EN": "The other organization is no longer available", "AR": "لم تعد الجهة الأخرى متاحة"},
+    "NEW_MESSAGE": {"EN": "New message", "AR": "رسالة جديدة"},
+    "ARRANGEMENT_PROPOSED": {"EN": "Handoff arrangement proposed", "AR": "تم اقتراح ترتيبات التسليم"},
+    "ARRANGEMENT_AGREED": {"EN": "Handoff arrangement agreed", "AR": "تم الاتفاق على ترتيبات التسليم"},
+    "ARRANGEMENT_REJECTED": {"EN": "Handoff arrangement declined", "AR": "رُفضت ترتيبات التسليم"},
+    "ARRANGEMENT_CHANGED": {"EN": "Handoff arrangement changed", "AR": "تغيّرت ترتيبات التسليم"},
+    "COLLECTION_REMINDER": {"EN": "Collection reminder", "AR": "تذكير بموعد الاستلام"},
+    "CONFIRM_HANDOFF": {"EN": "Please confirm the handoff", "AR": "يرجى تأكيد التسليم"},
+    "CONFIRMATION_REMINDER": {"EN": "Reminder: confirm the handoff", "AR": "تذكير: أكّد التسليم"},
+    "DONATION_UNDER_REVIEW": {"EN": "A donation is under review", "AR": "تبرع قيد المراجعة"},
+    "DONATION_COMPLETED": {"EN": "Donation completed", "AR": "اكتمل التبرع"},
+    "DONATION_EXTENDED": {"EN": "Donation time extended", "AR": "تم تمديد وقت التبرع"},
+    "DONATION_RESOLVED": {"EN": "Donation review resolved", "AR": "تمت تسوية مراجعة التبرع"},
+    "REPORT_RECEIVED": {"EN": "We received your report", "AR": "استلمنا بلاغك"},
+    "REPORT_RESOLVED": {"EN": "A report was resolved", "AR": "تمت معالجة بلاغ"},
+    "REVIEW_DECISION": {"EN": "Decision on a review", "AR": "قرار بشأن تقييم"},
+    "REVIEW_RESTORED": {"EN": "A review was restored", "AR": "تمت استعادة تقييم"},
+    "TAG_ADDED": {"EN": "New tag on your profile", "AR": "وسم جديد على ملفك"},
+    "TAG_REMOVED": {"EN": "A tag was removed from your profile", "AR": "أُزيل وسم من ملفك"},
+    "OPPORTUNITY_PUBLISHED": {"EN": "New volunteer opportunity", "AR": "فرصة تطوع جديدة"},
+    "APPLICATION_RECEIVED": {"EN": "New volunteer application", "AR": "طلب تطوع جديد"},
+    "APPLICATION_WITHDRAWN": {"EN": "A volunteer application was withdrawn", "AR": "تم سحب طلب تطوع"},
+    "APPLICATION_ACCEPTED": {"EN": "Your volunteer application was accepted", "AR": "تم قبول طلب التطوع الخاص بك"},
+    "APPLICATION_REJECTED": {"EN": "Your volunteer application was not accepted", "AR": "لم يتم قبول طلب التطوع الخاص بك"},
+    "OPPORTUNITY_CHANGED": {"EN": "A volunteer opportunity changed", "AR": "تغيّرت فرصة تطوع"},
+    "OPPORTUNITY_CANCELLED": {"EN": "A volunteer opportunity was cancelled", "AR": "أُلغيت فرصة تطوع"},
+}
+
+CANCEL_REASONS: dict[str, dict[str, str]] = {
+    "OFFER_EDITED": {"EN": "The offer was edited", "AR": "تم تعديل العرض"},
+    "OFFER_CANCELLED": {"EN": "The offer was cancelled", "AR": "أُلغي العرض"},
+    "OFFER_EXPIRED": {"EN": "The offer expired", "AR": "انتهت صلاحية العرض"},
+    "REQUEST_EDITED": {"EN": "The request was edited", "AR": "تم تعديل الطلب"},
+    "REQUEST_CLOSED": {"EN": "The request was closed", "AR": "أُغلق الطلب"},
+    "REQUEST_EXPIRED": {"EN": "The request expired", "AR": "انتهت صلاحية الطلب"},
+}
+
+LINES: dict[str, dict[str, str]] = {
+    "notifGeneric": {"EN": "You have a new notification", "AR": "لديك إشعار جديد"},
+    "notifReasonLine": {"EN": "Reason: {reason}", "AR": "السبب: {reason}"},
+    "notifChangeLine": {"EN": "{field} changed from {previous} to {next}", "AR": "تغيّر {field} من {previous} إلى {next}"},
+    "notifFieldName": {"EN": "Name", "AR": "الاسم"},
+    "notifFieldRegistrationNumber": {"EN": "Registration number", "AR": "رقم التسجيل"},
+    "notifRequestedName": {"EN": "Requested name: {name}", "AR": "الاسم المطلوب: {name}"},
+    "notifRequestedNumber": {"EN": "Requested registration number: {number}", "AR": "رقم التسجيل المطلوب: {number}"},
+    "notifFrom": {"EN": "From {name}", "AR": "من {name}"},
+}

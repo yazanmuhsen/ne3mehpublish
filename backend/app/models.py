@@ -11,8 +11,11 @@ def load_all_models() -> None:
     import app.core.settings  # noqa: F401
 
     import app.modules.ovam.models  # noqa: F401 (2.1)
+    import app.modules.na.models  # noqa: F401 (2.8)
+    import app.modules.na.service  # noqa: F401 (2.8: registers the logout hook)
 
 
 def load_all_jobs() -> None:
     """Imports every module's job handlers and periodic tasks (worker, tests)."""
     import app.modules.ovam.jobs  # noqa: F401 (2.1)
+    import app.modules.na.jobs  # noqa: F401 (2.8: push/email pollers, housekeeping)

@@ -17,5 +17,12 @@ services:
       timeout: 3s
       retries: 20
 
+  # Development inbox for account emails (2.8, GR-15): SMTP on 1025, web inbox at http://localhost:8025.
+  mail:
+    image: axllent/mailpit:v1.21
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
 volumes:
   db-data:
