@@ -86,3 +86,24 @@ Paths: `O/` = `backend/app/modules/ovam/`. Backend tests in `b/tests/ovam/`: **R
 | Housekeeping (brief §7) | 2.1 | BUILT | O/jobs.py | JB::test_housekeeping_*, test_ac_ovam_38_*_after_housekeeping_* | |
 | GR-13 | 2.1 | BUILT | admin lists, 20 per page | AD::test_ac_ovam_07_*; PR::test_br_ovam_12_admin_lists_* | completes the foundation row |
 | GR-15 | 2.1 | BUILT (stub) | O/stubs.py send_account_email (account events + reset only) | AD::test_br_ovam_07_*; RL::test_ac_ovam_17_* | SMTP delivery → 2.8 |
+
+## Module 2.8 — NA
+
+Paths: `N/` = `backend/app/modules/na/`. Backend tests in `b/tests/na/`: **NT** = test_notify.py, **EP** = test_endpoints.py, **SD** = test_senders.py, **OE** = test_ovam_events.py. **W8** = `m/test/na_screens_test.dart` (MockRepository). **LIVE8** = `m/test_live/na_api_live_test.dart` (run by hand against a backend + worker).
+
+| Requirement ID | Module | Status | File(s) | Test(s) | Note |
+|---|---|---|---|---|---|
+| PFR-NA-01 | 2.8 | BUILT | N/router.py (N1), N/service.py register_device / remove_*; N/senders.py; N/providers.py (FCM v1); core auth logout hook; m features/na (push_service, firebase_push_service, na_providers PushCoordinator), MainActivity channel | EP::test_pfr_na_01_*, test_q_15_*; SD::test_pfr_na_01_*, test_ed_07_*; OE::test_demo_*; W8 PFR-NA-01 (4) | iOS push needs an Apple account (Q-17); real FCM needs the Firebase project (Q-17) |
+| FR-NA-01, FR-NA-06 | 2.8 | BUILT | N/events.py channels | NT::test_gr_15_fr_na_01_fr_na_06_*, test_fr_na_01_* | |
+| FR-NA-02 | 2.8 | BUILT | N/service.py notify (write time), N/senders.py (send time), ovam suspension removes devices | NT::test_fr_na_02_*; SD::test_fr_na_02_*; OE::test_fr_na_02_*; W8 FR-NA-02 | |
+| FR-NA-03 | 2.8 | BUILT (engine) / POSTPONED (03.1) | dedupe extra for reminders | NT::test_fr_na_03_ed_12_* | collection reminders (24 h, 2 h) are scheduled by 2.7 |
+| FR-NA-04 | 2.8 | BUILT | params previous/new; ovam change-request decision; app notification_text.dart | NT::test_fr_na_04_1_*; OE::test_fr_na_04_1_*; W8 FR-NA-04.1 | later change events fill it the same way |
+| FR-NA-05 | 2.8 | BUILT | N/router.py N2–N4; m notification_center_screen.dart, notification_bell.dart | EP::test_fr_na_05_*, test_gr_13_*, test_gr_02_*; W8 FR-NA-05 (6); LIVE8 | |
+| Event catalogue, D-34 | 2.8 | BUILT | N/events.py EventCode (49), m event_titles.dart (46 in-app), N/catalogue_text.py | NT::test_d_34_* (incl. app ↔ backend match); W8 FR-BIA-04 | Q-16 |
+| NFR-PERF-05 | 2.8 | BUILT | worker pollers every 2 s (b/app/core/jobs/pollers.py, b/app/worker.py) | SD::test_nfr_perf_05_* | |
+| FR-BIA-04 | 2.8 | BUILT | N/templates.py (push + email, AR/EN, at send time); app ARB | SD::test_fr_bia_04_*, test_gr_15_account_email_sent_in_the_recipients_language; b/tests/ovam/test_admin.py::test_br_ovam_07_*; W8 FR-BIA-04 | |
+| GR-07 | 2.8 | BUILT | outbox rows in the business transaction; senders in their own | NT::test_gr_07_*; SD::test_gr_07_*; b/tests/ovam/test_admin.py::test_ac_ovam_37_failed_* | |
+| GR-15 | 2.8 | BUILT | N/service.py send_account_email; N/providers.py SMTP; Mailpit in docker-compose.yml | NT::test_gr_15_*; SD::test_gr_15_*; OE::test_gr_15_* | |
+| SD §12.3 back-off, ED-07, ED-12 | 2.8 | BUILT | N/senders.py; unique (recipient, dedupe_key) | SD::test_sd_12_3_*, test_ed_07_*, test_backoff_schedule; NT::test_fr_na_03_ed_12_*, test_ed_12_* | |
+| NFR-SEC-07 (reset link) | 2.8 | BUILT | N/senders.py _scrubbed | SD::test_nfr_sec_07_*, test_sd_12_3_email_retries_then_failed_and_scrubbed | |
+| BR-OVAM-07 (2.1) | 2.8 | BUILT (stubs replaced) | b/app/modules/ovam/service.py → app.modules.na | OE::*; b/tests/ovam/test_admin.py::test_br_ovam_07_*, test_ac_ovam_27_* | completes the 2.1 row "BUILT (stubs)" |
