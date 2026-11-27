@@ -1,7 +1,6 @@
 """Stubs for functions other modules will provide. Each has the real signature and only logs.
 
-Notifications and emails are registered to run after commit (GR-07): the real 2.8 inserts
-outbox rows in the caller's transaction, which the worker delivers after commit.
+The 2.8 stubs (notify, send_account_email) were replaced by app.modules.na in module 2.8.
 """
 
 from __future__ import annotations
@@ -12,8 +11,6 @@ from dataclasses import dataclass
 from typing import Any
 
 from sqlalchemy.orm import Session
-
-from app.core.db import UnitOfWork
 
 log = logging.getLogger("ne3meh.stubs")
 
@@ -39,21 +36,6 @@ def cancel_pending_proposals(session: Session, account_id: uuid.UUID) -> list[Re
 def request_matching_for_account(session: Session, account_id: uuid.UUID) -> None:
     """P8 / TR8 (SD §9.2): queue a matching run for the account, inside the caller's transaction."""
     log.info("STUB P8 request_matching_for_account(account=%s): no matching module yet", account_id)
-
-
-# STUB: replaced by module 2.8
-def notify(uow: UnitOfWork, recipient_id: uuid.UUID, event: str, payload: dict[str, Any] | None = None) -> None:
-    """In-app + push notification (FR-NA-01): written in the transaction, delivered after commit."""
-    data = dict(payload or {})
-    uow.after_commit(lambda: log.info("STUB notify %s → account %s %s", event, recipient_id, data))
-
-
-# STUB: replaced by module 2.8
-def send_account_email(uow: UnitOfWork, account_id: uuid.UUID, event: str, payload: dict[str, Any] | None = None) -> None:
-    """Account email (GR-15: account events and password reset only), in the recipient's language.
-    For PASSWORD_RESET the payload carries the link; the log shows it so reset can be tried in dev."""
-    data = dict(payload or {})
-    uow.after_commit(lambda: log.info("STUB email %s → account %s %s", event, account_id, data))
 
 
 # STUB: replaced by module 2.15

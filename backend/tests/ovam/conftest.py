@@ -7,9 +7,11 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import pytest
+from sqlalchemy import event as sa_event
 from fastapi.testclient import TestClient
 
 from app.core.auth.models import Role
+from app.modules import na
 from app.modules.ovam import stubs
 from app.seed import SAMPLE_PDF
 from tests.conftest import TestAccount, login, make_account
@@ -42,13 +44,23 @@ class Sent:
 def sent(monkeypatch) -> Sent:  # noqa: ANN001
     s = Sent()
 
-    def email(uow, account_id, event, payload=None):  # noqa: ANN001, ANN202
-        data = dict(payload or {})
-        uow.after_commit(lambda: s.emails.append((account_id, event, data)))
+    # Module 2.8 is real: its outbox rows are written. The wrappers also record each call, but only
+    # once the transaction commits (GR-07), so a rolled-back change records nothing.
+    real_email, real_notify = na.send_account_email, na.notify
 
-    def notify(uow, account_id, event, payload=None):  # noqa: ANN001, ANN202
-        data = dict(payload or {})
-        uow.after_commit(lambda: s.notices.append((account_id, event, data)))
+    def email(session, account_id, code, params=None, dedupe_extra=None):  # noqa: ANN001, ANN202
+        written = real_email(session, account_id, code, params, dedupe_extra)
+        data = dict(params or {})
+        sa_event.listen(session, "after_commit", lambda _s: s.emails.append((account_id, str(code), data)), once=True)
+        return written
+
+    def notify(session, recipients, code, params=None, target=None, dedupe_extra=None):  # noqa: ANN001, ANN202
+        recipients = list(recipients)
+        written = real_notify(session, recipients, code, params, target, dedupe_extra)
+        data = dict(params or {})
+        for rid in recipients:
+            sa_event.listen(session, "after_commit", lambda _s, rid=rid: s.notices.append((rid, str(code), data)), once=True)
+        return written
 
     def p1(session, account_id):  # noqa: ANN001, ANN202
         s.p1_calls.append(account_id)
@@ -57,8 +69,8 @@ def sent(monkeypatch) -> Sent:  # noqa: ANN001
     def tr8(session, account_id):  # noqa: ANN001, ANN202
         s.tr8_calls.append(account_id)
 
-    monkeypatch.setattr(stubs, "send_account_email", email)
-    monkeypatch.setattr(stubs, "notify", notify)
+    monkeypatch.setattr(na, "send_account_email", email)
+    monkeypatch.setattr(na, "notify", notify)
     monkeypatch.setattr(stubs, "cancel_pending_proposals", p1)
     monkeypatch.setattr(stubs, "request_matching_for_account", tr8)
     return s

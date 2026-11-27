@@ -252,7 +252,23 @@ def test_br_ovam_07_every_account_event_emails(client, admin, sent):
     emails, notices = sent.events(acc.id)
     assert emails == ["ACCOUNT_APPROVED", "ACCOUNT_SUSPENDED", "ACCOUNT_REACTIVATED", "ACCOUNT_DEACTIVATED"]
     assert notices == ["ACCOUNT_APPROVED", "ACCOUNT_REACTIVATED"]
-    assert all(p["language"] == "AR" for _, _, p in sent.emails)  # in the recipient's language
+    # Delivered in the recipient's language (FR-BIA-04): the 2.8 email sender renders at send time.
+    from app.modules.na.providers import set_providers
+    from app.modules.na.senders import run_email_once
+
+    class Inbox:
+        subjects: list[str] = []
+
+        def send(self, to, email):  # noqa: ANN001, ANN202
+            self.subjects.append(email.subject)
+
+    inbox = Inbox()
+    set_providers(email=inbox)
+    try:
+        run_email_once()
+    finally:
+        set_providers()
+    assert len(inbox.subjects) == 4 and all("نعمة" in s for s in inbox.subjects)  # make_account's language is AR
 
 
 def test_br_ovam_11_accounts_kept_and_every_actor_recorded(app, client, admin):

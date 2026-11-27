@@ -38,6 +38,7 @@ from app.core.errors import AppError, ErrorCode, FieldError
 from app.core.files import FileKind, ReceivedFile, ReceivedForm, StoredFile, store_file
 from app.core.permissions import Principal
 from app.core.settings import get_platform_settings
+from app.modules import na
 from app.modules.ovam import stubs
 from app.modules.ovam import validation as v
 from app.modules.ovam.models import ChangeRequestStatus, PasswordResetToken, ProfileChangeRequest
@@ -78,8 +79,8 @@ def _category(raw: Any, errors: v.Errors, field: str = "category") -> Category |
 
 
 def _log(session: Session, account: Account, event: StatusEvent, from_status: str | None, to_status: str,
-         actor_type: ActorType, actor_id: uuid.UUID | None, reason: str | None = None) -> None:
-    write_status_log(session, AccountStatusLog, account_id=account.id, from_status=from_status, to_status=to_status,
+         actor_type: ActorType, actor_id: uuid.UUID | None, reason: str | None = None) -> AccountStatusLog:
+    return write_status_log(session, AccountStatusLog, account_id=account.id, from_status=from_status, to_status=to_status,
                      event=event.value, reason=reason, actor_type=actor_type, actor_id=actor_id)
 
 
@@ -227,10 +228,13 @@ def request_password_reset(session: Session, email: str) -> None:
         )
         token = secrets.token_urlsafe(32)
         expires = now + timedelta(minutes=settings.password_reset_validity_minutes)
-        uow.session.add(PasswordResetToken(account_id=a.id, token_hash=hash_token(token), expires_at=expires))
-        stubs.send_account_email(uow, a.id, "PASSWORD_RESET",
-                                 {"link": RESET_LINK.format(token=token), "expires_at": expires.isoformat(),
-                                  "language": a.preferred_language})
+        reset = PasswordResetToken(account_id=a.id, token_hash=hash_token(token), expires_at=expires)
+        uow.session.add(reset)
+        uow.session.flush()
+        # 2.8: email only (GR-15), in the account's language at send time; the link leaves the DB once sent.
+        na.send_account_email(uow.session, a.id, na.EventCode.PASSWORD_RESET,
+                              {"link": RESET_LINK.format(token=token), "expires_at": expires.isoformat()},
+                              dedupe_extra=str(reset.id))
 
 
 def confirm_password_reset(session: Session, token: str | None, new_password: str | None) -> None:
@@ -605,7 +609,8 @@ def admin_account_action(session: Session, admin: Principal, account_id: uuid.UU
         ):
             raise AppError(ErrorCode.INVALID_STATUS, current_status=from_status)
         uow.session.refresh(a)
-        _log(uow.session, a, event, from_status, to_status, ActorType.ADMIN, admin.id, reason)
+        log = _log(uow.session, a, event, from_status, to_status, ActorType.ADMIN, admin.id, reason)
+        uow.session.flush()
         write_admin_action(uow.session, admin_id=admin.id, action=f"ACCOUNT_{event.value}", target_type="account",
                            target_id=a.id, reason=reason, details={"from": from_status, "to": to_status})
         recipients: list[stubs.Recipient] = []
@@ -623,14 +628,19 @@ def admin_account_action(session: Session, admin: Principal, account_id: uuid.UU
                 update(AuthSession).where(AuthSession.account_id == a.id, AuthSession.ended_at.is_(None))
                 .values(ended_at=utcnow(), end_reason=end_reason.value)
             )
+            na.remove_account_devices(uow.session, a.id)  # nothing may be pushed to it any more (FR-NA-02)
         if event == StatusEvent.REACTIVATED:
             stubs.request_matching_for_account(uow.session, a.id)  # TR8 (P8)
-        payload = {"reason": reason, "language": a.preferred_language}
-        stubs.send_account_email(uow, a.id, f"ACCOUNT_{event.value}", payload)
+        # BR-OVAM-07 through 2.8 (outbox rows in this transaction; delivery after commit, GR-07).
+        code = na.EventCode(f"ACCOUNT_{event.value}")
+        params = {"reason": reason} if reason else {}
+        na.send_account_email(uow.session, a.id, code, params, dedupe_extra=str(log.id))
         if event in _IN_APP:
-            stubs.notify(uow, a.id, f"ACCOUNT_{event.value}", payload)
-        for r in recipients:
-            stubs.notify(uow, r.account_id, "COUNTERPARTY_UNAVAILABLE", r.payload)
+            na.notify(uow.session, [a.id], code, params, ("ACCOUNT", a.id), dedupe_extra=str(log.id))
+        for r in recipients:  # P1's counterparties (2.5)
+            match_id = r.payload.get("match_id")
+            target = ("MATCH", uuid.UUID(str(match_id))) if match_id else None
+            na.notify(uow.session, [r.account_id], r.event, r.payload, target, dedupe_extra=None if target else str(log.id))
         uow.session.flush()
         return account_out(uow.session, a)
 
@@ -699,6 +709,13 @@ def admin_decide_change_request(session: Session, admin: Principal, cr_id: uuid.
         event = "CHANGE_REQUEST_APPROVED" if approve else "CHANGE_REQUEST_REJECTED"
         write_admin_action(uow.session, admin_id=admin.id, action=event, target_type="profile_change_request",
                            target_id=cr.id, reason=reason, details={"account_id": str(a.id)})
-        stubs.notify(uow, a.id, event, {"reason": reason, "language": a.preferred_language})
+        requested = {k: v for k, v in (("name", cr.requested_name), ("registration_number", cr.requested_registration_number))
+                     if v is not None}
+        if approve:  # FR-NA-04.1: previous and new values of the changed fields
+            previous = {"name": cr.current_name, "registration_number": cr.current_registration_number}
+            params: dict[str, Any] = {"previous": {k: previous[k] for k in requested}, "new": requested}
+        else:
+            params = {"reason": reason, "requested": requested}
+        na.notify(uow.session, [a.id], na.EventCode(event), params, ("PROFILE_CHANGE_REQUEST", cr.id))
         uow.session.flush()
         return change_request_out(cr, a)

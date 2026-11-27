@@ -259,7 +259,7 @@ def test_ac_ovam_35_admin_approves_or_rejects_change_request(client, admin, sent
     r = client.post(f"/api/v1/admin/change-requests/{cr2['id']}/reject", headers=admin, json={"reason": "No proof"})
     assert r.status_code == 200 and r.json()["change_request"]["reason"] == "No proof"
     assert _me(client, h)["name"] == "Hope Society"
-    assert sent.notices[-1][1:] == ("CHANGE_REQUEST_REJECTED", {"reason": "No proof", "language": "AR"})
+    assert sent.notices[-1][1:] == ("CHANGE_REQUEST_REJECTED", {"reason": "No proof", "requested": {"name": "Hope Society Jordan"}})
 
 
 def test_ac_ovam_36_cancel_and_approve_at_the_same_moment(app, admin):
