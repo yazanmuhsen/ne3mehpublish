@@ -11,6 +11,7 @@ from sqlalchemy.exc import InterfaceError, OperationalError
 
 from app.api import health
 from app.core.body_limit import BodySizeLimit
+from app.modules.dcm import router as dcm_router
 from app.modules.na import router as na_router
 from app.modules.ovam import router as ovam_router
 from app.core.errors import AppError, ErrorCode, error_response, install_error_handlers
@@ -51,6 +52,7 @@ def create_app() -> FastAPI:
     api.include_router(health.router)
     api.include_router(ovam_router.router)  # 2.1 (also login, logout, /me, language)
     api.include_router(na_router.router)  # 2.8
+    api.include_router(dcm_router.router)  # 2.2
     app.include_router(api)
     return app
 
