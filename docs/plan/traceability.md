@@ -107,3 +107,24 @@ Paths: `N/` = `backend/app/modules/na/`. Backend tests in `b/tests/na/`: **NT** 
 | SD §12.3 back-off, ED-07, ED-12 | 2.8 | BUILT | N/senders.py; unique (recipient, dedupe_key) | SD::test_sd_12_3_*, test_ed_07_*, test_backoff_schedule; NT::test_fr_na_03_ed_12_*, test_ed_12_* | |
 | NFR-SEC-07 (reset link) | 2.8 | BUILT | N/senders.py _scrubbed | SD::test_nfr_sec_07_*, test_sd_12_3_email_retries_then_failed_and_scrubbed | |
 | BR-OVAM-07 (2.1) | 2.8 | BUILT (stubs replaced) | b/app/modules/ovam/service.py → app.modules.na | OE::*; b/tests/ovam/test_admin.py::test_br_ovam_07_*, test_ac_ovam_27_* | completes the 2.1 row "BUILT (stubs)" |
+
+## Module 2.2 — DCM
+
+Paths: `D/` = `backend/app/modules/dcm/`. Backend tests in `b/tests/dcm/`: **CR** = test_create.py, **EC** = test_edit_cancel.py, **SM** = test_status_machine.py, **RP** = test_read_photos_expiry.py. **W2** = `m/test/dcm_screens_test.dart` (MockRepository). **LIVE2** = `m/test_live/dcm_api_live_test.dart` (by hand, against a running backend).
+
+| Requirement ID | Module | Status | File(s) | Test(s) | Note |
+|---|---|---|---|---|---|
+| FR-DCM-01 | 2.2 | BUILT | D/router.py (POST /offers), D/service.py create, D/transitions.py log_created; m offer_form_screen.dart | CR::test_fr_dcm_01_*, test_gr_08_*, test_gr_02_*; W2 FR-DCM-01; LIVE2 | idempotent per client_request_id (01.4) |
+| FR-DCM-02 | 2.2 | BUILT | D/rules.py check_offer; m offer_rules.dart (quick feedback) | CR::test_fr_dcm_02_*, test_part1_s5_whole_*; W2 FR-DCM-02 (3), rules tests | field codes per Q-19; end strictly after start (Q-20) |
+| FR-DCM-03 | 2.2 | BUILT | D/rules.py windows; D/transitions.py replace_windows; m window editor | CR::test_fr_dcm_03_*, test_part1_s5_*; EC::test_part1_s5_*; W2 Part I §5 | |
+| FR-DCM-04 | 2.2 | BUILT | D/service.py update, cancel; m offer_form_screen.dart, offer_detail_screen.dart | EC::test_fr_dcm_04_*, test_gr_08_*; W2 FR-DCM-04 (4), GR-08 (2); LIVE2 | 04.2 REMOVED |
+| FR-DCM-05 | 2.2 | BUILT | D/transitions.py (all moves), D/rules.py validate_offer_for_publish | SM::test_br_dcm_09_*, test_fr_dcm_05_*, test_gr_10_*, test_sd_6_* | |
+| FR-DCM-06 | 2.2 | BUILT | D/rules.py effective_status, is_matchable, active_offer_clause; D/jobs.py | RP::test_fr_dcm_06_*, test_ac_dcm_40_*; W2 AC-DCM-40, GR-09 rule | hourly at :05 Amman (daily pass + catch-up) |
+| FR-DCM-07 | 2.2 | BUILT | D/service.py add/remove_photo, photo_file; m offer_detail_screen.dart | RP::test_fr_dcm_07_*, test_gr_12_*; W2 FR-DCM-07 (2); LIVE2 | |
+| PFR-DCM-01 | 2.2 | BUILT | D/service.py list_mine, detail, history; D/views.py; m my_offers, offer_detail, offer_history screens | RP::test_pfr_dcm_01_*, test_gr_13_*; W2 PFR-DCM-01 (3) | |
+| PFR-DCM-02 | 2.2 | BUILT (rule + photo file) | D/rules.py offer_visibility, D/views.py offer_public_out | RP::test_pfr_dcm_02_* | browse endpoints → 2.5 (PFR-AIDM-03) |
+| BR-DCM-09 T1–T14 | 2.2 | BUILT | D/transitions.py | SM::* | T2–T4 used by 2.3, T5 by 2.5, T8/T10–T14 by 2.7 |
+| AC-DCM-22 | 2.2 | BUILT | D/service.py update (P2 in the transaction, outbox) | EC::test_ac_dcm_22_* (2) | P2 is a stub until 2.5 |
+| AC-DCM-27 | 2.2 | BUILT | row lock + conditional update (T5) | EC::test_ac_dcm_27_* | two connections at one barrier |
+| AC-DCM-40 | 2.2 | BUILT | effective status everywhere | EC::test_ac_dcm_40_*, RP::test_ac_dcm_40_*; W2 AC-DCM-40 | |
+| GR-11 (offers) | 2.2 | BUILT | windows/photos kept with removed_at; only Drafts deleted | EC::test_gr_11_*; SM::test_br_dcm_09_t2_t3_t4_* | |
