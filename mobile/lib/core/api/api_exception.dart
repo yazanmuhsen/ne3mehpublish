@@ -17,6 +17,7 @@ class ApiException implements Exception {
     this.fields = const [],
     this.currentStatus,
     this.lockedUntil,
+    this.currentVersion,
   });
 
   /// Client-side only: the server could not be reached. Not an API code.
@@ -31,6 +32,9 @@ class ApiException implements Exception {
   /// With ACCOUNT_LOCKED: when login is allowed again (FR-OVAM-04.2).
   final DateTime? lockedUntil;
 
+  /// With *_CHANGED (GR-08): the record's current version.
+  final int? currentVersion;
+
   /// The code of the first field error for [field], if any.
   String? fieldCode(String field) => fields.where((f) => f.field == field).firstOrNull?.code;
 
@@ -44,7 +48,7 @@ class ApiException implements Exception {
 
   bool get endsSession => sessionEndingCodes.contains(code);
 
-  /// Parses `{"error": {"code", "message", "fields"?, "current_status"?}}`.
+  /// Parses `{"error": {"code", "message", "fields"?, "current_status"?, "current_version"?}}`.
   factory ApiException.fromBody(Object? body, {int? statusCode}) {
     if (body is Map && body['error'] is Map) {
       final error = body['error'] as Map;
@@ -61,6 +65,7 @@ class ApiException implements Exception {
           fields: fields,
           currentStatus: error['current_status'] as String?,
           lockedUntil: error['locked_until'] is String ? DateTime.tryParse(error['locked_until'] as String) : null,
+          currentVersion: error['current_version'] as int?,
         );
       }
     }

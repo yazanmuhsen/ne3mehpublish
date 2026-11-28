@@ -16,21 +16,26 @@ Future<bool> showReasonDialog(
   required String title,
   String? warning,
   required Future<void> Function(String reason) onConfirm,
+  bool reasonRequired = true,
+  String? confirmLabel,
 }) async {
   final done = await showDialog<bool>(
     context: context,
     barrierDismissible: false, // never closes by tapping outside while its request runs (G7)
-    builder: (_) => _ReasonDialog(title: title, warning: warning, onConfirm: onConfirm),
+    builder: (_) => _ReasonDialog(title: title, warning: warning, onConfirm: onConfirm, reasonRequired: reasonRequired, confirmLabel: confirmLabel),
   );
   return done ?? false;
 }
 
 class _ReasonDialog extends StatefulWidget {
-  const _ReasonDialog({required this.title, required this.warning, required this.onConfirm});
+  const _ReasonDialog({required this.title, required this.warning, required this.onConfirm, this.reasonRequired = true, this.confirmLabel});
 
   final String title;
   final String? warning;
   final Future<void> Function(String reason) onConfirm;
+  /// False for an optional reason (e.g. cancelling an offer, FR-DCM-04): Confirm works with it blank.
+  final bool reasonRequired;
+  final String? confirmLabel;
 
   @override
   State<_ReasonDialog> createState() => _ReasonDialogState();
@@ -81,7 +86,7 @@ class _ReasonDialogState extends State<_ReasonDialog> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final code = Validators.reason(_reason.text);
+    final code = widget.reasonRequired ? Validators.reason(_reason.text) : Validators.optionalReason(_reason.text);
     final showFieldError = _touched && code != null;
     return AlertDialog(
       title: Text(widget.title),
@@ -96,7 +101,7 @@ class _ReasonDialogState extends State<_ReasonDialog> {
             minLines: 2,
             maxLines: 5,
             decoration: InputDecoration(
-              labelText: l.reasonLabel,
+              labelText: widget.reasonRequired ? l.reasonLabel : l.reasonOptionalLabel,
               errorText: showFieldError ? fieldMessage(l, code, max: 500) : null,
               counterText: _reason.text.length >= 400 ? '${_reason.text.length}/500' : null,
             ),
@@ -106,7 +111,7 @@ class _ReasonDialogState extends State<_ReasonDialog> {
       ),
       actions: [
         TextButton(key: const Key('reason-cancel'), onPressed: _busy ? null : () => Navigator.pop(context, false), child: Text(l.cancel)),
-        BusyButton(key: const Key('reason-confirm'), label: l.confirm, busy: _busy, onPressed: code == null ? _confirm : null),
+        BusyButton(key: const Key('reason-confirm'), label: widget.confirmLabel ?? l.confirm, busy: _busy, onPressed: code == null ? _confirm : null),
       ],
     );
   }

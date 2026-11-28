@@ -9,6 +9,10 @@ import '../features/auth/screens/splash_screen.dart';
 import '../features/auth/screens/status_screen.dart';
 import '../features/auth/screens/welcome_screen.dart';
 import '../features/auth/data/models.dart';
+import '../features/dcm/screens/my_offers_screen.dart';
+import '../features/dcm/screens/offer_detail_screen.dart';
+import '../features/dcm/screens/offer_form_screen.dart';
+import '../features/dcm/screens/offer_history_screen.dart';
 import '../features/na/screens/notification_center_screen.dart';
 import '../features/ovam/screens/admin_account_screen.dart';
 import '../features/ovam/screens/admin_change_request_screen.dart';
@@ -42,7 +46,8 @@ String? authRedirect(AuthState auth, String location) {
     SignedIn(:final account) when account.isAdmin => (under('/admin') || location == '/profile') ? null : '/admin',
     SignedIn(:final account) when account.needsStatusScreen =>
       (location == '/status' || (location == '/status/edit' && account.status == AccountStatus.rejected)) ? null : '/status',
-    SignedIn() => (location == '/home' || under('/profile') || under('/organizations')) ? null : '/home',
+    // Offers (2.2): the app only routes; the backend refuses non-Donators (FORBIDDEN).
+    SignedIn() => (location == '/home' || under('/profile') || under('/organizations') || under('/offers')) ? null : '/home',
   };
 }
 
@@ -73,6 +78,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/profile/change', builder: (_, _) => const ChangeRequestScreen()),
       GoRoute(path: '/organizations/:id', builder: (_, s) => OrganizationScreen(key: ValueKey(s.pathParameters['id']), id: s.pathParameters['id']!)),
       GoRoute(path: '/notifications', builder: (_, _) => const NotificationCenterScreen()),
+      GoRoute(path: '/offers', builder: (_, _) => const MyOffersScreen()),
+      GoRoute(path: '/offers/new', builder: (_, _) => const OfferFormScreen()),
+      GoRoute(path: '/offers/:id', builder: (_, s) => OfferDetailScreen(key: ValueKey(s.pathParameters['id']), id: s.pathParameters['id']!)),
+      GoRoute(path: '/offers/:id/edit', builder: (_, s) => OfferFormScreen(key: ValueKey('edit-${s.pathParameters['id']}'), offerId: s.pathParameters['id'])),
+      GoRoute(path: '/offers/:id/history', builder: (_, s) => OfferHistoryScreen(key: ValueKey('h-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
+      GoRoute(path: '/admin/offers/:id', builder: (_, s) => OfferDetailScreen(key: ValueKey('a-${s.pathParameters['id']}'), id: s.pathParameters['id']!, admin: true)),
+      GoRoute(path: '/admin/offers/:id/history', builder: (_, s) => OfferHistoryScreen(key: ValueKey('ah-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
       GoRoute(path: '/admin', builder: (_, _) => const AdminQueueScreen()),
       GoRoute(path: '/admin/accounts/:id', builder: (_, s) => AdminAccountScreen(key: ValueKey(s.pathParameters['id']), id: s.pathParameters['id']!)),
       GoRoute(path: '/admin/change-requests/:id', builder: (_, s) => AdminChangeRequestScreen(key: ValueKey(s.pathParameters['id']), id: s.pathParameters['id']!)),

@@ -10,6 +10,9 @@ String? routeForTarget(Account account, String? targetType, String? targetId) {
     case 'PROFILE_CHANGE_REQUEST':
       if (account.isAdmin) return targetId == null ? '/admin' : '/admin/change-requests/$targetId';
       return account.needsStatusScreen ? '/status' : '/profile';
+    case 'OFFER':
+      if (targetId == null) return null;
+      return account.isAdmin ? '/admin/offers/$targetId' : '/offers/$targetId';
     default:
       return null;
   }

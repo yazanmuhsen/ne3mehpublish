@@ -7,6 +7,9 @@ import 'package:ne3meh/core/l10n/language.dart';
 import 'package:ne3meh/features/auth/data/auth_repository.dart';
 import 'package:ne3meh/features/auth/data/mock_auth_repository.dart';
 import 'package:ne3meh/features/auth/providers/auth_controller.dart';
+import 'package:ne3meh/features/dcm/data/mock_offer_repository.dart';
+import 'package:ne3meh/features/dcm/data/mock_offer_store.dart';
+import 'package:ne3meh/features/dcm/providers/dcm_providers.dart';
 import 'package:ne3meh/features/na/data/mock_notification_repository.dart';
 import 'package:ne3meh/features/na/data/push_service.dart';
 import 'package:ne3meh/features/na/providers/na_providers.dart';
@@ -37,6 +40,9 @@ Future<ProviderContainer> pumpApp(
   MemoryLanguageStore? store,
   FakePickers? pickers,
   FakePushService? push,
+  MockOfferStore? offers,
+  DatePick? datePicker,
+  TimePick? timePicker,
 }) async {
   final b = backend ?? MockBackend();
   final p = pickers ?? FakePickers();
@@ -48,6 +54,10 @@ Future<ProviderContainer> pumpApp(
         authRepositoryProvider.overrideWithValue(repository ?? MockAuthRepository(b)),
         ovamRepositoryProvider.overrideWithValue(MockOvamRepository(b)),
         notificationRepositoryProvider.overrideWithValue(MockNotificationRepository(b)),
+        offerRepositoryProvider.overrideWithValue(MockOfferRepository(offers ?? MockOfferStore(b))),
+        offerNowProvider.overrideWithValue(() => b.now),
+        if (datePicker != null) datePickerProvider.overrideWithValue(datePicker),
+        if (timePicker != null) timePickerProvider.overrideWithValue(timePicker),
         pushServiceProvider.overrideWithValue(push ?? FakePushService()),
         languageStoreProvider.overrideWithValue(languageStore),
         filePickerProvider.overrideWithValue(({required bool allowPdf}) async {

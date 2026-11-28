@@ -55,12 +55,28 @@ class HomeScreen extends ConsumerWidget {
             const SizedBox(height: 8),
             Text(l.todayIs(formatLongDate(DateTime.now(), language.name)), key: const Key('today')),
             const SizedBox(height: 24),
-            Card(
-              child: Padding(
-                padding: const EdgeInsetsDirectional.all(16),
-                child: Text(l.homePlaceholder, style: theme.textTheme.bodyLarge),
+            if (account.orgType == OrgType.donator) ...[
+              // Module 2.2: the Donator's offers.
+              FilledButton.icon(
+                key: const Key('home-new-offer'),
+                onPressed: () => context.push('/offers/new'),
+                icon: const Icon(Icons.add_circle_outline),
+                label: Text(l.homeNewOffer),
               ),
-            ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const Key('home-my-offers'),
+                onPressed: () => context.push('/offers'),
+                icon: const Icon(Icons.inventory_2_outlined),
+                label: Text(l.homeMyOffers),
+              ),
+            ] else
+              Card(
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.all(16),
+                  child: Text(l.homePlaceholder, style: theme.textTheme.bodyLarge),
+                ),
+              ),
           ],
         ),
       ),

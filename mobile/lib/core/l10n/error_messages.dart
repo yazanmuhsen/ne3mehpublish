@@ -30,6 +30,8 @@ String errorMessage(AppLocalizations l, String code, {DateTime? lockedUntil, Str
   'FIELD_NOT_EDITABLE' => l.errorFieldNotEditable,
   'NOT_EDITABLE_IN_STATUS' => l.errorNotEditableInStatus,
   'RATE_LIMITED' => l.errorRateLimited,
+  'OFFER_CHANGED' => l.errorOfferChanged,
+  'PHOTO_LIMIT_REACHED' => l.errorPhotoLimit,
   ApiException.networkError => l.errorNetwork,
   _ => l.errorUnknown,
 };
