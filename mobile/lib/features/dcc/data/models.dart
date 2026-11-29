@@ -55,7 +55,14 @@ enum DonationAction {
   reject('REJECT_ARRANGEMENT'),
   editContact('EDIT_CONTACT'),
   report('REPORT_PROBLEM'),
-  cancelOffer('CANCEL_OFFER');
+  cancelOffer('CANCEL_OFFER'),
+  confirmHandedOver('CONFIRM_HANDED_OVER'),
+  confirmReceived('CONFIRM_RECEIVED'),
+  confirmDidNotHappen('CONFIRM_DID_NOT_HAPPEN'),
+  adminMoveUnderReview('ADMIN_MOVE_UNDER_REVIEW'),
+  adminExtend('ADMIN_EXTEND'),
+  adminComplete('ADMIN_COMPLETE'),
+  adminCancel('ADMIN_CANCEL');
 
   const DonationAction(this.api);
   final String api;
@@ -74,11 +81,15 @@ class DonationSummary {
     required this.unit,
     required this.counterparty,
     required this.confirmedAt,
+    this.underReviewAgeHours,
+    this.highlight = false,
   });
 
   final String id;
   final DonationView view;
   final OfferStatus offerStatus;
+  final int? underReviewAgeHours;
+  final bool highlight;
   final String itemName;
   final OfferCategory category;
   final String quantity;
@@ -96,6 +107,8 @@ class DonationSummary {
     unit: OfferUnit.parse(j['unit']),
     counterparty: OrgRef.fromJson(j['counterparty'] as Map<String, dynamic>),
     confirmedAt: DateTime.parse(j['confirmed_at'] as String),
+    underReviewAgeHours: j['under_review_age_hours'] as int?,
+    highlight: j['highlight'] as bool? ?? false,
   );
 }
 
@@ -232,6 +245,10 @@ class Donation {
     this.requestLocation,
     this.arrangement,
     this.myOpenReport,
+    this.confirmations = const [],
+    this.outcome,
+    this.underReview,
+    this.received,
   });
 
   final String id;
@@ -255,7 +272,12 @@ class Donation {
   final Set<DonationAction> actions;
   final List<TimelineEntry> timeline;
   final DateTime confirmedAt;
+  final List<HandoffConfirmation> confirmations;
+  final DonationOutcome? outcome;
+  final UnderReview? underReview;
+  final String? received;
 
+  HandoffConfirmation? confirmationOf(MatchSide side) => confirmations.where((c) => c.side == side).firstOrNull;
   bool can(DonationAction a) => actions.contains(a);
   HandoffContact? contactOf(MatchSide side) => contacts.where((c) => c.side == side).firstOrNull;
   OrgRef get counterparty => mySide == MatchSide.receiver ? donor : receiver;
@@ -283,6 +305,10 @@ class Donation {
     actions: {for (final a in (j['allowed_actions'] as List? ?? const [])) ?DonationAction.parse(a)},
     timeline: [for (final t in (j['timeline'] as List? ?? const [])) TimelineEntry.fromJson(t as Map<String, dynamic>)],
     confirmedAt: DateTime.parse(j['confirmed_at'] as String),
+    confirmations: [for (final c in (j['confirmations'] as List? ?? const [])) HandoffConfirmation.fromJson(c as Map<String, dynamic>)],
+    outcome: j['outcome'] is Map<String, dynamic> ? DonationOutcome.fromJson(j['outcome'] as Map<String, dynamic>) : null,
+    underReview: j['under_review'] is Map<String, dynamic> ? UnderReview.fromJson(j['under_review'] as Map<String, dynamic>) : null,
+    received: j['received_quantity'] == null ? null : '${j['received_quantity']}',
   );
 }
 
@@ -303,5 +329,67 @@ class Message {
     mine: j['mine'] as bool? ?? false,
     body: j['body'] as String,
     at: DateTime.parse(j['created_at'] as String),
+  );
+}
+
+/// FR-THC-04 answers.
+enum ConfirmationAnswer {
+  handedOver('HANDED_OVER'),
+  received('RECEIVED'),
+  didNotHappen('DID_NOT_HAPPEN');
+
+  const ConfirmationAnswer(this.api);
+  final String api;
+
+  static ConfirmationAnswer parse(Object? v) => values.firstWhere((x) => x.api == v, orElse: () => didNotHappen);
+}
+
+class HandoffConfirmation {
+  const HandoffConfirmation({required this.side, required this.answer, required this.at, this.receivedQuantity, this.note, this.reason});
+
+  final MatchSide side;
+  final ConfirmationAnswer answer;
+  final String? receivedQuantity;
+  final String? note;
+  final String? reason;
+  final DateTime at;
+
+  factory HandoffConfirmation.fromJson(Map<String, dynamic> j) => HandoffConfirmation(
+    side: MatchSide.parse(j['side']),
+    answer: ConfirmationAnswer.parse(j['answer']),
+    receivedQuantity: j['received_quantity'] == null ? null : '${j['received_quantity']}',
+    note: j['note'] as String?,
+    reason: j['reason'] as String?,
+    at: DateTime.parse(j['at'] as String),
+  );
+}
+
+/// FR-THC-05: one per donation.
+class DonationOutcome {
+  const DonationOutcome({required this.outcome, required this.actorType, required this.at, this.reason});
+
+  final String outcome; // COMPLETED / FAILED_COLLECTION / CANCELLED
+  final String actorType;
+  final String? reason;
+  final DateTime at;
+
+  factory DonationOutcome.fromJson(Map<String, dynamic> j) => DonationOutcome(
+    outcome: j['outcome'] as String, actorType: j['actor_type'] as String, reason: j['reason'] as String?, at: DateTime.parse(j['at'] as String),
+  );
+}
+
+class UnderReview {
+  const UnderReview({required this.since, required this.route, required this.ageHours, this.deadline});
+
+  final DateTime since;
+  final String route;
+  final DateTime? deadline;
+  final int ageHours;
+
+  factory UnderReview.fromJson(Map<String, dynamic> j) => UnderReview(
+    since: DateTime.parse(j['since'] as String),
+    route: j['route'] as String,
+    deadline: j['review_deadline_at'] == null ? null : DateTime.parse(j['review_deadline_at'] as String),
+    ageHours: j['age_hours'] as int? ?? 0,
   );
 }

@@ -77,6 +77,7 @@ class _AdminQueueScreenState extends ConsumerState<AdminQueueScreen> {
           title: Text(l.adminQueueTitle, key: const Key('admin-queue-title')),
           actions: [
             const NotificationBell(),
+            IconButton(key: const Key('admin-under-review-list'), tooltip: l.underReviewListTitle, icon: const Icon(Icons.gavel_outlined), onPressed: () => context.push('/admin/under-review')),
             IconButton(key: const Key('admin-donations'), tooltip: l.donationsTitle, icon: const Icon(Icons.local_shipping_outlined), onPressed: () => context.push('/admin/donations')),
             IconButton(key: const Key('admin-matches'), tooltip: l.adminMatches, icon: const Icon(Icons.handshake_outlined), onPressed: () => context.push('/admin/matches')),
             IconButton(key: const Key('admin-matching-settings'), tooltip: l.adminMatchingSettings, icon: const Icon(Icons.tune), onPressed: () => context.push('/admin/matching-settings')),

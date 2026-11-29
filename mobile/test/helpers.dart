@@ -17,6 +17,8 @@ import 'package:ne3meh/features/cnm/data/mock_request_repository.dart';
 import 'package:ne3meh/features/dcc/data/mock_donation_repository.dart';
 import 'package:ne3meh/features/dcc/data/mock_donation_store.dart';
 import 'package:ne3meh/features/dcc/providers/dcc_providers.dart';
+import 'package:ne3meh/features/thc/data/mock_thc_repository.dart';
+import 'package:ne3meh/features/thc/providers/thc_providers.dart';
 import 'package:ne3meh/features/cnm/data/mock_request_store.dart';
 import 'package:ne3meh/features/cnm/providers/cnm_providers.dart';
 import 'package:ne3meh/features/dcm/data/mock_offer_repository.dart';
@@ -63,6 +65,7 @@ Future<ProviderContainer> pumpApp(
   final b = backend ?? MockBackend();
   final offerStore = offers ?? extractions?.offers ?? MockOfferStore(b);
   final p = pickers ?? FakePickers();
+  final donationStore = donations ?? MockDonationStore(b);
   final languageStore = store ?? MemoryLanguageStore(deviceLanguage);
   await tester.pumpWidget(
     ProviderScope(
@@ -77,7 +80,8 @@ Future<ProviderContainer> pumpApp(
         extractionPollProvider.overrideWithValue(null),
         requestRepositoryProvider.overrideWithValue(MockRequestRepository(requests ?? MockRequestStore(b))),
         matchRepositoryProvider.overrideWithValue(MockMatchRepository(matches ?? MockMatchStore(b))),
-        donationRepositoryProvider.overrideWithValue(MockDonationRepository(donations ?? MockDonationStore(b))),
+        donationRepositoryProvider.overrideWithValue(MockDonationRepository(donationStore)),
+        thcRepositoryProvider.overrideWithValue(MockThcRepository(donationStore)),
         offerNowProvider.overrideWithValue(() => b.now),
         if (datePicker != null) datePickerProvider.overrideWithValue(datePicker),
         if (timePicker != null) timePickerProvider.overrideWithValue(timePicker),

@@ -35,6 +35,13 @@ class MockDonationStore {
 
   bool _active(_Donation d) => const {OfferStatus.matched, OfferStatus.collected, OfferStatus.underReview}.contains(d.offerStatus);
 
+  bool _mayConfirm(_Donation d, MatchSide side) {
+    if (d.confirmations.containsKey(side.api)) return false;
+    if (d.offerStatus == OfferStatus.underReview) return true;
+    final agreedOnce = d.arrangement?['agreed'] != null;
+    return agreedOnce && (d.offerStatus == OfferStatus.matched || d.offerStatus == OfferStatus.collected);
+  }
+
   bool _adminMayRead(_Donation d) => d.offerStatus == OfferStatus.underReview || d.reports.any((r) => r['status'] != 'RESOLVED');
 
   _Donation _party(String id) {
@@ -69,13 +76,18 @@ class MockDonationStore {
     return {
       'id': d.id, 'view': _view(d).api, 'my_side': side?.api, 'offer_status': d.offerStatus.api, 'match_status': d.matchStatus,
       'offer': d.offer, 'request': d.request, 'offer_quantity': d.offer['quantity'], 'counted_quantity': d.counted,
-      'received_quantity': null, 'donor': {'id': d.donorId, 'name': d.donorName}, 'receiver': {'id': d.receiverId, 'name': d.receiverName},
+      'donor': {'id': d.donorId, 'name': d.donorName}, 'receiver': {'id': d.receiverId, 'name': d.receiverName},
       'pickup_location': d.pickup, 'request_location': d.requestAddress,
       'arrangement': _arrangement(d, side),
       'arrangement_prefill': {'date': d.prefillDate, 'start_time': '10:00',
                               'locations': {'CHARITY_COLLECTS': d.pickup['address_text'], 'DONOR_DELIVERS': d.requestAddress['address_text'], 'OTHER': ''}},
       'handoff_contacts': [for (final e in d.contacts.entries) {'side': e.key, ...e.value}],
-      'confirmations': [], 'outcome': null, 'under_review': null,
+      'confirmations': [for (final e in d.confirmations.entries) {'side': e.key, ...e.value}],
+      'outcome': d.outcome,
+      'under_review': d.offerStatus == OfferStatus.underReview && d.underReview != null
+          ? {...d.underReview!, 'age_hours': _now.difference(DateTime.parse(d.underReview!['since'] as String)).inHours}
+          : null,
+      'received_quantity': d.confirmations['RECEIVER']?['received_quantity'],
       'conversation': {'can_read': side != null || _adminMayRead(d), 'can_post': (side != null || _adminMayRead(d)) && _active(d)},
       'my_open_report': mine == null ? null : {'id': mine['id'], 'status': mine['status'], 'created_at': mine['created_at']},
       'allowed_actions': [
@@ -84,6 +96,10 @@ class MockDonationStore {
         if (side != null && _active(d)) 'EDIT_CONTACT',
         if (side != null && mine == null) 'REPORT_PROBLEM',
         if (side == MatchSide.donor && d.offerStatus == OfferStatus.matched) 'CANCEL_OFFER',
+        if (side != null && _mayConfirm(d, side)) ...[side == MatchSide.donor ? 'CONFIRM_HANDED_OVER' : 'CONFIRM_RECEIVED', 'CONFIRM_DID_NOT_HAPPEN'],
+        if (side == null && (d.offerStatus == OfferStatus.matched || d.offerStatus == OfferStatus.collected) && d.reports.any((r) => r['status'] != 'RESOLVED'))
+          'ADMIN_MOVE_UNDER_REVIEW',
+        if (side == null && d.offerStatus == OfferStatus.underReview) ...['ADMIN_EXTEND', 'ADMIN_COMPLETE', 'ADMIN_CANCEL'],
       ],
       'timeline': d.timeline, 'confirmed_at': d.confirmedAt.toIso8601String(),
     };
@@ -253,6 +269,139 @@ class MockDonationStore {
     return ReportRef.fromJson(r);
   }
 
+
+  // ---------------------------------------------------------------------------------------- 2.7 (docs/contracts/thc.md)
+
+  void _underReview(_Donation d, String route) {
+    d.offerStatus = OfferStatus.underReview;
+    d.underReview = {'since': _now.toIso8601String(), 'route': route, 'review_deadline_at': d.reviewDeadline?.toIso8601String()};
+    d.timeline.insert(0, {'at': _now.toIso8601String(), 'source': 'OFFER', 'event': 'UNDER_REVIEW', 'actor_name': 'System', 'detail': route});
+    backend.notify(d.donorId, 'DONATION_UNDER_REVIEW', {'route': route}, targetType: 'MATCH', targetId: d.id);
+    backend.notify(d.receiverId, 'DONATION_UNDER_REVIEW', {'route': route}, targetType: 'MATCH', targetId: d.id);
+  }
+
+  void _complete(_Donation d, String actorType, {String? reason}) {
+    d.offerStatus = OfferStatus.completed;
+    d.matchStatus = 'COMPLETED';
+    d.outcome = {'outcome': 'COMPLETED', 'reason': reason, 'actor_type': actorType, 'at': _now.toIso8601String()};
+    d.timeline.insert(0, {'at': _now.toIso8601String(), 'source': 'OUTCOME', 'event': 'COMPLETED', 'actor_name': backend.me().name, 'detail': reason});
+  }
+
+  Donation confirm(String id, ConfirmationAnswer answer, {String? receivedQuantity, String? note, String? reason}) {
+    final d = _party(id);
+    final side = _side(d);
+    final allowed = side == MatchSide.donor ? {ConfirmationAnswer.handedOver, ConfirmationAnswer.didNotHappen}
+                                            : {ConfirmationAnswer.received, ConfirmationAnswer.didNotHappen};
+    if (!allowed.contains(answer)) throw const ApiException('VALIDATION_ERROR', statusCode: 400, fields: [FieldError('answer', 'INVALID_FORMAT')]);
+    final offerQty = double.parse(d.offer['quantity'] as String);
+    final fields = <FieldError>[];
+    double? qty;
+    if (answer == ConfirmationAnswer.received) {
+      qty = double.tryParse((receivedQuantity ?? '').trim());
+      final whole = d.offer['unit'] == 'PIECES' || d.offer['unit'] == 'BOXES';
+      if (qty == null) {
+        fields.add(const FieldError('received_quantity', 'FIELD_REQUIRED'));
+      } else if (qty <= 0 || qty > offerQty) {
+        fields.add(const FieldError('received_quantity', 'VALUE_OUT_OF_RANGE'));
+      } else if (whole && qty != qty.roundToDouble()) {
+        fields.add(const FieldError('received_quantity', 'INVALID_FORMAT'));
+      } else if (qty != offerQty && (note ?? '').trim().isEmpty) {
+        fields.add(const FieldError('note', 'FIELD_REQUIRED'));
+      }
+    }
+    if (answer == ConfirmationAnswer.didNotHappen && (reason ?? '').trim().isEmpty) fields.add(const FieldError('reason', 'REASON_REQUIRED'));
+    if (fields.isNotEmpty) throw ApiException('VALIDATION_ERROR', statusCode: 400, fields: fields);
+    if (d.confirmations.containsKey(side.api)) throw const ApiException('ALREADY_RESPONDED', statusCode: 409);
+    if (!_mayConfirm(d, side)) throw ApiException('INVALID_STATUS', statusCode: 409, currentStatus: d.offerStatus.api);
+    final first = d.confirmations.isEmpty;
+    d.confirmations[side.api] = {
+      'answer': answer.api, 'received_quantity': qty?.toStringAsFixed(2), 'note': (note ?? '').trim().isEmpty ? null : note!.trim(),
+      'reason': (reason ?? '').trim().isEmpty ? null : reason!.trim(), 'at': _now.toIso8601String(),
+    };
+    if (first) d.reviewDeadline = _now.add(const Duration(hours: 48));
+    d.timeline.insert(0, {'at': _now.toIso8601String(), 'source': 'CONFIRMATION', 'event': answer.api, 'actor_name': backend.me().name, 'detail': null});
+    final negative = d.confirmations.values.any((c) => c['answer'] == 'DID_NOT_HAPPEN');
+    final positive = d.confirmations.values.any((c) => c['answer'] != 'DID_NOT_HAPPEN');
+    if (d.offerStatus == OfferStatus.underReview) {
+      if (!negative && d.confirmations.length == 2) _complete(d, 'SYSTEM');
+    } else if (negative) {
+      _underReview(d, positive ? 'CONFLICT' : 'DID_NOT_HAPPEN');
+    } else {
+      if (answer == ConfirmationAnswer.handedOver) d.offerStatus = OfferStatus.collected;
+      if (d.confirmations.length == 2) {
+        d.offerStatus = OfferStatus.collected;
+        _complete(d, 'ORGANIZATION');
+      }
+    }
+    if (d.offerStatus == OfferStatus.completed) {
+      backend.notify(d.donorId, 'DONATION_COMPLETED', {}, targetType: 'MATCH', targetId: d.id);
+      backend.notify(d.receiverId, 'DONATION_COMPLETED', {}, targetType: 'MATCH', targetId: d.id);
+    }
+    return get(id);
+  }
+
+  _Donation _adminTarget(String id, String reason, Set<OfferStatus> from) {
+    final me = backend.me();
+    if (!me.isAdmin) throw const ApiException('FORBIDDEN', statusCode: 403);
+    final d = _readable(id);
+    if (reason.trim().isEmpty) throw const ApiException('VALIDATION_ERROR', statusCode: 400, fields: [FieldError('reason', 'REASON_REQUIRED')]);
+    if (!from.contains(d.offerStatus)) throw ApiException('INVALID_STATUS', statusCode: 409, currentStatus: d.offerStatus.api);
+    return d;
+  }
+
+  void _resolved(_Donation d, String event) {
+    backend.notify(d.donorId, event, {}, targetType: 'MATCH', targetId: d.id);
+    backend.notify(d.receiverId, event, {}, targetType: 'MATCH', targetId: d.id);
+  }
+
+  Donation moveUnderReview(String id, String reason) {
+    final d = _adminTarget(id, reason, {OfferStatus.matched, OfferStatus.collected});
+    if (!d.reports.any((r) => r['status'] != 'RESOLVED')) throw const ApiException('NO_OPEN_REPORT', statusCode: 409);
+    _underReview(d, 'ADMIN_REPORT');
+    return get(id);
+  }
+
+  Donation extend(String id, String reason) {
+    final d = _adminTarget(id, reason, {OfferStatus.underReview});
+    d.reviewDeadline = _now.add(const Duration(hours: 48));
+    d.underReview = {...?d.underReview, 'review_deadline_at': d.reviewDeadline!.toIso8601String()};
+    _resolved(d, 'DONATION_EXTENDED');
+    return get(id);
+  }
+
+  Donation complete(String id, String reason) {
+    final d = _adminTarget(id, reason, {OfferStatus.underReview});
+    _complete(d, 'ADMIN', reason: reason.trim());
+    _resolved(d, 'DONATION_RESOLVED');
+    return get(id);
+  }
+
+  Donation cancel(String id, String reason) {
+    final d = _adminTarget(id, reason, {OfferStatus.underReview});
+    d.offerStatus = OfferStatus.cancelled;
+    d.matchStatus = 'CANCELLED';
+    d.outcome = {'outcome': 'FAILED_COLLECTION', 'reason': reason.trim(), 'actor_type': 'ADMIN', 'at': _now.toIso8601String()};
+    d.timeline.insert(0, {'at': _now.toIso8601String(), 'source': 'OUTCOME', 'event': 'FAILED_COLLECTION', 'actor_name': 'Administrator', 'detail': reason});
+    _resolved(d, 'DONATION_RESOLVED');
+    return get(id);
+  }
+
+  PageResult<DonationSummary> underReviewList({int page = 1}) {
+    if (!backend.me().isAdmin) throw const ApiException('FORBIDDEN', statusCode: 403);
+    final all = _items.values.where((d) => d.offerStatus == OfferStatus.underReview).toList()
+      ..sort((a, b) => (a.underReview?['since'] as String? ?? '').compareTo(b.underReview?['since'] as String? ?? ''));
+    return _page([
+      for (final d in all)
+        DonationSummary.fromJson({
+          'id': d.id, 'view': 'ACTIVE', 'offer_status': d.offerStatus.api, 'match_status': d.matchStatus, 'item_name': d.offer['item_name'],
+          'category': d.offer['category'], 'offer_quantity': d.offer['quantity'], 'unit': d.offer['unit'],
+          'counterparty': {'id': d.receiverId, 'name': d.receiverName}, 'confirmed_at': d.confirmedAt.toIso8601String(),
+          'under_review_age_hours': _now.difference(DateTime.parse(d.underReview!['since'] as String)).inHours,
+          'highlight': _now.difference(DateTime.parse(d.underReview!['since'] as String)) > const Duration(days: 5),
+        }),
+    ], page);
+  }
+
   // ---------------------------------------------------------------------------------------- test hooks
 
   bool exists(String id) => _items.containsKey(id);
@@ -315,6 +464,21 @@ class MockDonationStore {
     bread.reports.add({'id': 'mock-report-0', 'status': 'OPEN', 'created_at': now.subtract(const Duration(hours: 1)).toIso8601String(),
                        'reporter': 'mock-3', 'crid': 'r0', 'type': 'OTHER', 'description': 'Need the bread sliced, please confirm.'});
 
+    final milk = add('mock-donation-5', OfferStatus.matched, offer('mock-offer-9', 'Milk', 'PACKAGED_FOOD', '10', 'BOXES', expiry: day(20)),
+        request('mock-request-10', 'Milk', 'PACKAGED_FOOD', '10.00', 'BOXES'), const Duration(days: 2));
+    final agreedValues = {'transport_method': 'CHARITY_COLLECTS', 'date': day(0), 'start_time': '08:00', 'location_text': pickup['address_text'], 'notes': null};
+    milk.arrangement = {'status': 'AGREED', 'version': 2, 'proposed_by_side': 'DONOR', 'proposal': agreedValues, 'agreed': agreedValues,
+                        'agreed_at': now.subtract(const Duration(days: 1)).toIso8601String()};
+
+    final blankets = add('mock-donation-4', OfferStatus.underReview, offer('mock-offer-10', 'Blankets', 'OTHER', '15', 'PIECES'),
+        request('mock-request-11', 'Blankets', 'OTHER', '15.00', 'PIECES'), const Duration(days: 9));
+    blankets.arrangement = {'status': 'AGREED', 'version': 2, 'proposed_by_side': 'RECEIVER', 'proposal': agreedValues, 'agreed': agreedValues,
+                            'agreed_at': now.subtract(const Duration(days: 8)).toIso8601String()};
+    blankets.confirmations['RECEIVER'] = {'answer': 'DID_NOT_HAPPEN', 'received_quantity': null, 'note': null, 'reason': 'Nobody came.',
+                                          'at': now.subtract(const Duration(days: 6)).toIso8601String()};
+    blankets.underReview = {'since': now.subtract(const Duration(days: 6)).toIso8601String(), 'route': 'DID_NOT_HAPPEN',
+                            'review_deadline_at': now.subtract(const Duration(days: 4)).toIso8601String()};
+
     add('mock-donation-3', OfferStatus.completed, offer('mock-offer-8', 'Rice', 'PACKAGED_FOOD', '15.00', 'KG'),
         request('mock-request-9', 'Rice', 'PACKAGED_FOOD', '15.00', 'KG'), const Duration(days: 6));
   }
@@ -348,4 +512,8 @@ class _Donation {
   final List<Map<String, dynamic>> messages = [];
   final List<Map<String, dynamic>> reports = [];
   final List<Map<String, dynamic>> timeline = [];
+  final Map<String, Map<String, dynamic>> confirmations = {};
+  Map<String, dynamic>? outcome;
+  Map<String, dynamic>? underReview;
+  DateTime? reviewDeadline;
 }

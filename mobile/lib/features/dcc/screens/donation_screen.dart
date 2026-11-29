@@ -15,6 +15,7 @@ import '../../dcm/widgets/offer_labels.dart';
 import '../data/models.dart';
 import '../providers/dcc_providers.dart';
 import '../widgets/dcc_labels.dart';
+import '../../thc/widgets/handoff_widgets.dart';
 
 /// D2 — The donation page (FR-DCC-01…06): arrangement, handoff contacts, problem report and the
 /// conversation. Administrators see it read-only, and the conversation only when GR-16 allows.
@@ -335,8 +336,13 @@ class _DonationScreenState extends ConsumerState<DonationScreen> {
                       if (d.pickup != null) InfoRow(key: const Key('pickup-location'), label: l.pickupLocation, value: d.pickup!.address),
                       if (d.requestLocation != null) InfoRow(label: l.charityLocation, value: d.requestLocation!.address),
                     ],
+                    const SizedBox(height: 8),
+                    DonationStatusBanner(donation: d),
+                    if (widget.admin) AdminDonationActions(donation: d, onChanged: _load),
                     const SizedBox(height: 12),
                     _arrangementCard(context, d, lang),
+                    const SizedBox(height: 12),
+                    ConfirmationCard(donation: d, onChanged: _load),
                     const SizedBox(height: 12),
                     _contacts(context, d),
                     if (d.myOpenReport != null) Text(l.reportOpen, key: const Key('report-open')),

@@ -41,6 +41,7 @@ String errorMessage(AppLocalizations l, String code, {DateTime? lockedUntil, Str
   'ARRANGEMENT_CHANGED' => l.errorArrangementChanged,
   'HANDOFF_CONTACT_REQUIRED' => l.errorHandoffContactRequired,
   'ALREADY_EXISTS' => l.errorAlreadyExists,
+  'NO_OPEN_REPORT' => l.errorNoOpenReport,
   ApiException.networkError => l.errorNetwork,
   _ => l.errorUnknown,
 };
