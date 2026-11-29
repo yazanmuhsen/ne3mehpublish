@@ -65,7 +65,7 @@ class MockOfferStore {
       id: r.id,
       ownerId: r.ownerId,
       status: status,
-      origin: 'MANUAL',
+      origin: r.origin,
       version: r.version,
       itemName: r.input.itemName.trim(),
       category: r.input.category!,
@@ -223,6 +223,25 @@ class MockOfferStore {
     return OfferHistory(statusHistory: r.statusLog.reversed.toList(), editHistory: r.editLog.reversed.toList());
   }
 
+  /// Module 2.3 confirmDraft (T3): the Draft becomes an AVAILABLE offer with the same id. The caller
+  /// (MockExtractionStore) has already checked ownership and version; the creation rules run here.
+  Offer publishDraft(String id, OfferInput input) {
+    final me = _donor();
+    _validate(input);
+    final r = _OfferRecord(
+      id: id,
+      ownerId: me.id,
+      clientRequestId: 'draft-$id',
+      input: input,
+      windows: [for (final w in input.windows) w.withId(_id('win'))],
+      createdAt: backend.now,
+    )..origin = 'AI';
+    r.statusLog.add(StatusHistoryEntry(event: 'CONFIRMED_FROM_DRAFT', fromStatus: 'DRAFT', toStatus: 'AVAILABLE',
+        actorType: 'ORGANIZATION', actorName: me.name, at: backend.now));
+    _offers[id] = r;
+    return _view(r, owner: true);
+  }
+
   // ---------------------------------------------------------------------------------------- test / demo hooks
 
   Offer offer(String id) => _view(_offers[id]!, owner: true);
@@ -329,6 +348,7 @@ class _OfferRecord {
   OfferInput input;
   List<OfferWindow> windows;
   OfferStatus status = OfferStatus.available;
+  String origin = 'MANUAL';
   int version = 1;
   final DateTime createdAt;
   DateTime? updatedAt;

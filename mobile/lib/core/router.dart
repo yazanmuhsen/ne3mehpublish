@@ -9,6 +9,11 @@ import '../features/auth/screens/splash_screen.dart';
 import '../features/auth/screens/status_screen.dart';
 import '../features/auth/screens/welcome_screen.dart';
 import '../features/auth/data/models.dart';
+import '../features/aidie/screens/attention_screen.dart';
+import '../features/aidie/screens/describe_screen.dart';
+import '../features/aidie/screens/draft_review_screen.dart';
+import '../features/aidie/screens/extraction_screen.dart';
+import '../features/aidie/screens/my_drafts_screen.dart';
 import '../features/cnm/screens/my_requests_screen.dart';
 import '../features/cnm/screens/request_detail_screen.dart';
 import '../features/cnm/screens/request_form_screen.dart';
@@ -51,7 +56,7 @@ String? authRedirect(AuthState auth, String location) {
     SignedIn(:final account) when account.needsStatusScreen =>
       (location == '/status' || (location == '/status/edit' && account.status == AccountStatus.rejected)) ? null : '/status',
     // Offers (2.2) and requests (2.4): the app only routes; the backend refuses the wrong type (FORBIDDEN).
-    SignedIn() => (location == '/home' || under('/profile') || under('/organizations') || under('/offers') || under('/requests')) ? null : '/home',
+    SignedIn() => (location == '/home' || under('/profile') || under('/organizations') || under('/offers') || under('/requests') || under('/describe') || under('/extractions') || under('/drafts')) ? null : '/home',
   };
 }
 
@@ -89,6 +94,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/offers/:id/history', builder: (_, s) => OfferHistoryScreen(key: ValueKey('h-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
       GoRoute(path: '/admin/offers/:id', builder: (_, s) => OfferDetailScreen(key: ValueKey('a-${s.pathParameters['id']}'), id: s.pathParameters['id']!, admin: true)),
       GoRoute(path: '/admin/offers/:id/history', builder: (_, s) => OfferHistoryScreen(key: ValueKey('ah-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
+      GoRoute(path: '/describe', builder: (_, _) => const DescribeScreen()),
+      GoRoute(path: '/extractions', builder: (_, _) => const AttentionScreen()),
+      GoRoute(path: '/extractions/:id', builder: (_, s) => ExtractionScreen(key: ValueKey('x-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
+      GoRoute(path: '/drafts', builder: (_, _) => const MyDraftsScreen()),
+      GoRoute(path: '/drafts/:id', builder: (_, s) => DraftReviewScreen(key: ValueKey('d-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
       GoRoute(path: '/requests', builder: (_, _) => const MyRequestsScreen()),
       GoRoute(path: '/requests/new', builder: (_, _) => const RequestFormScreen()),
       GoRoute(path: '/requests/:id', builder: (_, s) => RequestDetailScreen(key: ValueKey('r-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),

@@ -87,6 +87,9 @@ class ApiClient {
     await _send(() => dio.delete<Object?>(path));
   }
 
+  /// DELETE that answers with a JSON body (e.g. `DELETE /drafts/{id}`).
+  Future<Map<String, dynamic>> deleteJson(String path) => _send(() => dio.delete<Object?>(path));
+
   /// multipart/form-data with the 120 s upload timeouts.
   Future<Map<String, dynamic>> sendMultipart(String method, String path, FormData form) => _send(
     () => dio.request<Object?>(

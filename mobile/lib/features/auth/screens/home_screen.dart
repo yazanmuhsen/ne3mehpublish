@@ -70,6 +70,28 @@ class HomeScreen extends ConsumerWidget {
                 icon: const Icon(Icons.inventory_2_outlined),
                 label: Text(l.homeMyOffers),
               ),
+              // Module 2.3: describe a donation in free text; Drafts and extractions needing attention.
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const Key('home-describe'),
+                onPressed: () => context.push('/describe'),
+                icon: const Icon(Icons.auto_awesome),
+                label: Text(l.homeDescribe),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const Key('home-drafts'),
+                onPressed: () => context.push('/drafts'),
+                icon: const Icon(Icons.edit_note),
+                label: Text(l.homeDrafts),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const Key('home-attention'),
+                onPressed: () => context.push('/extractions'),
+                icon: const Icon(Icons.pending_actions_outlined),
+                label: Text(l.homeAttention),
+              ),
             ] else if (account.orgType == OrgType.receiver) ...[
               // Module 2.4: the Receiver's requests.
               FilledButton.icon(

@@ -7,6 +7,9 @@ import 'package:ne3meh/core/l10n/language.dart';
 import 'package:ne3meh/features/auth/data/auth_repository.dart';
 import 'package:ne3meh/features/auth/data/mock_auth_repository.dart';
 import 'package:ne3meh/features/auth/providers/auth_controller.dart';
+import 'package:ne3meh/features/aidie/data/mock_extraction_repository.dart';
+import 'package:ne3meh/features/aidie/data/mock_extraction_store.dart';
+import 'package:ne3meh/features/aidie/providers/aidie_providers.dart';
 import 'package:ne3meh/features/cnm/data/mock_request_repository.dart';
 import 'package:ne3meh/features/cnm/data/mock_request_store.dart';
 import 'package:ne3meh/features/cnm/providers/cnm_providers.dart';
@@ -45,10 +48,12 @@ Future<ProviderContainer> pumpApp(
   FakePushService? push,
   MockOfferStore? offers,
   MockRequestStore? requests,
+  MockExtractionStore? extractions,
   DatePick? datePicker,
   TimePick? timePicker,
 }) async {
   final b = backend ?? MockBackend();
+  final offerStore = offers ?? extractions?.offers ?? MockOfferStore(b);
   final p = pickers ?? FakePickers();
   final languageStore = store ?? MemoryLanguageStore(deviceLanguage);
   await tester.pumpWidget(
@@ -58,7 +63,10 @@ Future<ProviderContainer> pumpApp(
         authRepositoryProvider.overrideWithValue(repository ?? MockAuthRepository(b)),
         ovamRepositoryProvider.overrideWithValue(MockOvamRepository(b)),
         notificationRepositoryProvider.overrideWithValue(MockNotificationRepository(b)),
-        offerRepositoryProvider.overrideWithValue(MockOfferRepository(offers ?? MockOfferStore(b))),
+        mockOfferStoreProvider.overrideWithValue(offerStore),
+        offerRepositoryProvider.overrideWithValue(MockOfferRepository(offerStore)),
+        extractionRepositoryProvider.overrideWithValue(MockExtractionRepository(extractions ?? MockExtractionStore(b, offerStore))),
+        extractionPollProvider.overrideWithValue(null),
         requestRepositoryProvider.overrideWithValue(MockRequestRepository(requests ?? MockRequestStore(b))),
         offerNowProvider.overrideWithValue(() => b.now),
         if (datePicker != null) datePickerProvider.overrideWithValue(datePicker),
