@@ -128,3 +128,25 @@ Paths: `D/` = `backend/app/modules/dcm/`. Backend tests in `b/tests/dcm/`: **CR*
 | AC-DCM-27 | 2.2 | BUILT | row lock + conditional update (T5) | EC::test_ac_dcm_27_* | two connections at one barrier |
 | AC-DCM-40 | 2.2 | BUILT | effective status everywhere | EC::test_ac_dcm_40_*, RP::test_ac_dcm_40_*; W2 AC-DCM-40 | |
 | GR-11 (offers) | 2.2 | BUILT | windows/photos kept with removed_at; only Drafts deleted | EC::test_gr_11_*; SM::test_br_dcm_09_t2_t3_t4_* | |
+
+## Module 2.4 — CNM
+
+Paths: `C/` = `backend/app/modules/cnm/`. Backend tests in `b/tests/cnm/`: **CRR** = test_create_read.py, **ECL** = test_edit_close.py, **LG** = test_ledger.py, **EV** = test_expiry_visibility.py. **W4** = `m/test/cnm_screens_test.dart` (MockRepository). **LIVE4** = `m/test_live/cnm_api_live_test.dart` (by hand, against a running backend).
+
+| Requirement ID | Module | Status | File(s) | Test(s) | Note |
+|---|---|---|---|---|---|
+| FR-CNM-01 | 2.4 | BUILT | C/router.py (POST /requests), C/service.py create, C/transitions.py log_created; m request_form_screen.dart | CRR::test_fr_cnm_01_* (2), test_gr_08_*; W4 FR-CNM-01; LIVE4 | directly OPEN; idempotent per client_request_id; TR4 via P8 stub |
+| FR-CNM-02 | 2.4 | BUILT | C/rules.py check_request; m request_rules.dart | CRR::test_fr_cnm_02_* (2); W4 FR-CNM-02 (2) | optional item name 2–100; 02.2 REMOVED |
+| FR-CNM-03 | 2.4 | BUILT | C/rules.py windows, C/transitions.py replace_windows; m request_form_screen.dart (location prefilled, switches, windows) | CRR::test_fr_cnm_03_* (2); ECL::test_gr_11_*; W4 FR-CNM-02 rule test | windows limited by needed-by only (C6) |
+| FR-CNM-04 | 2.4 | BUILT | C/service.py update, close; m request_form_screen.dart, request_detail_screen.dart | ECL::test_fr_cnm_04_* (10), test_gr_08_* (3), test_gr_14_*; W4 FR-CNM-03/05, AC-CNM-43/46/49 screens, GR-08; LIVE4 | FIELD_LOCKED / QUANTITY_BELOW_MATCHED as field codes (C2); T3; P3 stub |
+| FR-CNM-05 | 2.4 | BUILT | C/ledger.py, C/transitions.py T2/T4/T5, migration 0006 deferred trigger | LG::test_fr_cnm_05_* (8) | remaining = Q − M; CLOSED/EXPIRED keep their status |
+| FR-CNM-06 | 2.4 | BUILT | C/rules.py (urgency, needed_by, open_until); m urgency selector | CRR::test_fr_cnm_06_* (2); W4 FR-CNM-01, FR-CNM-02 | default LOW |
+| PFR-CNM-01 | 2.4 | BUILT | C/service.py list_mine, detail, history; C/views.py; m my_requests, request_detail, request_history screens | CRR::test_pfr_cnm_01_* (2), test_gr_13_*; W4 PFR-CNM-01 (2) | administrators read any request |
+| PFR-CNM-02 | 2.4 | BUILT (rule) | C/rules.py request_visibility, request_public_out | EV::test_pfr_cnm_02_visibility; CRR::test_pfr_cnm_02_* | no Donator browse endpoint; used by 2.5 |
+| PFR-CNM-03 | 2.4 | BUILT | C/rules.py effective_status, is_matchable, active_request_clause; C/jobs.py | EV::test_pfr_cnm_03_* (5); LG::test_pfr_cnm_03_*; W4 FR-CNM-06 / T8 | hourly at :10 Amman; MATCHED never expires |
+| T1–T8 | 2.4 | BUILT | C/transitions.py | T1 CRR::test_fr_cnm_01_*; T2 LG::test_ac_cnm_46_*; T3 ECL::test_fr_cnm_04_t3_*; T4 LG::test_fr_cnm_05_t4_*; T5 LG::test_fr_cnm_05_t5_* (2); T6/T7 ECL::test_fr_cnm_04_t6_*, _t7_*; T8 EV::test_pfr_cnm_03_job_* | other moves → INVALID_STATUS |
+| I2 / I3 / I4 | 2.4 | BUILT | C/ledger.py | LG::* | keyed by match id, idempotent, under the request lock; callers in 2.5/2.7 |
+| AC-CNM-43 | 2.4 | BUILT | C/ledger.py apply_confirmed_match | LG::test_ac_cnm_43_*; W4 AC-CNM-43 (locks) | a different unit counts 0 |
+| AC-CNM-46 | 2.4 | BUILT | C/ledger.py apply_confirmed_match (Q-22) | LG::test_ac_cnm_46_*, test_gr_06_two_confirmations_*; W4 AC-CNM-46 | a third confirmation → REQUEST_UNAVAILABLE |
+| AC-CNM-49 | 2.4 | BUILT | C/ledger.py release_match | LG::test_ac_cnm_49_*; W4 AC-CNM-49 / T3 | release on CLOSED lowers M only |
+| GR-10 / GR-11 (requests) | 2.4 | BUILT | append-only triggers; windows kept with removed_at | EV::test_gr_10_*; ECL::test_gr_11_* | |
