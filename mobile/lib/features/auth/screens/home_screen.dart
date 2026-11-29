@@ -100,6 +100,14 @@ class HomeScreen extends ConsumerWidget {
                 icon: const Icon(Icons.handshake_outlined),
                 label: Text(l.homeMatches),
               ),
+              // Module 2.6: active donations (conversation, arrangement, contacts).
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const Key('home-donations'),
+                onPressed: () => context.push('/donations'),
+                icon: const Icon(Icons.local_shipping_outlined),
+                label: Text(l.homeDonations),
+              ),
             ] else if (account.orgType == OrgType.receiver) ...[
               // Module 2.4: the Receiver's requests.
               FilledButton.icon(
@@ -122,6 +130,14 @@ class HomeScreen extends ConsumerWidget {
                 onPressed: () => context.push('/matches'),
                 icon: const Icon(Icons.handshake_outlined),
                 label: Text(l.homeMatches),
+              ),
+              // Module 2.6: active donations (conversation, arrangement, contacts).
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const Key('home-donations'),
+                onPressed: () => context.push('/donations'),
+                icon: const Icon(Icons.local_shipping_outlined),
+                label: Text(l.homeDonations),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(

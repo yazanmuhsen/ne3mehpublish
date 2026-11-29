@@ -166,6 +166,16 @@ class _MatchDetailScreenState extends ConsumerState<MatchDetailScreen> {
         Padding(padding: const EdgeInsets.only(top: 8), child: Text(l.cancelReasonName(m.cancelReason!), key: const Key('cancel-reason'))),
       if (m.rejectReason != null)
         Padding(padding: const EdgeInsets.only(top: 8), child: Text(l.reasonShown(m.rejectReason!), key: const Key('reject-reason-shown'))),
+      if (m.confirmedAt != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: FilledButton.icon(
+            key: const Key('open-donation'),
+            onPressed: () => context.push(widget.admin ? '/admin/donations/${m.id}' : '/donations/${m.id}'),
+            icon: const Icon(Icons.forum_outlined),
+            label: Text(l.openDonation),
+          ),
+        ),
       if (m.counted != null)
         Padding(
           padding: const EdgeInsets.only(top: 8),

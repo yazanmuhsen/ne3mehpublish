@@ -38,6 +38,9 @@ String errorMessage(AppLocalizations l, String code, {DateTime? lockedUntil, Str
   'COUNTERPARTY_UNAVAILABLE' => l.errorCounterpartyUnavailable,
   'OFFER_UNAVAILABLE' => l.errorOfferUnavailable,
   'SETTINGS_CHANGED' => l.errorSettingsChanged,
+  'ARRANGEMENT_CHANGED' => l.errorArrangementChanged,
+  'HANDOFF_CONTACT_REQUIRED' => l.errorHandoffContactRequired,
+  'ALREADY_EXISTS' => l.errorAlreadyExists,
   ApiException.networkError => l.errorNetwork,
   _ => l.errorUnknown,
 };

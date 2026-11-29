@@ -2,6 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/dcc/screens/arrangement_form_screen.dart';
+import '../features/dcc/screens/donation_screen.dart';
+import '../features/dcc/screens/donations_screen.dart';
 import '../features/aidm/screens/browse_screen.dart';
 import '../features/aidm/screens/inbox_screen.dart';
 import '../features/aidm/screens/match_detail_screen.dart';
@@ -60,7 +63,7 @@ String? authRedirect(AuthState auth, String location) {
     SignedIn(:final account) when account.needsStatusScreen =>
       (location == '/status' || (location == '/status/edit' && account.status == AccountStatus.rejected)) ? null : '/status',
     // Offers (2.2) and requests (2.4): the app only routes; the backend refuses the wrong type (FORBIDDEN).
-    SignedIn() => (location == '/home' || under('/profile') || under('/organizations') || under('/offers') || under('/requests') || under('/describe') || under('/extractions') || under('/drafts') || under('/matches') || under('/browse')) ? null : '/home',
+    SignedIn() => (location == '/home' || under('/profile') || under('/organizations') || under('/offers') || under('/requests') || under('/describe') || under('/extractions') || under('/drafts') || under('/matches') || under('/browse') || under('/donations')) ? null : '/home',
   };
 }
 
@@ -119,6 +122,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/admin/matching-settings', builder: (_, _) => const MatchingSettingsScreen()),
       GoRoute(path: '/admin/matches', builder: (_, s) => AdminMatchesScreen(offerId: s.uri.queryParameters['offer_id'], requestId: s.uri.queryParameters['request_id'])),
       GoRoute(path: '/admin/matches/:id', builder: (_, s) => MatchDetailScreen(key: ValueKey('am-${s.pathParameters['id']}'), id: s.pathParameters['id']!, admin: true)),
+      GoRoute(path: '/donations', builder: (_, _) => const DonationsScreen()),
+      GoRoute(path: '/donations/:id', builder: (_, s) => DonationScreen(key: ValueKey('dn-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
+      GoRoute(path: '/donations/:id/arrangement', builder: (_, s) => ArrangementFormScreen(key: ValueKey('arr-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
+      GoRoute(path: '/admin/donations', builder: (_, _) => const DonationsScreen(admin: true)),
+      GoRoute(path: '/admin/donations/:id', builder: (_, s) => DonationScreen(key: ValueKey('adn-${s.pathParameters['id']}'), id: s.pathParameters['id']!, admin: true)),
       GoRoute(path: '/admin', builder: (_, _) => const AdminQueueScreen()),
       GoRoute(path: '/admin/accounts/:id', builder: (_, s) => AdminAccountScreen(key: ValueKey(s.pathParameters['id']), id: s.pathParameters['id']!)),
       GoRoute(path: '/admin/change-requests/:id', builder: (_, s) => AdminChangeRequestScreen(key: ValueKey(s.pathParameters['id']), id: s.pathParameters['id']!)),
