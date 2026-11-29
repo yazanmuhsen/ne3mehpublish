@@ -176,3 +176,32 @@ Paths: `A/` = `backend/app/modules/aidie/`, `AI/` = `backend/app/core/ai/`. Back
 | NFR-PERF-03 | 2.3 | SET UP / NOT MEASURED | worker poll 1 s; 15 s limit (ED-21) | WK::test_pfr_aidie_01_worker_and_stuck_check_are_registered | provider latency needs a key: `scripts/aidie_accuracy.py` reports p95 |
 | NFR-AIQ-01 | 2.3 | PARTIAL | `b/tests/aidie/data/extraction_sample.json` (20 AR + 20 EN), `b/scripts/aidie_accuracy.py` | — | the paid run waits for an API key (Q-25); full 100 + 100 set is pre-launch |
 | Q-25 provider | 2.3 | BUILT | AI/anthropic_provider.py | PV::test_q_25_* (3) | `claude-opus-5-5`, closed JSON schema, refusal fallbacks |
+
+## Module 2.5 — AIDM
+
+Paths: `M/` = `backend/app/modules/aidm/`. Backend tests in `b/tests/aidm/`: **SR** = test_scoring_runs.py, **AC** = test_accept_confirm.py, **RS** = test_reads_settings.py, **TR** = test_triggers.py, **PV** = test_provider.py. **W5** = `m/test/aidm_screens_test.dart` (MockRepository). **LIVE5** = `m/test_live/aidm_api_live_test.dart` (by hand, uvicorn + worker).
+
+| Requirement ID | Module | Status | File(s) | Test(s) | Note |
+|---|---|---|---|---|---|
+| FR-AIDM-01 | 2.5 | BUILT | M/internal.py request_matching (P8), M/engine.py runs, M/jobs.py; 2.1/2.2/2.4 stub delegates | SR::test_fr_aidm_01_* (5); TR::test_fr_aidm_01_* (4); LIVE5 | one QUEUED run per target; ≤ 5 attempts |
+| FR-AIDM-02 | 2.5 | BUILT | M/scoring.py, M/engine.py gather/evaluate | SR::test_fr_aidm_02_* (4) | bounding box first; S = 1 upper bound before the AI |
+| FR-AIDM-03 | 2.5 | BUILT | M/scoring.py, M/engine.py decide/save_proposal, M/explain.py, M/service.py rankings | SR::test_fr_aidm_03_* (4); RS::test_fr_aidm_03_* (3); W5 (2) | stale pair discarded and re-run (C14); explanation C5 |
+| FR-AIDM-04 | 2.5 | BUILT | M/engine.py run_pairs / process_run | SR::test_fr_aidm_04_* (2); RS::test_pfr_aidm_04_a_new_minimum_* | grouped MATCH_PROPOSED per account per run |
+| FR-AIDM-05 | 2.5 | BUILT | M/internal.py P1–P4 | AC::test_fr_aidm_05_* (4); SR::test_fr_aidm_05_* | rejected/expired blocked; cancelled may return |
+| FR-AIDM-06 | 2.5 | BUILT | M/service.py accept/reject; M/internal.py effective status; M/engine.py expire_matches | AC::test_fr_aidm_06_* (8); W5 (4); LIVE5 | C7 tie = EXPIRED |
+| FR-AIDM-07 | 2.5 | BUILT | M/service.py accept (one transaction); I2 via 2.4 ledger; T5 via 2.2 | AC::test_fr_aidm_07_* (6); W5; LIVE5 | competitors COMPETING_OFFER_MATCHED / REQUEST_FULLY_COVERED; TR7 |
+| AC-AIDM-117 | 2.5 | BUILT | M/scoring.py | SR::test_ac_aidm_117_* | 50.00 proposed, 49.98 not |
+| AC-AIDM-118 | 2.5 | BUILT | M/engine.py decide/defer/deferred_tick/retry_deferred | SR::test_ac_aidm_118_exact_figures | |
+| AC-AIDM-119 | 2.5 | BUILT | M/service.py accept | AC::test_ac_aidm_119_* (2) | two connections at the same moment |
+| BR-AIDM-30 | 2.5 | BUILT | deferred_pair, matching_retry_state, M/engine.py | SR::test_br_aidm_30_* (4); PV::test_br_aidm_30_* (3) | waits 5/10/20/40/60; invalid ×3 → category-only (C1) |
+| PFR-AIDM-01 | 2.5 | BUILT | M/views.py detail_out | RS::test_pfr_aidm_01_*; AC::test_gr_02_*; AC location test; W5 | no address/pin/contact before CONFIRMED |
+| PFR-AIDM-02 | 2.5 | BUILT | M/service.py inbox/for_offer/for_request; m inbox_screen.dart, match_detail_screen.dart | RS::test_pfr_aidm_02_*; W5 (3) | C9 filters |
+| PFR-AIDM-03 | 2.5 | BUILT | M/service.py browse; M/stubs.py tags/rating/placements; m browse_screen.dart | RS::test_pfr_aidm_03_* (2); W5 (2); LIVE5 | Verified + "No ratings yet" stubs (2.15/2.13); slot empty (2.14) |
+| PFR-AIDM-04 | 2.5 | BUILT | M/service.py put_settings / settings_history; m matching_settings_screen.dart | RS::test_pfr_aidm_04_* (4); SR::test_pfr_aidm_04_*; W5 (2) | per-field log + AdminActionLog |
+| PFR-AIDM-05 | 2.5 | BUILT | M/service.py admin_list / admin_detail; m AdminMatchesScreen | RS::test_pfr_aidm_05_*; W5; LIVE5 | read only |
+| P1–P9 | 2.5 | BUILT | M/internal.py; ovam/dcm/cnm stubs.py now delegate | AC::test_fr_aidm_05_*, test_p6_p7_p9_*, test_fr_aidm_07_p5_* | P5 used by 2.6/2.7 later |
+| TR1–TR9 | 2.5 | BUILT | callers in 2.1/2.2/2.3/2.4; M/service.py (TR7), M/internal.py (TR6), M/engine.py (TR9) | TR::* (4); AC TR6/TR7 asserts; SR AC-118 (TR9) | |
+| NFR-REL-05 | 2.5 | BUILT | StubAi = AI down → FALLBACK proposals | TR::test_nfr_rel_05_*; core::test_nfr_rel_05_stub_same_type_is_the_ai_down | |
+| NFR-PERF-04 | 2.5 | SET UP | worker poll 1 s; every-minute jobs | LIVE5 (proposals within seconds) | not load-tested |
+| NFR-AIQ-03 | 2.5 | PARTIAL | `b/tests/aidm/data/same_type_sample.json` (20 AR + 20 EN pairs), `b/scripts/aidm_accuracy.py`, AI/anthropic_provider.py same_type | PV::* (4) | the paid run waits for the API key (Q-25) |
+| Older file ACs | 2.5 | POSTPONED | — | — | the 7 older 2.5 files were not supplied (Q-26) |

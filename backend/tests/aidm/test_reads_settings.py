@@ -178,7 +178,7 @@ def test_pfr_aidm_05_admin_list_filters_and_detail_with_ai_reason_and_addresses(
     assert det["offer_pickup"]["address_text"] == "12 Rainbow St, Amman" and det["request_address"]["address_text"] == "University St 45, Amman"
     assert det["match"]["can_accept"] is False and det["match"]["counterparty_location"] is None
     assert det["best_overlap"] == {"date": d(1), "start_time": "10:00", "end_time": "12:00", "minutes": 120}
-    assert det["match"]["status_history"][0]["reason"] == "No room"
+    assert [h["reason"] for h in det["match"]["status_history"] if h["event"] == "REJECTED"] == ["No room"]
     assert client.get(f"/api/v1/admin/matches/{uuid.uuid4()}", headers=h).status_code == 404
 
 

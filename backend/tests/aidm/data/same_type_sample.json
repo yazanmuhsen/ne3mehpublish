@@ -1,0 +1,282 @@
+[
+ {
+  "lang": "en",
+  "category": "PACKAGED_FOOD",
+  "offer_item": "Rice",
+  "request_item": "Basmati rice",
+  "same_type": true
+ },
+ {
+  "lang": "en",
+  "category": "PACKAGED_FOOD",
+  "offer_item": "Rice",
+  "request_item": "Milk",
+  "same_type": false
+ },
+ {
+  "lang": "en",
+  "category": "PACKAGED_FOOD",
+  "offer_item": "Pasta",
+  "request_item": "Spaghetti",
+  "same_type": true
+ },
+ {
+  "lang": "en",
+  "category": "PACKAGED_FOOD",
+  "offer_item": "Canned tuna",
+  "request_item": "Tuna cans",
+  "same_type": true
+ },
+ {
+  "lang": "en",
+  "category": "PACKAGED_FOOD",
+  "offer_item": "Lentils",
+  "request_item": "Sugar",
+  "same_type": false
+ },
+ {
+  "lang": "en",
+  "category": "FRESH_PRODUCE",
+  "offer_item": "Tomatoes",
+  "request_item": "Cherry tomatoes",
+  "same_type": true
+ },
+ {
+  "lang": "en",
+  "category": "FRESH_PRODUCE",
+  "offer_item": "Apples",
+  "request_item": "Bananas",
+  "same_type": false
+ },
+ {
+  "lang": "en",
+  "category": "FRESH_PRODUCE",
+  "offer_item": "Potatoes",
+  "request_item": "Sweet potatoes",
+  "same_type": false
+ },
+ {
+  "lang": "en",
+  "category": "COOKED_FOOD",
+  "offer_item": "Chicken meals",
+  "request_item": "Rice with chicken",
+  "same_type": true
+ },
+ {
+  "lang": "en",
+  "category": "COOKED_FOOD",
+  "offer_item": "Bread",
+  "request_item": "Sandwiches",
+  "same_type": false
+ },
+ {
+  "lang": "en",
+  "category": "CLOTHING",
+  "offer_item": "Winter coats",
+  "request_item": "Jackets",
+  "same_type": true
+ },
+ {
+  "lang": "en",
+  "category": "CLOTHING",
+  "offer_item": "Children's shoes",
+  "request_item": "Kids shoes",
+  "same_type": true
+ },
+ {
+  "lang": "en",
+  "category": "CLOTHING",
+  "offer_item": "T-shirts",
+  "request_item": "Socks",
+  "same_type": false
+ },
+ {
+  "lang": "en",
+  "category": "CLEANING_SUPPLIES",
+  "offer_item": "Dish soap",
+  "request_item": "Dishwashing liquid",
+  "same_type": true
+ },
+ {
+  "lang": "en",
+  "category": "CLEANING_SUPPLIES",
+  "offer_item": "Bleach",
+  "request_item": "Mops",
+  "same_type": false
+ },
+ {
+  "lang": "en",
+  "category": "FURNITURE",
+  "offer_item": "Office chairs",
+  "request_item": "Chairs",
+  "same_type": true
+ },
+ {
+  "lang": "en",
+  "category": "FURNITURE",
+  "offer_item": "Beds",
+  "request_item": "Tables",
+  "same_type": false
+ },
+ {
+  "lang": "en",
+  "category": "SCHOOL_SUPPLIES",
+  "offer_item": "Notebooks",
+  "request_item": "Exercise books",
+  "same_type": true
+ },
+ {
+  "lang": "en",
+  "category": "SCHOOL_SUPPLIES",
+  "offer_item": "Pencils",
+  "request_item": "School bags",
+  "same_type": false
+ },
+ {
+  "lang": "en",
+  "category": "HYGIENE_PRODUCTS",
+  "offer_item": "Diapers",
+  "request_item": "Baby nappies",
+  "same_type": true
+ },
+ {
+  "lang": "ar",
+  "category": "PACKAGED_FOOD",
+  "offer_item": "أرز",
+  "request_item": "أرز بسمتي",
+  "same_type": true
+ },
+ {
+  "lang": "ar",
+  "category": "PACKAGED_FOOD",
+  "offer_item": "أرز",
+  "request_item": "حليب",
+  "same_type": false
+ },
+ {
+  "lang": "ar",
+  "category": "PACKAGED_FOOD",
+  "offer_item": "معكرونة",
+  "request_item": "سباغيتي",
+  "same_type": true
+ },
+ {
+  "lang": "ar",
+  "category": "PACKAGED_FOOD",
+  "offer_item": "تونة معلبة",
+  "request_item": "علب تونة",
+  "same_type": true
+ },
+ {
+  "lang": "ar",
+  "category": "PACKAGED_FOOD",
+  "offer_item": "عدس",
+  "request_item": "سكر",
+  "same_type": false
+ },
+ {
+  "lang": "ar",
+  "category": "FRESH_PRODUCE",
+  "offer_item": "بندورة",
+  "request_item": "طماطم",
+  "same_type": true
+ },
+ {
+  "lang": "ar",
+  "category": "FRESH_PRODUCE",
+  "offer_item": "تفاح",
+  "request_item": "موز",
+  "same_type": false
+ },
+ {
+  "lang": "ar",
+  "category": "FRESH_PRODUCE",
+  "offer_item": "بطاطا",
+  "request_item": "خيار",
+  "same_type": false
+ },
+ {
+  "lang": "ar",
+  "category": "COOKED_FOOD",
+  "offer_item": "وجبات دجاج",
+  "request_item": "منسف",
+  "same_type": false
+ },
+ {
+  "lang": "ar",
+  "category": "COOKED_FOOD",
+  "offer_item": "خبز",
+  "request_item": "خبز عربي",
+  "same_type": true
+ },
+ {
+  "lang": "ar",
+  "category": "CLOTHING",
+  "offer_item": "معاطف شتوية",
+  "request_item": "جاكيتات",
+  "same_type": true
+ },
+ {
+  "lang": "ar",
+  "category": "CLOTHING",
+  "offer_item": "أحذية أطفال",
+  "request_item": "أحذية للأطفال",
+  "same_type": true
+ },
+ {
+  "lang": "ar",
+  "category": "CLOTHING",
+  "offer_item": "قمصان",
+  "request_item": "جوارب",
+  "same_type": false
+ },
+ {
+  "lang": "ar",
+  "category": "CLEANING_SUPPLIES",
+  "offer_item": "سائل جلي",
+  "request_item": "منظف صحون",
+  "same_type": true
+ },
+ {
+  "lang": "ar",
+  "category": "CLEANING_SUPPLIES",
+  "offer_item": "كلور",
+  "request_item": "ممسحة",
+  "same_type": false
+ },
+ {
+  "lang": "ar",
+  "category": "FURNITURE",
+  "offer_item": "كراسي مكتب",
+  "request_item": "كراسي",
+  "same_type": true
+ },
+ {
+  "lang": "ar",
+  "category": "FURNITURE",
+  "offer_item": "أسرّة",
+  "request_item": "طاولات",
+  "same_type": false
+ },
+ {
+  "lang": "ar",
+  "category": "SCHOOL_SUPPLIES",
+  "offer_item": "دفاتر",
+  "request_item": "كراسات",
+  "same_type": true
+ },
+ {
+  "lang": "ar",
+  "category": "SCHOOL_SUPPLIES",
+  "offer_item": "أقلام رصاص",
+  "request_item": "حقائب مدرسية",
+  "same_type": false
+ },
+ {
+  "lang": "ar",
+  "category": "HYGIENE_PRODUCTS",
+  "offer_item": "حفاضات",
+  "request_item": "فوط أطفال",
+  "same_type": true
+ }
+]
