@@ -222,3 +222,19 @@ Paths: `C/` = `backend/app/modules/dcc/`. Backend tests: **DC** = `b/tests/dcc/t
 | AC-DCC-02 | 2.6 | BUILT | C/service.py admin_may_read | DC::test_ac_dcc_02_* (2); W6; LIVE6 | |
 | AC-DCC-03 | 2.6 | BUILT | C/service.py propose (ARRANGEMENT_CHANGED with previous/new) | DC::test_ac_dcc_03_*; W6; LIVE6 | reminders themselves are 2.7 (C14) |
 | D-19…D-22 | 2.6 | BUILT | as above | as above | D-21 not tied to windows: DC::test_fr_dcc_02_not_in_the_past_* |
+
+## Module 2.7 — THC
+
+Paths: `H/` = `backend/app/modules/thc/`. Backend tests: **TH** = `b/tests/thc/test_thc.py`. **W7** = `m/test/thc_screens_test.dart` (MockRepository). **LIVE7** = `m/test_live/thc_api_live_test.dart` (by hand, uvicorn + worker).
+
+| Requirement ID | Module | Status | File(s) | Test(s) | Note |
+|---|---|---|---|---|---|
+| FR-THC-01–03 | 2.6/2.7 | BUILT | arrangement and contacts (2.6); agreed values used by the 2.7 timers | 2.6 DC tests; TH timer tests | |
+| FR-THC-04 | 2.7 | BUILT | H/service.py confirm, may_confirm; H/jobs.py CONFIRM_HANDOFF; m handoff_widgets.dart | TH::test_fr_thc_04_* (3), test_ac_thc_01_* (2); W7 (3); LIVE7 | once per side; note when the quantity differs |
+| FR-THC-05 | 2.7 | BUILT | donation_outcome; H/service.py record_outcome; 2.5 P4 hook | TH::test_fr_thc_05_*, AC-THC-01/03 tests | |
+| FR-THC-06 | 2.7 | BUILT | H/service.py to_under_review, admin_*; H/jobs.py timers; dcc list under_review | TH::test_fr_thc_06_* (8), test_d_24_*, test_d_25_*, test_gr_06_*; W7 (5); LIVE7 | restricted party silent; frozen while Under Review |
+| AC-THC-01 | 2.7 | BUILT | H/service.py confirm (T8, T11, P5) | TH::test_ac_thc_01_* (2); W7; LIVE7 | |
+| AC-THC-02 | 2.7 | BUILT | H/jobs.py | TH::test_ac_thc_02_* | |
+| AC-THC-03 | 2.7 | BUILT | H/service.py admin_cancel (T14 + P4 + I3 + TR6) | TH::test_ac_thc_03_*; W7; LIVE7 | |
+| FR-NA-03.1 | 2.7 | BUILT | H/jobs.py collection reminders | TH::test_fr_na_03_1_*, test_ac_dcc_03_reminders_pause_* | 24 h / 2 h from settings |
+| D-23 / D-24 / D-25 | 2.7 | BUILT | as above | TH::test_d_24_*, test_d_25_* | |
