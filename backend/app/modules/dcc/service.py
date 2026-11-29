@@ -53,6 +53,7 @@ register_error_codes(
 )
 
 ACTIVE_OFFER = (OfferStatus.MATCHED.value, OfferStatus.COLLECTED.value, OfferStatus.UNDER_REVIEW.value)
+CONTACT_EDITABLE = (OfferStatus.MATCHED.value, OfferStatus.COLLECTED.value)  # frozen while Under Review (2.7 C9)
 FOOD = ("COOKED_FOOD", "PACKAGED_FOOD", "FRESH_PRODUCE")
 PHONE = re.compile(r"^\+?[0-9]{8,15}$")
 ADMIN_NAME = "Administrator"
@@ -174,6 +175,16 @@ def _timeline(session: Session, m: DonationMatch) -> list[dict[str, Any]]:
             "actor_name": "System" if x.actor_id is None else names.get(x.actor_id, ""), "detail": x.reason} for x in logs]
     out += [{"at": x.created_at, "source": "ARRANGEMENT", "event": x.event, "actor_name": names.get(x.actor_id, ""), "detail": x.reason}
             for x in arr]
+    from app.modules.dcm.models import OfferStatusLog
+
+    offer_logs = session.execute(select(OfferStatusLog).where(OfferStatusLog.offer_id == m.offer_id,
+                                                              OfferStatusLog.created_at >= m.confirmed_at)).scalars().all()
+    more = {x.actor_id for x in offer_logs if x.actor_id is not None} - set(names)
+    if more:
+        names.update(dict(session.execute(select(Account.id, Account.name).where(Account.id.in_(more))).all()))
+    out += [{"at": x.created_at, "source": "OFFER", "event": x.event,
+             "actor_name": "System" if x.actor_id is None else ("Administrator" if x.actor_type == "ADMIN" else names.get(x.actor_id, "")),
+             "detail": x.reason} for x in offer_logs if x.to_status != "MATCHED"]
     return sorted(out, key=lambda e: e["at"], reverse=True)
 
 
@@ -196,17 +207,20 @@ def donation_out(session: Session, m: DonationMatch, principal: Principal) -> di
             actions.append("PROPOSE_ARRANGEMENT")
             if arrangement is not None and arrangement.status == ArrangementStatus.PROPOSED and arrangement.proposed_by_side != side:
                 actions += ["ACCEPT_ARRANGEMENT", "REJECT_ARRANGEMENT"]
-        if active:
+        if offer_status in CONTACT_EDITABLE and m.status == MatchStatus.CONFIRMED:
             actions.append("EDIT_CONTACT")
         if my_report is None:
             actions.append("REPORT_PROBLEM")
         if side == Side.DONOR and offer_status == OfferStatus.MATCHED:
             actions.append("CANCEL_OFFER")
+    from app.modules.thc.service import page_fields
+
+    thc = page_fields(session, m, o, side, principal)
     prefill_locations = {"CHARITY_COLLECTS": o.pickup_address_text, "DONOR_DELIVERS": r.address_text, "OTHER": ""}
     return {
         "id": m.id, "view": _view(m), "my_side": side, "offer_status": offer_status, "match_status": m.status,
         "offer": offer_public_out(session, o), "request": request_public_out(session, r),
-        "offer_quantity": qty(o.quantity), "counted_quantity": qty(m.counted_quantity), "received_quantity": None,
+        "offer_quantity": qty(o.quantity), "counted_quantity": qty(m.counted_quantity), "received_quantity": thc["received_quantity"],
         "donor": {"id": donor.id, "name": donor.name}, "receiver": {"id": receiver.id, "name": receiver.name},
         "pickup_location": _location(o.pickup_address_text, o.pickup_latitude, o.pickup_longitude) if reveal else None,
         "request_location": _location(r.address_text, r.latitude, r.longitude) if reveal else None,
@@ -214,25 +228,37 @@ def donation_out(session: Session, m: DonationMatch, principal: Principal) -> di
         "arrangement_prefill": {"date": m.best_overlap_date, "start_time": m.best_overlap_start.strftime("%H:%M"),
                                 "locations": prefill_locations},
         "handoff_contacts": [contact_out(c) for c in _contacts(session, m.id)] if reveal else [],
-        "confirmations": [], "outcome": None, "under_review": None,  # 2.7
+        "confirmations": thc["confirmations"], "outcome": thc["outcome"], "under_review": thc["under_review"],
         "conversation": {"can_read": can_read, "can_post": can_read and offer_status in ACTIVE_OFFER},
         "my_open_report": None if my_report is None else {"id": my_report.id, "status": my_report.status, "created_at": my_report.created_at},
-        "allowed_actions": actions, "timeline": _timeline(session, m), "confirmed_at": m.confirmed_at,
+        "allowed_actions": actions + thc["actions"],
+        "timeline": sorted(_timeline(session, m) + thc["timeline"], key=lambda e: e["at"], reverse=True),
+        "confirmed_at": m.confirmed_at,
     }
 
 
 # ============================================================================ list and detail
 
 
-def list_donations(session: Session, principal: Principal, view: str, page: int) -> dict[str, Any]:
+def list_donations(session: Session, principal: Principal, view: str, page: int, under_review: bool = False) -> dict[str, Any]:
+    from app.core.settings import get_platform_settings
+    from app.modules.thc.models import DonationProgress
+
     base = select(DonationMatch, Offer).join(Offer, Offer.id == DonationMatch.offer_id).where(DonationMatch.confirmed_at.is_not(None))
     if not principal.is_admin:
         base = base.where((DonationMatch.donor_id == principal.id) | (DonationMatch.receiver_id == principal.id))
-    status = {"ACTIVE": MatchStatus.CONFIRMED.value, "COMPLETED": MatchStatus.COMPLETED.value, "CANCELLED": MatchStatus.CANCELLED.value}[view]
-    base = base.where(DonationMatch.status == status)
+    under_review = under_review and principal.is_admin  # administrators only (openapi)
+    if under_review:  # 2.7 C10: oldest Under Review first
+        base = (base.join(DonationProgress, DonationProgress.match_id == DonationMatch.id, isouter=True)
+                .where(Offer.status == OfferStatus.UNDER_REVIEW.value, DonationMatch.status == MatchStatus.CONFIRMED.value))
+        order = [DonationProgress.under_review_since.asc().nulls_last(), DonationMatch.id]
+    else:
+        status = {"ACTIVE": MatchStatus.CONFIRMED.value, "COMPLETED": MatchStatus.COMPLETED.value, "CANCELLED": MatchStatus.CANCELLED.value}[view]
+        base = base.where(DonationMatch.status == status)
+        order = [DonationMatch.confirmed_at.desc(), DonationMatch.id.desc()]
     total = session.execute(select(func.count()).select_from(base.subquery())).scalar_one()
-    rows = session.execute(base.order_by(DonationMatch.confirmed_at.desc(), DonationMatch.id.desc())
-                           .offset((page - 1) * PAGE_SIZE).limit(PAGE_SIZE)).all()
+    rows = session.execute(base.order_by(*order).offset((page - 1) * PAGE_SIZE).limit(PAGE_SIZE)).all()
+    highlight_hours = get_platform_settings(session).under_review_highlight_days * 24
     items = []
     for m, o in rows:
         other_id = m.receiver_id if principal.is_admin or principal.id == m.donor_id else m.donor_id
@@ -240,6 +266,11 @@ def list_donations(session: Session, principal: Principal, view: str, page: int)
         items.append({"id": m.id, "view": _view(m), "offer_status": dcm_rules.effective_status(o), "match_status": m.status,
                       "item_name": o.item_name, "category": o.category, "offer_quantity": qty(o.quantity), "unit": o.unit,
                       "counterparty": {"id": other.id, "name": other.name}, "confirmed_at": m.confirmed_at})
+        if principal.is_admin and o.status == OfferStatus.UNDER_REVIEW:
+            from app.modules.thc.service import under_review_age
+
+            age = under_review_age(session, m.id)
+            items[-1].update(under_review_age_hours=age, highlight=age is not None and age > highlight_hours)
     return _page(total, items, page)
 
 
@@ -454,7 +485,7 @@ def set_contact(session: Session, principal: Principal, match_id: uuid.UUID, nam
         o = T.lock_offer(s, m0.offer_id)
         status = dcm_rules.effective_status(o)
         m = s.get(DonationMatch, m0.id, populate_existing=True)
-        if status not in ACTIVE_OFFER or m.status != MatchStatus.CONFIRMED:
+        if status not in CONTACT_EDITABLE or m.status != MatchStatus.CONFIRMED:
             raise AppError(ErrorCode.INVALID_STATUS, current_status=status)
         c = s.execute(select(HandoffContact).where(HandoffContact.match_id == m.id, HandoffContact.side == side)
                       .with_for_update(key_share=True)).scalar_one_or_none()

@@ -37,9 +37,9 @@ _HHMM = re.compile(r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
 
 
 @router.get("/donations")
-def donations(view: Literal["ACTIVE", "COMPLETED", "CANCELLED"] = "ACTIVE", page: Page = 1, principal: Principal = Depends(org_or_admin),
-              session: Session = Depends(get_session)) -> dict[str, Any]:
-    return service.list_donations(session, principal, view, page)
+def donations(view: Literal["ACTIVE", "COMPLETED", "CANCELLED"] = "ACTIVE", under_review: bool = False, page: Page = 1,
+              principal: Principal = Depends(org_or_admin), session: Session = Depends(get_session)) -> dict[str, Any]:
+    return service.list_donations(session, principal, view, page, under_review)
 
 
 @router.get("/donations/{match_id}")

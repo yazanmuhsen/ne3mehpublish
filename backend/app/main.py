@@ -14,6 +14,7 @@ from app.core.body_limit import BodySizeLimit
 from app.modules.aidie import router as aidie_router
 from app.modules.aidm import router as aidm_router
 from app.modules.dcc import router as dcc_router
+from app.modules.thc import router as thc_router
 from app.modules.cnm import router as cnm_router
 from app.modules.dcm import router as dcm_router
 from app.modules.na import router as na_router
@@ -61,6 +62,7 @@ def create_app() -> FastAPI:
     api.include_router(aidie_router.router)  # 2.3
     api.include_router(aidm_router.router)  # 2.5
     api.include_router(dcc_router.router)  # 2.6
+    api.include_router(thc_router.router)  # 2.7
     app.include_router(api)
     return app
 

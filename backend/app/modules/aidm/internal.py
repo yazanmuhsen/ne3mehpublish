@@ -219,6 +219,11 @@ def cancel_confirmed_match_for_offer(session: Session, offer_id: uuid.UUID, acto
     result = ledger.release_match(session, m.id, actor_id=actor_id)
     if result is not None and result.remaining > 0:
         request_matching(session, RunKind.REQUEST, m.request_id)  # TR6
+    if actor_type == ActorType.ORGANIZATION:  # FR-THC-05: donor cancellation -> outcome CANCELLED (admin: 2.7 writes FAILED_COLLECTION)
+        from app.modules.thc.models import Outcome
+        from app.modules.thc.service import record_outcome
+
+        record_outcome(session, m.id, Outcome.CANCELLED, reason, actor_type, actor_id)
     return [Recipient(m.receiver_id, "MATCHED_OFFER_CANCELLED", {"reason": reason}, ("MATCH", m.id))]
 
 
