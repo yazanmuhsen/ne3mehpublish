@@ -2,6 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/aidm/screens/browse_screen.dart';
+import '../features/aidm/screens/inbox_screen.dart';
+import '../features/aidm/screens/match_detail_screen.dart';
+import '../features/aidm/screens/matching_settings_screen.dart';
 import '../features/auth/providers/auth_controller.dart';
 import '../features/auth/screens/home_screen.dart';
 import '../features/auth/screens/login_screen.dart';
@@ -56,7 +60,7 @@ String? authRedirect(AuthState auth, String location) {
     SignedIn(:final account) when account.needsStatusScreen =>
       (location == '/status' || (location == '/status/edit' && account.status == AccountStatus.rejected)) ? null : '/status',
     // Offers (2.2) and requests (2.4): the app only routes; the backend refuses the wrong type (FORBIDDEN).
-    SignedIn() => (location == '/home' || under('/profile') || under('/organizations') || under('/offers') || under('/requests') || under('/describe') || under('/extractions') || under('/drafts')) ? null : '/home',
+    SignedIn() => (location == '/home' || under('/profile') || under('/organizations') || under('/offers') || under('/requests') || under('/describe') || under('/extractions') || under('/drafts') || under('/matches') || under('/browse')) ? null : '/home',
   };
 }
 
@@ -106,6 +110,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/requests/:id/history', builder: (_, s) => RequestHistoryScreen(key: ValueKey('rh-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
       GoRoute(path: '/admin/requests/:id', builder: (_, s) => RequestDetailScreen(key: ValueKey('ar-${s.pathParameters['id']}'), id: s.pathParameters['id']!, admin: true)),
       GoRoute(path: '/admin/requests/:id/history', builder: (_, s) => RequestHistoryScreen(key: ValueKey('arh-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
+      GoRoute(path: '/matches', builder: (_, _) => const InboxScreen()),
+      GoRoute(path: '/matches/:id', builder: (_, s) => MatchDetailScreen(key: ValueKey('m-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
+      GoRoute(path: '/offers/:id/matches', builder: (_, s) => RankedMatchesScreen(key: ValueKey('om-${s.pathParameters['id']}'), offerId: s.pathParameters['id'])),
+      GoRoute(path: '/requests/:id/matches', builder: (_, s) => RankedMatchesScreen(key: ValueKey('rm-${s.pathParameters['id']}'), requestId: s.pathParameters['id'])),
+      GoRoute(path: '/browse', builder: (_, _) => const BrowseScreen()),
+      GoRoute(path: '/browse/:id', builder: (_, s) => BrowseOfferScreen(key: ValueKey('b-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
+      GoRoute(path: '/admin/matching-settings', builder: (_, _) => const MatchingSettingsScreen()),
+      GoRoute(path: '/admin/matches', builder: (_, s) => AdminMatchesScreen(offerId: s.uri.queryParameters['offer_id'], requestId: s.uri.queryParameters['request_id'])),
+      GoRoute(path: '/admin/matches/:id', builder: (_, s) => MatchDetailScreen(key: ValueKey('am-${s.pathParameters['id']}'), id: s.pathParameters['id']!, admin: true)),
       GoRoute(path: '/admin', builder: (_, _) => const AdminQueueScreen()),
       GoRoute(path: '/admin/accounts/:id', builder: (_, s) => AdminAccountScreen(key: ValueKey(s.pathParameters['id']), id: s.pathParameters['id']!)),
       GoRoute(path: '/admin/change-requests/:id', builder: (_, s) => AdminChangeRequestScreen(key: ValueKey(s.pathParameters['id']), id: s.pathParameters['id']!)),

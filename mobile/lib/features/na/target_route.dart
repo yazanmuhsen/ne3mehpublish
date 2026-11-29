@@ -19,6 +19,11 @@ String? routeForTarget(Account account, String? targetType, String? targetId) {
     case 'REQUEST':
       if (targetId == null) return null;
       return account.isAdmin ? '/admin/requests/$targetId' : '/requests/$targetId';
+    case 'MATCH':
+      if (targetId == null) return account.isAdmin ? '/admin/matches' : '/matches';
+      return account.isAdmin ? '/admin/matches/$targetId' : '/matches/$targetId';
+    case 'MATCHES':
+      return account.isAdmin ? '/admin/matches' : '/matches';
     default:
       return null;
   }

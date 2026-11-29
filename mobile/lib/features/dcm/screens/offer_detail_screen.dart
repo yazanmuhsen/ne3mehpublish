@@ -162,6 +162,14 @@ class _OfferDetailScreenState extends ConsumerState<OfferDetailScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 4),
                         child: Text(l.offerOpenProposals('${o.pendingProposals}'), key: const Key('open-proposals')),
                       ),
+                    // Module 2.5: the offer's ranked proposals (owner) or all its proposals (administrators).
+                    if (o.status != OfferStatus.draft)
+                      TextButton.icon(
+                        key: const Key('see-proposals'),
+                        onPressed: () => context.push(widget.admin ? '/admin/matches?offer_id=${o.id}' : '/offers/${o.id}/matches'),
+                        icon: const Icon(Icons.handshake_outlined),
+                        label: Text(l.seeProposals),
+                      ),
                     const SizedBox(height: 12),
                     Text(l.offerWindows, style: theme.textTheme.titleMedium),
                     for (final w in o.windows)

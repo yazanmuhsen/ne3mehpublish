@@ -77,6 +77,8 @@ class _AdminQueueScreenState extends ConsumerState<AdminQueueScreen> {
           title: Text(l.adminQueueTitle, key: const Key('admin-queue-title')),
           actions: [
             const NotificationBell(),
+            IconButton(key: const Key('admin-matches'), tooltip: l.adminMatches, icon: const Icon(Icons.handshake_outlined), onPressed: () => context.push('/admin/matches')),
+            IconButton(key: const Key('admin-matching-settings'), tooltip: l.adminMatchingSettings, icon: const Icon(Icons.tune), onPressed: () => context.push('/admin/matching-settings')),
             IconButton(key: const Key('admin-profile'), tooltip: l.myProfile, icon: const Icon(Icons.account_circle_outlined), onPressed: () => context.push('/profile')),
             const SettingsButton(),
           ],

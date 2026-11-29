@@ -92,6 +92,14 @@ class HomeScreen extends ConsumerWidget {
                 icon: const Icon(Icons.pending_actions_outlined),
                 label: Text(l.homeAttention),
               ),
+              // Module 2.5: match proposals.
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const Key('home-matches'),
+                onPressed: () => context.push('/matches'),
+                icon: const Icon(Icons.handshake_outlined),
+                label: Text(l.homeMatches),
+              ),
             ] else if (account.orgType == OrgType.receiver) ...[
               // Module 2.4: the Receiver's requests.
               FilledButton.icon(
@@ -106,6 +114,21 @@ class HomeScreen extends ConsumerWidget {
                 onPressed: () => context.push('/requests'),
                 icon: const Icon(Icons.volunteer_activism_outlined),
                 label: Text(l.homeMyRequests),
+              ),
+              // Module 2.5: match proposals.
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const Key('home-matches'),
+                onPressed: () => context.push('/matches'),
+                icon: const Icon(Icons.handshake_outlined),
+                label: Text(l.homeMatches),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const Key('home-browse'),
+                onPressed: () => context.push('/browse'),
+                icon: const Icon(Icons.storefront_outlined),
+                label: Text(l.homeBrowse),
               ),
             ] else
               Card(

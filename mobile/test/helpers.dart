@@ -8,6 +8,9 @@ import 'package:ne3meh/features/auth/data/auth_repository.dart';
 import 'package:ne3meh/features/auth/data/mock_auth_repository.dart';
 import 'package:ne3meh/features/auth/providers/auth_controller.dart';
 import 'package:ne3meh/features/aidie/data/mock_extraction_repository.dart';
+import 'package:ne3meh/features/aidm/data/mock_match_repository.dart';
+import 'package:ne3meh/features/aidm/data/mock_match_store.dart';
+import 'package:ne3meh/features/aidm/providers/aidm_providers.dart';
 import 'package:ne3meh/features/aidie/data/mock_extraction_store.dart';
 import 'package:ne3meh/features/aidie/providers/aidie_providers.dart';
 import 'package:ne3meh/features/cnm/data/mock_request_repository.dart';
@@ -49,6 +52,7 @@ Future<ProviderContainer> pumpApp(
   MockOfferStore? offers,
   MockRequestStore? requests,
   MockExtractionStore? extractions,
+  MockMatchStore? matches,
   DatePick? datePicker,
   TimePick? timePicker,
 }) async {
@@ -68,6 +72,7 @@ Future<ProviderContainer> pumpApp(
         extractionRepositoryProvider.overrideWithValue(MockExtractionRepository(extractions ?? MockExtractionStore(b, offerStore))),
         extractionPollProvider.overrideWithValue(null),
         requestRepositoryProvider.overrideWithValue(MockRequestRepository(requests ?? MockRequestStore(b))),
+        matchRepositoryProvider.overrideWithValue(MockMatchRepository(matches ?? MockMatchStore(b))),
         offerNowProvider.overrideWithValue(() => b.now),
         if (datePicker != null) datePickerProvider.overrideWithValue(datePicker),
         if (timePicker != null) timePickerProvider.overrideWithValue(timePicker),

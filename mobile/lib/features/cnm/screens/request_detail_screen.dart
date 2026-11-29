@@ -138,6 +138,13 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                     if (r.address != null) InfoRow(label: l.requestAddress, value: r.address!),
                     if (r.pendingProposals != null)
                       Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Text(l.offerOpenProposals('${r.pendingProposals}'))),
+                    // Module 2.5: the request's ranked proposals (owner) or all its proposals (administrators).
+                    TextButton.icon(
+                      key: const Key('see-proposals'),
+                      onPressed: () => context.push(widget.admin ? '/admin/matches?request_id=${r.id}' : '/requests/${r.id}/matches'),
+                      icon: const Icon(Icons.handshake_outlined),
+                      label: Text(l.seeProposals),
+                    ),
                     const SizedBox(height: 12),
                     Text(l.offerWindows, style: theme.textTheme.titleMedium),
                     for (final w in r.windows)
