@@ -204,4 +204,4 @@ Paths: `M/` = `backend/app/modules/aidm/`. Backend tests in `b/tests/aidm/`: **S
 | NFR-REL-05 | 2.5 | BUILT | StubAi = AI down → FALLBACK proposals | TR::test_nfr_rel_05_*; core::test_nfr_rel_05_stub_same_type_is_the_ai_down | |
 | NFR-PERF-04 | 2.5 | SET UP | worker poll 1 s; every-minute jobs | LIVE5 (proposals within seconds) | not load-tested |
 | NFR-AIQ-03 | 2.5 | PARTIAL | `b/tests/aidm/data/same_type_sample.json` (20 AR + 20 EN pairs), `b/scripts/aidm_accuracy.py`, AI/anthropic_provider.py same_type | PV::* (4) | the paid run waits for the API key (Q-25) |
-| Older file ACs | 2.5 | POSTPONED | — | — | the 7 older 2.5 files were not supplied (Q-26) |
+| Older file ACs | 2.5 | NOT APPLICABLE | — | — | the older 2.5 files don't exist (Q-27); built from the uploaded sources |
