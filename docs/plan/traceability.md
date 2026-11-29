@@ -205,3 +205,20 @@ Paths: `M/` = `backend/app/modules/aidm/`. Backend tests in `b/tests/aidm/`: **S
 | NFR-PERF-04 | 2.5 | SET UP | worker poll 1 s; every-minute jobs | LIVE5 (proposals within seconds) | not load-tested |
 | NFR-AIQ-03 | 2.5 | PARTIAL | `b/tests/aidm/data/same_type_sample.json` (20 AR + 20 EN pairs), `b/scripts/aidm_accuracy.py`, AI/anthropic_provider.py same_type | PV::* (4) | the paid run waits for the API key (Q-25) |
 | Older file ACs | 2.5 | NOT APPLICABLE | — | — | the older 2.5 files don't exist (Q-27); built from the uploaded sources |
+
+## Module 2.6 — DCC
+
+Paths: `C/` = `backend/app/modules/dcc/`. Backend tests: **DC** = `b/tests/dcc/test_dcc.py`. **W6** = `m/test/dcc_screens_test.dart` (MockRepository). **LIVE6** = `m/test_live/dcc_api_live_test.dart` (by hand, uvicorn + worker).
+
+| Requirement ID | Module | Status | File(s) | Test(s) | Note |
+|---|---|---|---|---|---|
+| FR-DCC-01 | 2.6 | BUILT | C/service.py messages / post_message; m donation_screen.dart | DC::test_fr_dcc_01_* (3), test_gr_08_*, test_gr_02_*; W6 (2); LIVE6 | NEW_MESSAGE; administrators post as "Administrator" + AdminActionLog |
+| FR-DCC-02 | 2.6 | BUILT | C/service.py propose / accept / reject; m arrangement_form_screen.dart | DC::test_fr_dcc_02_* (5); W6 (3); LIVE6 | counter-proposal replaces; nobody accepts their own; prefill C11 |
+| FR-DCC-03 | 2.6 | BUILT | handoff_contact; C/service.py set_contact, create_contacts (via 2.5 on_match_confirmed) | DC::test_fr_dcc_03_* (2), test_c1_*; W6; LIVE6 | HANDOFF_CONTACT_REQUIRED; phone BR-OVAM-04 |
+| FR-DCC-04 | 2.6 | BUILT | arrangement agreed_* kept; arrangement_log | DC::test_fr_dcc_04_*, test_ac_dcc_03_*; W6 | only while Matched |
+| FR-DCC-05 | 2.6 | BUILT | message append-only trigger (0009) | DC::test_fr_dcc_05_* | |
+| FR-DCC-06 | 2.6 | BUILT | report, report_status_log; C/stubs.py report_filed (→ 2.11) | DC::test_fr_dcc_06_* (2); W6; LIVE6 | one unresolved per reporter; REPORT_RECEIVED |
+| AC-DCC-01 | 2.6 | BUILT | C/service.py _donation, post_message | DC::test_d_19_*, test_ac_dcc_01_* (2); W6; LIVE6 | |
+| AC-DCC-02 | 2.6 | BUILT | C/service.py admin_may_read | DC::test_ac_dcc_02_* (2); W6; LIVE6 | |
+| AC-DCC-03 | 2.6 | BUILT | C/service.py propose (ARRANGEMENT_CHANGED with previous/new) | DC::test_ac_dcc_03_*; W6; LIVE6 | reminders themselves are 2.7 (C14) |
+| D-19…D-22 | 2.6 | BUILT | as above | as above | D-21 not tied to windows: DC::test_fr_dcc_02_not_in_the_past_* |
