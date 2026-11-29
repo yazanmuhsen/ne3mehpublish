@@ -11,6 +11,7 @@ from sqlalchemy.exc import InterfaceError, OperationalError
 
 from app.api import health
 from app.core.body_limit import BodySizeLimit
+from app.modules.aidie import router as aidie_router
 from app.modules.cnm import router as cnm_router
 from app.modules.dcm import router as dcm_router
 from app.modules.na import router as na_router
@@ -55,6 +56,7 @@ def create_app() -> FastAPI:
     api.include_router(na_router.router)  # 2.8
     api.include_router(dcm_router.router)  # 2.2
     api.include_router(cnm_router.router)  # 2.4
+    api.include_router(aidie_router.router)  # 2.3
     app.include_router(api)
     return app
 

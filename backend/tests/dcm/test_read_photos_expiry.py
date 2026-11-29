@@ -15,7 +15,7 @@ from app.modules.dcm.models import Offer, OfferEditChange, OfferStatusLog
 from app.modules.na.models import Notification
 from app.seed import SAMPLE_PDF
 from tests.conftest import login, make_account, set_status
-from tests.dcm.conftest import PNG, TODAY, code, create, d
+from tests.dcm.conftest import draft_source, PNG, TODAY, code, create, d
 
 
 def _add_photo(client, h, offer_id, data=PNG, name="p.png", ctype="image/png"):  # noqa: ANN001, ANN202
@@ -31,7 +31,7 @@ def test_pfr_dcm_01_own_list_newest_first_no_drafts_effective_filter(client, don
     fixed_clock.advance(minutes=1)
     second = create(client, h, item_name="Second")
     with unit_of_work() as uow:
-        T.create_draft(uow.session, acc.id, rules.OfferData(item_name="Draft"), uuid.uuid4())
+        T.create_draft(uow.session, acc.id, rules.OfferData(item_name="Draft"), draft_source(uow.session, acc.id))
     create(client, login(client, make_account()), item_name="Someone else's")
     body = client.get("/api/v1/offers/mine", headers=h).json()
     assert [i["item_name"] for i in body["items"]] == ["Second", "First"] and body["total"] == 2  # no Drafts, own only
@@ -64,7 +64,7 @@ def test_pfr_dcm_01_detail_owner_and_admin_others_not_found(client, donor, recei
     assert code(client.get(f"/api/v1/offers/{o['id']}", headers=login(client, make_account()))) == "NOT_FOUND"  # another donor
     assert code(client.get(f"/api/v1/offers/{o['id']}", headers=receiver[1])) == "FORBIDDEN"  # not a Donator
     with unit_of_work() as uow:
-        draft = T.create_draft(uow.session, acc.id, rules.OfferData(item_name="Draft"), uuid.uuid4()).id
+        draft = T.create_draft(uow.session, acc.id, rules.OfferData(item_name="Draft"), draft_source(uow.session, acc.id)).id
     assert code(client.get(f"/api/v1/offers/{draft}", headers=login(client, make_account(role=Role.ADMIN)))) == "NOT_FOUND"
 
 

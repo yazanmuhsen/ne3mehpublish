@@ -18,7 +18,7 @@ from app.modules.dcm import rules, transitions as T
 from app.modules.dcm.models import Offer, OfferStatusLog, OfferWindow
 from app.modules.dcm.rules import OfferData, WindowData
 from tests.conftest import make_account
-from tests.dcm.conftest import TODAY, create
+from tests.dcm.conftest import draft_source, TODAY, create
 
 
 def _offer(offer_id) -> Offer:  # noqa: ANN001
@@ -122,7 +122,7 @@ def test_br_dcm_09_t7_expire_records_once_and_t5_refuses_expired(client, donor, 
 def test_br_dcm_09_t2_t3_t4_drafts(client, donor):
     acc, _ = donor
     with unit_of_work() as uow:  # T2: incomplete data is fine while DRAFT, and it is not logged
-        draft = T.create_draft(uow.session, acc.id, OfferData(item_name="Rice", windows=()), uuid.uuid4())
+        draft = T.create_draft(uow.session, acc.id, OfferData(item_name="Rice", windows=()), draft_source(uow.session, acc.id))
         draft_id = draft.id
     assert _offer(draft_id).status == "DRAFT" and _offer(draft_id).origin == "AI" and _events(draft_id) == []
     with pytest.raises(AppError) as e, unit_of_work() as uow:  # T3 only with every creation rule passing
@@ -134,7 +134,7 @@ def test_br_dcm_09_t2_t3_t4_drafts(client, donor):
     _do(T.confirm_draft, acc.id, draft_id, _draft_data(), 1)
     assert _offer(draft_id).status == "AVAILABLE" and _events(draft_id) == [("DRAFT", "AVAILABLE", "CONFIRMED_FROM_DRAFT", "ORGANIZATION")]
     with unit_of_work() as uow:
-        other = T.create_draft(uow.session, acc.id, _draft_data(), uuid.uuid4()).id
+        other = T.create_draft(uow.session, acc.id, _draft_data(), draft_source(uow.session, acc.id)).id
     with pytest.raises(AppError) as e, unit_of_work() as uow:  # another account's Draft → NOT_FOUND
         T.delete_draft(uow.session, uuid.uuid4(), other)
     assert e.value.code == "NOT_FOUND"

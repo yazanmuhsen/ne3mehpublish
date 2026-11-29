@@ -90,3 +90,13 @@ def matching(monkeypatch) -> RecordingP2:  # noqa: ANN001
     monkeypatch.setattr(stubs, "cancel_confirmed_match_for_offer", rec.cancel_match)
     monkeypatch.setattr(stubs, "request_matching_for_offer", rec.matching)
     return rec
+
+
+def draft_source(session, owner_id: uuid.UUID) -> uuid.UUID:  # noqa: ANN001
+    """A real extraction for a test Draft's ai_source_id (2.3 links Drafts to it with a foreign key)."""
+    from app.modules.aidie.models import AiExtraction
+
+    e = AiExtraction(owner_id=owner_id, client_request_id=uuid.uuid4(), description_text="test description", status="COMPLETED")
+    session.add(e)
+    session.flush()
+    return e.id

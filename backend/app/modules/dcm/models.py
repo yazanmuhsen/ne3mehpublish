@@ -115,7 +115,8 @@ class Offer(UuidPk, CreatedAt, Versioned, Base):
     client_request_id: Mapped[uuid.UUID | None]
     status: Mapped[str] = mapped_column(String(20))
     origin: Mapped[str] = mapped_column(String(10), default=Origin.MANUAL.value)
-    ai_source_id: Mapped[uuid.UUID | None]
+    # 2.3: the extraction this Draft/offer came from; RESTRICT keeps the description while an offer refers to it (FR-AIDIE-05).
+    ai_source_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("ai_extraction.id", ondelete="RESTRICT"))
     item_name: Mapped[str | None] = mapped_column(String(100))
     category: Mapped[str | None] = mapped_column(String(30))
     quantity: Mapped[Decimal | None] = mapped_column(Numeric(8, 2))
