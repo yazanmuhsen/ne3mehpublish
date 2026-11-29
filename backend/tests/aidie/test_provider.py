@@ -97,8 +97,7 @@ def test_q_25_schema_is_closed():
     assert set(item["required"]) == {"item_name", "quantity", "unit", "category", "expiry_date", "notes", "ambiguous_fields"}
 
 
-def test_nfr_rel_05_same_type_and_explain_still_fall_back():
-    ai, _ = provider(reply(GOOD))
-    assert ai.explain(None).source == "TEMPLATE"  # type: ignore[arg-type]
-    assert ai.same_type([]) == {}
+def test_nfr_rel_05_empty_same_type_batch_makes_no_call_and_instruction_defaults_empty():
+    ai, messages = provider(reply(GOOD))
+    assert ai.same_type([]) == {} and messages.calls == []
     assert ExtractRequest("t", (), ()).instruction == ""

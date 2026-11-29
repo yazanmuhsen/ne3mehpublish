@@ -118,6 +118,7 @@ def unit_of_work(session: Session | None = None) -> Iterator[UnitOfWork]:
         raise
     finally:
         s.info.pop(_LOCK_KEY, None)
+        s.info.pop(_HELD_KEY, None)
         if own:
             s.close()
     uow._run(uow._after_commit, "after_commit")
@@ -129,6 +130,7 @@ def unit_of_work(session: Session | None = None) -> Iterator[UnitOfWork]:
 LOCK_RANK: dict[str, int] = {"account": 0, "offer": 1, "request": 2, "donation_match": 3}
 _OTHER_RANK = 4
 _LOCK_KEY = "ne3meh_last_lock"
+_HELD_KEY = "ne3meh_held_locks"
 
 M = TypeVar("M", bound=Base)
 
@@ -149,19 +151,24 @@ def lock_in_order(
     that is how deadlocks between modules start.
     """
     ordered = sorted(set(targets), key=lambda t: _lock_key(*t))
+    held: set[tuple[int, str]] = session.info.setdefault(_HELD_KEY, set())
+    fresh = [t for t in ordered if _lock_key(*t) not in held]  # re-locking a held row cannot deadlock
     last = session.info.get(_LOCK_KEY)
-    if ordered and last is not None and _lock_key(*ordered[0]) < last:
-        raise RuntimeError(f"lock order violated: {ordered[0][0].__tablename__} after {last}")
+    if fresh and last is not None and _lock_key(*fresh[0]) < last:
+        raise RuntimeError(f"lock order violated: {fresh[0][0].__tablename__} after {last}")
     rows: dict[tuple[type[Base], uuid.UUID | int], Any] = {}
     for model, row_id in ordered:
         stmt = (
             select(model)
             .where(model.id == row_id)  # type: ignore[attr-defined]
-            .with_for_update()
+            .with_for_update(key_share=True)  # FOR NO KEY UPDATE: exclusive for writers, compatible with FK checks
             .execution_options(populate_existing=True)
         )
         rows[(model, row_id)] = session.execute(stmt).scalar_one_or_none()
-        session.info[_LOCK_KEY] = _lock_key(model, row_id)
+        key = _lock_key(model, row_id)
+        if key not in held:
+            held.add(key)
+            session.info[_LOCK_KEY] = max(key, last) if last is not None else key
     return rows
 
 

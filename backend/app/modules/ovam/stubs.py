@@ -1,6 +1,7 @@
 """Stubs for functions other modules will provide. Each has the real signature and only logs.
 
-The 2.8 stubs (notify, send_account_email) were replaced by app.modules.na in module 2.8.
+The 2.8 stubs (notify, send_account_email) were replaced by app.modules.na in module 2.8; P1 and
+TR8 now call module 2.5.
 """
 
 from __future__ import annotations
@@ -24,18 +25,21 @@ class Recipient:
     payload: dict[str, Any]
 
 
-# STUB: replaced by module 2.5
+# replaced by module 2.5
 def cancel_pending_proposals(session: Session, account_id: uuid.UUID) -> list[Recipient]:
     """P1 (SD §9.2): open matches of the account → CANCELLED ACCOUNT_RESTRICTED, inside the
     caller's transaction; returns the counterparties to tell COUNTERPARTY_UNAVAILABLE."""
-    log.info("STUB P1 cancel_pending_proposals(account=%s): no matching module yet", account_id)
-    return []
+    from app.modules.aidm import internal as aidm
+
+    return [Recipient(r.account_id, r.event, dict(r.params)) for r in aidm.cancel_open_for_account(session, account_id)]
 
 
-# STUB: replaced by module 2.5
+# replaced by module 2.5
 def request_matching_for_account(session: Session, account_id: uuid.UUID) -> None:
     """P8 / TR8 (SD §9.2): queue a matching run for the account, inside the caller's transaction."""
-    log.info("STUB P8 request_matching_for_account(account=%s): no matching module yet", account_id)
+    from app.modules.aidm import internal as aidm
+
+    aidm.request_matching_for_account(session, account_id)
 
 
 # STUB: replaced by module 2.15

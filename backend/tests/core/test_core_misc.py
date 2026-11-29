@@ -186,11 +186,12 @@ def test_nfr_rel_05_stub_extract_ai_unavailable():
     assert exc.value.code == "AI_UNAVAILABLE"
 
 
-def test_nfr_rel_05_stub_same_type_every_pair_fallback():
+def test_nfr_rel_05_stub_same_type_is_the_ai_down():
+    """2.5 brief C2: the stub behaves as an unavailable AI; matching then proposes at S = 0.5 (FALLBACK)."""
     pairs = [SameTypePair("p1", "PACKAGED_FOOD", "rice", "rice"), SameTypePair("p2", "CLOTHING", "shirts", "coats")]
-    answers = get_ai().same_type(pairs)
-    assert set(answers) == {"p1", "p2"}
-    assert all(a.source == SSource.FALLBACK and a.same_type is None for a in answers.values())
+    with pytest.raises(AiError) as exc:
+        get_ai().same_type(pairs)
+    assert exc.value.code == "AI_UNAVAILABLE"
 
 
 def test_nfr_rel_05_stub_explain_template():

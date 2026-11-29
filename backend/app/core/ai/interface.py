@@ -109,7 +109,8 @@ class AiProvider(Protocol):
         ...
 
     def same_type(self, pairs: list[SameTypePair]) -> dict[str, SameTypeAnswer]:
-        """One answer per pair_key. Never raises: failures become FALLBACK answers."""
+        """One answer per pair_key. Raises AiError when the whole call fails (the AI is down,
+        BR-AIDM-30); a missing or invalid answer for one pair has same_type None (2.5 brief C2)."""
         ...
 
     def explain(self, request: ExplainRequest) -> Explanation:

@@ -34,7 +34,7 @@ load_all_models()
 load_all_jobs()
 
 BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-KEEP_TABLES = {"alembic_version", "platform_settings", "matching_settings"}
+KEEP_TABLES = {"alembic_version", "platform_settings", "matching_settings", "matching_retry_state"}
 TEST_PASSWORD = "Test-pass-123"
 _PASSWORD_HASH = hash_password(TEST_PASSWORD)
 

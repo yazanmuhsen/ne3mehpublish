@@ -26,3 +26,4 @@ def load_all_jobs() -> None:
     import app.modules.dcm.jobs  # noqa: F401 (2.2: offer expiry)
     import app.modules.cnm.jobs  # noqa: F401 (2.4: request expiry)
     import app.modules.aidie.jobs  # noqa: F401 (2.3: extraction worker, stuck check)
+    import app.modules.aidm.jobs  # noqa: F401 (2.5: matching runs, explanations, expiry, deferred pairs)
