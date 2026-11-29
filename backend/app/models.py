@@ -15,6 +15,7 @@ def load_all_models() -> None:
     import app.modules.dcm.models  # noqa: F401 (2.2)
     import app.modules.cnm.models  # noqa: F401 (2.4)
     import app.modules.aidie.models  # noqa: F401 (2.3)
+    import app.modules.aidm.models  # noqa: F401 (2.5)
     import app.modules.na.service  # noqa: F401 (2.8: registers the logout hook)
 
 
