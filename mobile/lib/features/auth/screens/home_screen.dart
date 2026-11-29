@@ -70,6 +70,21 @@ class HomeScreen extends ConsumerWidget {
                 icon: const Icon(Icons.inventory_2_outlined),
                 label: Text(l.homeMyOffers),
               ),
+            ] else if (account.orgType == OrgType.receiver) ...[
+              // Module 2.4: the Receiver's requests.
+              FilledButton.icon(
+                key: const Key('home-new-request'),
+                onPressed: () => context.push('/requests/new'),
+                icon: const Icon(Icons.add_circle_outline),
+                label: Text(l.homeNewRequest),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const Key('home-my-requests'),
+                onPressed: () => context.push('/requests'),
+                icon: const Icon(Icons.volunteer_activism_outlined),
+                label: Text(l.homeMyRequests),
+              ),
             ] else
               Card(
                 child: Padding(

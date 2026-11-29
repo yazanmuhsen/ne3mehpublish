@@ -7,6 +7,9 @@ import 'package:ne3meh/core/l10n/language.dart';
 import 'package:ne3meh/features/auth/data/auth_repository.dart';
 import 'package:ne3meh/features/auth/data/mock_auth_repository.dart';
 import 'package:ne3meh/features/auth/providers/auth_controller.dart';
+import 'package:ne3meh/features/cnm/data/mock_request_repository.dart';
+import 'package:ne3meh/features/cnm/data/mock_request_store.dart';
+import 'package:ne3meh/features/cnm/providers/cnm_providers.dart';
 import 'package:ne3meh/features/dcm/data/mock_offer_repository.dart';
 import 'package:ne3meh/features/dcm/data/mock_offer_store.dart';
 import 'package:ne3meh/features/dcm/providers/dcm_providers.dart';
@@ -41,6 +44,7 @@ Future<ProviderContainer> pumpApp(
   FakePickers? pickers,
   FakePushService? push,
   MockOfferStore? offers,
+  MockRequestStore? requests,
   DatePick? datePicker,
   TimePick? timePicker,
 }) async {
@@ -55,6 +59,7 @@ Future<ProviderContainer> pumpApp(
         ovamRepositoryProvider.overrideWithValue(MockOvamRepository(b)),
         notificationRepositoryProvider.overrideWithValue(MockNotificationRepository(b)),
         offerRepositoryProvider.overrideWithValue(MockOfferRepository(offers ?? MockOfferStore(b))),
+        requestRepositoryProvider.overrideWithValue(MockRequestRepository(requests ?? MockRequestStore(b))),
         offerNowProvider.overrideWithValue(() => b.now),
         if (datePicker != null) datePickerProvider.overrideWithValue(datePicker),
         if (timePicker != null) timePickerProvider.overrideWithValue(timePicker),

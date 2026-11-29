@@ -32,6 +32,8 @@ String errorMessage(AppLocalizations l, String code, {DateTime? lockedUntil, Str
   'RATE_LIMITED' => l.errorRateLimited,
   'OFFER_CHANGED' => l.errorOfferChanged,
   'PHOTO_LIMIT_REACHED' => l.errorPhotoLimit,
+  'REQUEST_CHANGED' => l.errorRequestChanged,
+  'REQUEST_UNAVAILABLE' => l.errorRequestUnavailable,
   ApiException.networkError => l.errorNetwork,
   _ => l.errorUnknown,
 };

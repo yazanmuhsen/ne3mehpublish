@@ -9,6 +9,10 @@ import '../features/auth/screens/splash_screen.dart';
 import '../features/auth/screens/status_screen.dart';
 import '../features/auth/screens/welcome_screen.dart';
 import '../features/auth/data/models.dart';
+import '../features/cnm/screens/my_requests_screen.dart';
+import '../features/cnm/screens/request_detail_screen.dart';
+import '../features/cnm/screens/request_form_screen.dart';
+import '../features/cnm/screens/request_history_screen.dart';
 import '../features/dcm/screens/my_offers_screen.dart';
 import '../features/dcm/screens/offer_detail_screen.dart';
 import '../features/dcm/screens/offer_form_screen.dart';
@@ -46,8 +50,8 @@ String? authRedirect(AuthState auth, String location) {
     SignedIn(:final account) when account.isAdmin => (under('/admin') || location == '/profile') ? null : '/admin',
     SignedIn(:final account) when account.needsStatusScreen =>
       (location == '/status' || (location == '/status/edit' && account.status == AccountStatus.rejected)) ? null : '/status',
-    // Offers (2.2): the app only routes; the backend refuses non-Donators (FORBIDDEN).
-    SignedIn() => (location == '/home' || under('/profile') || under('/organizations') || under('/offers')) ? null : '/home',
+    // Offers (2.2) and requests (2.4): the app only routes; the backend refuses the wrong type (FORBIDDEN).
+    SignedIn() => (location == '/home' || under('/profile') || under('/organizations') || under('/offers') || under('/requests')) ? null : '/home',
   };
 }
 
@@ -85,6 +89,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/offers/:id/history', builder: (_, s) => OfferHistoryScreen(key: ValueKey('h-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
       GoRoute(path: '/admin/offers/:id', builder: (_, s) => OfferDetailScreen(key: ValueKey('a-${s.pathParameters['id']}'), id: s.pathParameters['id']!, admin: true)),
       GoRoute(path: '/admin/offers/:id/history', builder: (_, s) => OfferHistoryScreen(key: ValueKey('ah-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
+      GoRoute(path: '/requests', builder: (_, _) => const MyRequestsScreen()),
+      GoRoute(path: '/requests/new', builder: (_, _) => const RequestFormScreen()),
+      GoRoute(path: '/requests/:id', builder: (_, s) => RequestDetailScreen(key: ValueKey('r-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
+      GoRoute(path: '/requests/:id/edit', builder: (_, s) => RequestFormScreen(key: ValueKey('redit-${s.pathParameters['id']}'), requestId: s.pathParameters['id'])),
+      GoRoute(path: '/requests/:id/history', builder: (_, s) => RequestHistoryScreen(key: ValueKey('rh-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
+      GoRoute(path: '/admin/requests/:id', builder: (_, s) => RequestDetailScreen(key: ValueKey('ar-${s.pathParameters['id']}'), id: s.pathParameters['id']!, admin: true)),
+      GoRoute(path: '/admin/requests/:id/history', builder: (_, s) => RequestHistoryScreen(key: ValueKey('arh-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
       GoRoute(path: '/admin', builder: (_, _) => const AdminQueueScreen()),
       GoRoute(path: '/admin/accounts/:id', builder: (_, s) => AdminAccountScreen(key: ValueKey(s.pathParameters['id']), id: s.pathParameters['id']!)),
       GoRoute(path: '/admin/change-requests/:id', builder: (_, s) => AdminChangeRequestScreen(key: ValueKey(s.pathParameters['id']), id: s.pathParameters['id']!)),
