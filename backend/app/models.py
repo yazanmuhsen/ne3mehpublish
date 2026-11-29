@@ -13,6 +13,7 @@ def load_all_models() -> None:
     import app.modules.ovam.models  # noqa: F401 (2.1)
     import app.modules.na.models  # noqa: F401 (2.8)
     import app.modules.dcm.models  # noqa: F401 (2.2)
+    import app.modules.cnm.models  # noqa: F401 (2.4)
     import app.modules.na.service  # noqa: F401 (2.8: registers the logout hook)
 
 
@@ -21,3 +22,4 @@ def load_all_jobs() -> None:
     import app.modules.ovam.jobs  # noqa: F401 (2.1)
     import app.modules.na.jobs  # noqa: F401 (2.8: push/email pollers, housekeeping)
     import app.modules.dcm.jobs  # noqa: F401 (2.2: offer expiry)
+    import app.modules.cnm.jobs  # noqa: F401 (2.4: request expiry)
