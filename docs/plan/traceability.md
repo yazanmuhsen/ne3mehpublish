@@ -150,3 +150,29 @@ Paths: `C/` = `backend/app/modules/cnm/`. Backend tests in `b/tests/cnm/`: **CRR
 | AC-CNM-46 | 2.4 | BUILT | C/ledger.py apply_confirmed_match (Q-22) | LG::test_ac_cnm_46_*, test_gr_06_two_confirmations_*; W4 AC-CNM-46 | a third confirmation → REQUEST_UNAVAILABLE |
 | AC-CNM-49 | 2.4 | BUILT | C/ledger.py release_match | LG::test_ac_cnm_49_*; W4 AC-CNM-49 / T3 | release on CLOSED lowers M only |
 | GR-10 / GR-11 (requests) | 2.4 | BUILT | append-only triggers; windows kept with removed_at | EV::test_gr_10_*; ECL::test_gr_11_* | |
+
+## Module 2.3 — AIDIE
+
+Paths: `A/` = `backend/app/modules/aidie/`, `AI/` = `backend/app/core/ai/`. Backend tests in `b/tests/aidie/`: **SM** = test_submit_masking.py, **WK** = test_worker.py, **DR** = test_drafts.py, **PV** = test_provider.py. **W3** = `m/test/aidie_screens_test.dart` (MockRepository). **LIVE3** = `m/test_live/aidie_api_live_test.dart` (by hand, against a running backend).
+
+| Requirement ID | Module | Status | File(s) | Test(s) | Note |
+|---|---|---|---|---|---|
+| FR-AIDIE-01 | 2.3 | BUILT | A/router.py (POST /ai-extractions), A/service.py submit, A/jobs.py build_request; m describe_screen.dart | SM::test_fr_aidie_01_* (2), test_gr_08_*; W3 FR-AIDIE-01 (3); LIVE3 | 202 PROCESSING; verbatim; description codes as field codes (C2) |
+| FR-AIDIE-02 | 2.3 | BUILT | A/validation.py, A/jobs.py create_drafts / record_result | WK::test_fr_aidie_02_* (4); W3 demo | one Draft per item, max 10, more_items_found; one savepoint |
+| FR-AIDIE-03 | 2.3 | BUILT | A/service.py confirm_draft → 2.2 T.confirm_draft; m draft_review_screen.dart | DR::test_fr_aidie_03_* (3); W3 FR-AIDIE-03 (2); LIVE3 | same id, TR2 after commit, errors leave the Draft unchanged |
+| FR-AIDIE-04 | 2.3 | BUILT | draft_field_hint; m aidie_labels.dart clarification | DR::test_fr_aidie_03_04_*; W3 AC-AIDIE-14, FR-AIDIE-04 (2) | hints AI_FILLED / NOT_STATED / AMBIGUOUS (C3, C8) |
+| FR-AIDIE-05 | 2.3 | BUILT | A/service.py delete_draft; offer.ai_source_id FK RESTRICT | DR::test_fr_aidie_05_*; W3 FR-AIDIE-05; LIVE3 | description kept while an offer refers to it |
+| FR-AIDIE-06 | 2.3 | BUILT | A/service.py save_draft / retry; A/jobs.py call_ai, _fail | WK::test_fr_aidie_06_* (5); DR::test_fr_aidie_06_*; PV::test_fr_aidie_06_* (2); W3 (3); LIVE3 | late answers ignored by attempt number |
+| PFR-AIDIE-01 | 2.3 | BUILT | A/jobs.py poller + stuck check; A/router.py lists; m attention, my_drafts screens | SM::test_pfr_aidie_01_*; WK::test_pfr_aidie_01_* (4); DR::test_pfr_aidie_01_* (3); W3 (2) | owner-only; admins FORBIDDEN; restricted owner not notified (2.8) |
+| BR-AIDIE-03 | 2.3 | BUILT | A/service.py discard / retry; A/jobs.py | WK::test_br_aidie_03_*; W3 BR-AIDIE-03 | not logged as donation statuses |
+| BR-AIDIE-04 | 2.3 | BUILT | A/masking.py | SM::test_br_aidie_04_* | Western + Eastern Arabic digits; dates kept |
+| BR-AIDIE-06 | 2.3 | BUILT | A/validation.py | WK::test_br_aidie_06_*; PV::test_br_aidie_06_* | never rounded; expiry only food / empty category |
+| AC-AIDIE-05 | 2.3 | BUILT | A/masking.py, A/jobs.py build_request | SM::test_ac_aidie_05_* | |
+| AC-AIDIE-14 | 2.3 | BUILT | A/validation.py | WK::test_ac_aidie_14_*; W3 AC-AIDIE-14 | |
+| AC-AIDIE-18 | 2.3 | BUILT | A/jobs.py record_result (savepoint) | WK::test_ac_aidie_18_* | |
+| NFR-REL-05 | 2.3 | BUILT | AI/stub.py default; manual form untouched | WK::test_nfr_rel_05_*; PV::test_nfr_rel_05_* | |
+| NFR-PRIV-04 / GR-16 | 2.3 | BUILT | ExtractRequest fields; A/masking.py | SM::test_nfr_priv_04_* | |
+| NFR-AIQ-02 | 2.3 | BUILT | Drafts excluded by 2.2 lists, admin and matching | DR::test_nfr_aiq_02_* | |
+| NFR-PERF-03 | 2.3 | SET UP / NOT MEASURED | worker poll 1 s; 15 s limit (ED-21) | WK::test_pfr_aidie_01_worker_and_stuck_check_are_registered | provider latency needs a key: `scripts/aidie_accuracy.py` reports p95 |
+| NFR-AIQ-01 | 2.3 | PARTIAL | `b/tests/aidie/data/extraction_sample.json` (20 AR + 20 EN), `b/scripts/aidie_accuracy.py` | — | the paid run waits for an API key (Q-25); full 100 + 100 set is pre-launch |
+| Q-25 provider | 2.3 | BUILT | AI/anthropic_provider.py | PV::test_q_25_* (3) | `claude-opus-5-5`, closed JSON schema, refusal fallbacks |
