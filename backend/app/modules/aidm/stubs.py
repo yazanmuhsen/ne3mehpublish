@@ -30,7 +30,10 @@ def featured_placements(session: Session) -> list[dict[str, Any]]:
     return []
 
 
-# STUB: replaced by module 2.6
+# replaced by module 2.6 (contacts); 2.7 adds donation_progress here
 def on_match_confirmed(session: Session, match_id: Any) -> None:
-    """SD §7.5: donation_progress and the two handoff_contact rows are created by 2.6/2.7 (C16)."""
-    return None
+    """SD §7.5: in the confirmation transaction, both handoff contacts prefilled from the profiles
+    (2.6, C1); 2.7 adds donation_progress."""
+    from app.modules.dcc.service import create_contacts
+
+    create_contacts(session, match_id)
