@@ -21,7 +21,7 @@ class Config(BaseSettings):
     # "anthropic" is the real provider (Q-25), which needs ANTHROPIC_API_KEY (kept out of git).
     ai_provider: Literal["stub", "anthropic"] = "stub"
     anthropic_api_key: str | None = None
-    ai_model: str = "claude-sonnet-5-5"
+    ai_model: str = "claude-opus-5-5"
     # SD ED-21: the extraction call's time limit and when a PROCESSING extraction counts as stuck (Q-24).
     ai_extract_timeout_seconds: float = 15.0
     extraction_stuck_seconds: int = 120

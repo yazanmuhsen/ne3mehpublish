@@ -60,7 +60,7 @@ class Claim:
 
 def build_request(description: str) -> ExtractRequest:
     """FR-AIDIE-01 / NFR-PRIV-04: only the fixed instruction, the codes and the masked text."""
-    return ExtractRequest(masked_text=masking.mask(description), category_codes=tuple(c.value for c in Category),
+    return ExtractRequest(instruction=INSTRUCTION, masked_text=masking.mask(description), category_codes=tuple(c.value for c in Category),
                           unit_codes=tuple(u.value for u in Unit))
 
 

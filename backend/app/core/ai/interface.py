@@ -32,6 +32,9 @@ class AiError(Exception):
 
 @dataclass(frozen=True)
 class ExtractRequest:
+    """Exactly what FR-AIDIE-01 allows to leave the backend, and nothing else."""
+
+    instruction: str  # the fixed instruction (2.3)
     masked_text: str  # already masked per BR-AIDIE-04
     category_codes: tuple[str, ...]
     unit_codes: tuple[str, ...]
