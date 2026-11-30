@@ -20,6 +20,7 @@ def donation(client: TestClient, donor, charity, ai) -> dict[str, Any]:  # noqa:
     """A CONFIRMED donation: 20 kg rice (food, expires in 30 days), windows tomorrow 10–12."""
     o, r, m = propose(client, donor, charity)
     assert client.post(f"/api/v1/matches/{m.id}/accept", headers=charity[1]).status_code == 200
+    tick()  # the two acceptances one second apart on the fixed clock (the timeline is ordered by time)
     res = client.post(f"/api/v1/matches/{m.id}/accept", headers=donor[1])
     assert res.status_code == 200 and res.json()["confirmed"], res.text
     tick()
