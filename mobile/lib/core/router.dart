@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/itr/screens/impact_screens.dart';
 import '../features/thc/screens/under_review_screen.dart';
 import '../features/dcc/screens/arrangement_form_screen.dart';
 import '../features/dcc/screens/donation_screen.dart';
@@ -65,7 +66,7 @@ String? authRedirect(AuthState auth, String location) {
     SignedIn(:final account) when account.needsStatusScreen =>
       (location == '/status' || (location == '/status/edit' && account.status == AccountStatus.rejected)) ? null : '/status',
     // Offers (2.2) and requests (2.4): the app only routes; the backend refuses the wrong type (FORBIDDEN).
-    SignedIn() => (location == '/home' || under('/profile') || under('/organizations') || under('/offers') || under('/requests') || under('/describe') || under('/extractions') || under('/drafts') || under('/matches') || under('/browse') || under('/donations')) ? null : '/home',
+    SignedIn() => (location == '/home' || under('/profile') || under('/organizations') || under('/offers') || under('/requests') || under('/describe') || under('/extractions') || under('/drafts') || under('/matches') || under('/browse') || under('/donations') || under('/impact')) ? null : '/home',
   };
 }
 
@@ -132,6 +133,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/admin/donations/:id/timeline', builder: (_, s) => TimelineScreen(key: ValueKey('atl-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
       GoRoute(path: '/admin/donations/:id', builder: (_, s) => DonationScreen(key: ValueKey('adn-${s.pathParameters['id']}'), id: s.pathParameters['id']!, admin: true)),
       GoRoute(path: '/admin/under-review', builder: (_, _) => const UnderReviewScreen()),
+      GoRoute(path: '/impact', builder: (_, _) => const ImpactScreen()),
+      GoRoute(path: '/admin/impact', builder: (_, _) => const OverviewScreen()),
+      GoRoute(path: '/admin/impact-factors', builder: (_, _) => const FactorsScreen()),
       GoRoute(path: '/admin', builder: (_, _) => const AdminQueueScreen()),
       GoRoute(path: '/admin/accounts/:id', builder: (_, s) => AdminAccountScreen(key: ValueKey(s.pathParameters['id']), id: s.pathParameters['id']!)),
       GoRoute(path: '/admin/change-requests/:id', builder: (_, s) => AdminChangeRequestScreen(key: ValueKey(s.pathParameters['id']), id: s.pathParameters['id']!)),

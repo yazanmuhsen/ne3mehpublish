@@ -194,7 +194,7 @@ void main() {
   group('M5 matching settings (PFR-AIDM-04)', () {
     testWidgets('PFR-AIDM-04: weights must total 100, near < max; a valid change is saved, versioned and logged', (tester) async {
       await open(tester, 'admin@ne3meh.test');
-      await tapVisible(tester, find.byKey(const Key('admin-matching-settings')));
+      await openAdminMenu(tester, 'admin-matching-settings');
       expect(find.text(en.settingsVersion('1')), findsOneWidget);
       await tester.enterText(find.byKey(const Key('set-weights.suitability')), '40');
       await tester.pump();
@@ -230,7 +230,7 @@ void main() {
   group('M6 administrators (PFR-AIDM-05)', () {
     testWidgets('PFR-AIDM-05: administrators read every proposal with the AI reason and addresses, and cannot act', (tester) async {
       await open(tester, 'admin@ne3meh.test');
-      await tapVisible(tester, find.byKey(const Key('admin-matches')));
+      await openAdminMenu(tester, 'admin-matches');
       expect(find.byKey(const Key('match-mock-match-1')), findsOneWidget);
       await tapVisible(tester, find.byKey(const Key('afilter-CONFIRMED')));
       expect(find.byKey(const Key('match-mock-match-1')), findsNothing);

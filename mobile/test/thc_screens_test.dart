@@ -101,7 +101,7 @@ void main() {
   group('administrators (FR-THC-06, AC-THC-03)', () {
     testWidgets('FR-THC-06: the Under Review list shows age and highlights after 5 days', (tester) async {
       await open(tester, 'admin@ne3meh.test');
-      await tapVisible(tester, find.byKey(const Key('admin-under-review-list')));
+      await openAdminMenu(tester, 'admin-under-review-list');
       expect(find.byKey(const Key('ur-mock-donation-4')), findsOneWidget);
       expect(find.byKey(const Key('ur-highlight-mock-donation-4')), findsOneWidget);
       expect(find.textContaining(en.underReviewAge('144')), findsOneWidget);

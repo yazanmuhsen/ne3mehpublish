@@ -108,6 +108,14 @@ class HomeScreen extends ConsumerWidget {
                 icon: const Icon(Icons.local_shipping_outlined),
                 label: Text(l.homeDonations),
               ),
+              // Module 2.10: impact figures and reports.
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const Key('home-impact'),
+                onPressed: () => context.push('/impact'),
+                icon: const Icon(Icons.insights_outlined),
+                label: Text(l.homeImpact),
+              ),
             ] else if (account.orgType == OrgType.receiver) ...[
               // Module 2.4: the Receiver's requests.
               FilledButton.icon(
@@ -138,6 +146,14 @@ class HomeScreen extends ConsumerWidget {
                 onPressed: () => context.push('/donations'),
                 icon: const Icon(Icons.local_shipping_outlined),
                 label: Text(l.homeDonations),
+              ),
+              // Module 2.10: impact figures and reports.
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const Key('home-impact'),
+                onPressed: () => context.push('/impact'),
+                icon: const Icon(Icons.insights_outlined),
+                label: Text(l.homeImpact),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(

@@ -77,10 +77,20 @@ class _AdminQueueScreenState extends ConsumerState<AdminQueueScreen> {
           title: Text(l.adminQueueTitle, key: const Key('admin-queue-title')),
           actions: [
             const NotificationBell(),
-            IconButton(key: const Key('admin-under-review-list'), tooltip: l.underReviewListTitle, icon: const Icon(Icons.gavel_outlined), onPressed: () => context.push('/admin/under-review')),
-            IconButton(key: const Key('admin-donations'), tooltip: l.donationsTitle, icon: const Icon(Icons.local_shipping_outlined), onPressed: () => context.push('/admin/donations')),
-            IconButton(key: const Key('admin-matches'), tooltip: l.adminMatches, icon: const Icon(Icons.handshake_outlined), onPressed: () => context.push('/admin/matches')),
-            IconButton(key: const Key('admin-matching-settings'), tooltip: l.adminMatchingSettings, icon: const Icon(Icons.tune), onPressed: () => context.push('/admin/matching-settings')),
+            // Administrator screens of §2.5–2.10; the full administrator menu comes with 2.11 (FR-AM-01).
+            PopupMenuButton<String>(
+              key: const Key('admin-menu'),
+              icon: const Icon(Icons.apps),
+              onSelected: (route) => context.push(route),
+              itemBuilder: (_) => [
+                PopupMenuItem(key: const Key('admin-impact'), value: '/admin/impact', child: ListTile(leading: const Icon(Icons.insights_outlined), title: Text(l.overviewTitle), contentPadding: EdgeInsets.zero)),
+                PopupMenuItem(key: const Key('admin-factors'), value: '/admin/impact-factors', child: ListTile(leading: const Icon(Icons.functions), title: Text(l.factorsTitle), contentPadding: EdgeInsets.zero)),
+                PopupMenuItem(key: const Key('admin-under-review-list'), value: '/admin/under-review', child: ListTile(leading: const Icon(Icons.gavel_outlined), title: Text(l.underReviewListTitle), contentPadding: EdgeInsets.zero)),
+                PopupMenuItem(key: const Key('admin-donations'), value: '/admin/donations', child: ListTile(leading: const Icon(Icons.local_shipping_outlined), title: Text(l.donationsTitle), contentPadding: EdgeInsets.zero)),
+                PopupMenuItem(key: const Key('admin-matches'), value: '/admin/matches', child: ListTile(leading: const Icon(Icons.handshake_outlined), title: Text(l.adminMatches), contentPadding: EdgeInsets.zero)),
+                PopupMenuItem(key: const Key('admin-matching-settings'), value: '/admin/matching-settings', child: ListTile(leading: const Icon(Icons.tune), title: Text(l.adminMatchingSettings), contentPadding: EdgeInsets.zero)),
+              ],
+            ),
             IconButton(key: const Key('admin-profile'), tooltip: l.myProfile, icon: const Icon(Icons.account_circle_outlined), onPressed: () => context.push('/profile')),
             const SettingsButton(),
           ],

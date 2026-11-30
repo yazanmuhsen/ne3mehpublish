@@ -17,6 +17,10 @@ import 'package:ne3meh/features/cnm/data/mock_request_repository.dart';
 import 'package:ne3meh/features/dcc/data/mock_donation_repository.dart';
 import 'package:ne3meh/features/dcc/data/mock_donation_store.dart';
 import 'package:ne3meh/features/dcc/providers/dcc_providers.dart';
+import 'package:ne3meh/features/itr/data/mock_impact_repository.dart';
+import 'package:ne3meh/features/itr/data/mock_impact_store.dart';
+import 'package:ne3meh/features/itr/providers/itr_providers.dart';
+import 'package:ne3meh/features/itr/screens/impact_screens.dart' show reportPollProvider;
 import 'package:ne3meh/features/thc/data/mock_thc_repository.dart';
 import 'package:ne3meh/features/thc/providers/thc_providers.dart';
 import 'package:ne3meh/features/cnm/data/mock_request_store.dart';
@@ -59,6 +63,8 @@ Future<ProviderContainer> pumpApp(
   MockExtractionStore? extractions,
   MockMatchStore? matches,
   MockDonationStore? donations,
+  MockImpactStore? impact,
+  ShareFile? share,
   DatePick? datePicker,
   TimePick? timePicker,
 }) async {
@@ -82,6 +88,9 @@ Future<ProviderContainer> pumpApp(
         matchRepositoryProvider.overrideWithValue(MockMatchRepository(matches ?? MockMatchStore(b))),
         donationRepositoryProvider.overrideWithValue(MockDonationRepository(donationStore)),
         thcRepositoryProvider.overrideWithValue(MockThcRepository(donationStore)),
+        impactRepositoryProvider.overrideWithValue(MockImpactRepository(impact ?? MockImpactStore(b))),
+        shareFileProvider.overrideWithValue(share ?? (bytes, name, type) async {}),
+        reportPollProvider.overrideWithValue(Duration.zero),
         offerNowProvider.overrideWithValue(() => b.now),
         if (datePicker != null) datePickerProvider.overrideWithValue(datePicker),
         if (timePicker != null) timePickerProvider.overrideWithValue(timePicker),
@@ -130,3 +139,10 @@ Future<void> fill(WidgetTester tester, String label, String text) async {
 
 TextDirection directionOf(WidgetTester tester) =>
     Directionality.of(tester.element(find.byType(Scaffold).first));
+
+/// Opens an administrator screen from the app bar's menu (2.5–2.10 entries).
+Future<void> openAdminMenu(WidgetTester tester, String key) async {
+  await tapVisible(tester, find.byKey(const Key('admin-menu')));
+  await tester.tap(find.byKey(Key(key)));
+  await tester.pumpAndSettle();
+}
