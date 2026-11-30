@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import re
 import uuid
-from datetime import date, time
+from dataclasses import dataclass
+from datetime import date, time, timedelta
 from typing import Any
 
 from sqlalchemy import exists, func, select
@@ -165,9 +166,8 @@ def _location(text_: str | None, lat: float | None, lon: float | None) -> dict[s
 
 
 def _timeline(session: Session, m: DonationMatch) -> list[dict[str, Any]]:
-    logs = session.execute(select(MatchStatusLog).where(MatchStatusLog.match_id == m.id,
-                                                        MatchStatusLog.to_status.in_([MatchStatus.CONFIRMED.value, MatchStatus.COMPLETED.value,
-                                                                                      MatchStatus.CANCELLED.value]))).scalars().all()
+    logs = session.execute(select(MatchStatusLog).where(MatchStatusLog.match_id == m.id)
+                           .order_by(MatchStatusLog.created_at, MatchStatusLog.id)).scalars().all()  # every match event (2.9 C5)
     arr = session.execute(select(ArrangementLog).where(ArrangementLog.match_id == m.id)).scalars().all()
     ids = {x.actor_id for x in [*logs, *arr] if x.actor_id is not None}
     names = dict(session.execute(select(Account.id, Account.name).where(Account.id.in_(ids))).all()) if ids else {}
@@ -240,22 +240,52 @@ def donation_out(session: Session, m: DonationMatch, principal: Principal) -> di
 # ============================================================================ list and detail
 
 
-def list_donations(session: Session, principal: Principal, view: str, page: int, under_review: bool = False) -> dict[str, Any]:
+@dataclass(frozen=True)
+class HistoryFilters:
+    """FR-DHT-04 (2.9 brief C2–C4): combinable filters and the sort."""
+
+    category: str | None = None
+    offer_status: str | None = None
+    date_from: date | None = None
+    date_to: date | None = None
+    ascending: bool = False
+    account_id: uuid.UUID | None = None
+
+
+def list_donations(session: Session, principal: Principal, view: str, page: int, under_review: bool = False,
+                   filters: HistoryFilters | None = None) -> dict[str, Any]:
+    """FR-DHT-01/02/04/05: own donations only (administrators: all), by view, filtered and sorted."""
     from app.core.settings import get_platform_settings
     from app.modules.thc.models import DonationProgress
 
+    f = filters or HistoryFilters()
+    if f.date_from and f.date_to and f.date_from > f.date_to:
+        raise AppError(ErrorCode.VALIDATION_ERROR, fields=[FieldError("to", "VALUE_OUT_OF_RANGE")])
     base = select(DonationMatch, Offer).join(Offer, Offer.id == DonationMatch.offer_id).where(DonationMatch.confirmed_at.is_not(None))
     if not principal.is_admin:
         base = base.where((DonationMatch.donor_id == principal.id) | (DonationMatch.receiver_id == principal.id))
+    elif f.account_id is not None:
+        base = base.where((DonationMatch.donor_id == f.account_id) | (DonationMatch.receiver_id == f.account_id))
+    if f.category:
+        base = base.where(Offer.category == f.category)
+    if f.offer_status:
+        base = base.where(Offer.status == f.offer_status)
+    if f.date_from:  # Asia/Amman dates of confirmed_at, inclusive (GR-05)
+        base = base.where(DonationMatch.confirmed_at >= amman_to_utc(f.date_from, time(0, 0)))
+    if f.date_to:
+        base = base.where(DonationMatch.confirmed_at < amman_to_utc(f.date_to + timedelta(days=1), time(0, 0)))
     under_review = under_review and principal.is_admin  # administrators only (openapi)
     if under_review:  # 2.7 C10: oldest Under Review first
         base = (base.join(DonationProgress, DonationProgress.match_id == DonationMatch.id, isouter=True)
                 .where(Offer.status == OfferStatus.UNDER_REVIEW.value, DonationMatch.status == MatchStatus.CONFIRMED.value))
         order = [DonationProgress.under_review_since.asc().nulls_last(), DonationMatch.id]
     else:
-        status = {"ACTIVE": MatchStatus.CONFIRMED.value, "COMPLETED": MatchStatus.COMPLETED.value, "CANCELLED": MatchStatus.CANCELLED.value}[view]
-        base = base.where(DonationMatch.status == status)
-        order = [DonationMatch.confirmed_at.desc(), DonationMatch.id.desc()]
+        if view == "ACTIVE":  # FR-DHT-02: match CONFIRMED; offer Matched, Collected or Under Review
+            base = base.where(DonationMatch.status == MatchStatus.CONFIRMED.value, Offer.status.in_(ACTIVE_OFFER))
+        else:
+            base = base.where(DonationMatch.status == {"COMPLETED": MatchStatus.COMPLETED.value, "CANCELLED": MatchStatus.CANCELLED.value}[view])
+        order = ([DonationMatch.confirmed_at.asc(), DonationMatch.id.asc()] if f.ascending
+                 else [DonationMatch.confirmed_at.desc(), DonationMatch.id.desc()])
     total = session.execute(select(func.count()).select_from(base.subquery())).scalar_one()
     rows = session.execute(base.order_by(*order).offset((page - 1) * PAGE_SIZE).limit(PAGE_SIZE)).all()
     highlight_hours = get_platform_settings(session).under_review_highlight_days * 24

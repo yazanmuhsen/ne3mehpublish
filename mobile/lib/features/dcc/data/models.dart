@@ -393,3 +393,39 @@ class UnderReview {
     ageHours: j['age_hours'] as int? ?? 0,
   );
 }
+
+/// FR-DHT-04: combinable history filters and the sort (docs/contracts/dht.md).
+class HistoryFilters {
+  const HistoryFilters({this.view = DonationView.active, this.category, this.from, this.to, this.ascending = false});
+
+  final DonationView view;
+  final OfferCategory? category;
+  final DateTime? from;
+  final DateTime? to;
+  final bool ascending;
+
+  HistoryFilters copyWith({DonationView? view, OfferCategory? Function()? category, DateTime? Function()? from, DateTime? Function()? to,
+      bool? ascending}) =>
+      HistoryFilters(
+        view: view ?? this.view,
+        category: category != null ? category() : this.category,
+        from: from != null ? from() : this.from,
+        to: to != null ? to() : this.to,
+        ascending: ascending ?? this.ascending,
+      );
+
+  Map<String, Object?> toQuery() => {
+    'view': view.api,
+    if (category != null) 'category': category!.api,
+    if (from != null) 'from': formatApiDate(from!),
+    if (to != null) 'to': formatApiDate(to!),
+    'sort': ascending ? 'confirmed_at_asc' : 'confirmed_at_desc',
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is HistoryFilters && other.view == view && other.category == category && other.from == from && other.to == to && other.ascending == ascending;
+
+  @override
+  int get hashCode => Object.hash(view, category, from, to, ascending);
+}

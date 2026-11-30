@@ -20,6 +20,7 @@ from app.core.permissions import Principal, access, check_org_type
 from app.core.schemas import ApiModel
 from app.modules.dcc import service
 from app.modules.dcc.models import ProblemType, TransportMethod
+from app.modules.dcm.models import Category, OfferStatus
 
 router = APIRouter(tags=["donations (2.6)"])
 
@@ -38,8 +39,14 @@ _HHMM = re.compile(r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
 
 @router.get("/donations")
 def donations(view: Literal["ACTIVE", "COMPLETED", "CANCELLED"] = "ACTIVE", under_review: bool = False, page: Page = 1,
+              category: Category | None = None, offer_status: OfferStatus | None = None,
+              from_: Annotated[date | None, Query(alias="from")] = None, to: date | None = None,
+              sort: Literal["confirmed_at_desc", "confirmed_at_asc"] = "confirmed_at_desc", account_id: uuid.UUID | None = None,
               principal: Principal = Depends(org_or_admin), session: Session = Depends(get_session)) -> dict[str, Any]:
-    return service.list_donations(session, principal, view, page, under_review)
+    """FR-DHT-01…05: donation history (2.9)."""
+    filters = service.HistoryFilters(category=category.value if category else None, offer_status=offer_status.value if offer_status else None,
+                                     date_from=from_, date_to=to, ascending=sort == "confirmed_at_asc", account_id=account_id)
+    return service.list_donations(session, principal, view, page, under_review, filters)
 
 
 @router.get("/donations/{match_id}")

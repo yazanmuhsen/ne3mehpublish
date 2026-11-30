@@ -15,7 +15,8 @@ class MockDonationRepository implements DonationRepository {
   }
 
   @override
-  Future<PageResult<DonationSummary>> list({DonationView view = DonationView.active, int page = 1}) => _run(() => store.list(view: view, page: page));
+  Future<PageResult<DonationSummary>> list({DonationView view = DonationView.active, HistoryFilters? filters, int page = 1}) =>
+      _run(() => store.list(view: view, filters: filters, page: page));
 
   @override
   Future<Donation> get(String id) => _run(() => store.get(id));

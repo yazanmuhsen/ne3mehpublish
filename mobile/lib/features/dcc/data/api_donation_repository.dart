@@ -14,8 +14,8 @@ class ApiDonationRepository implements DonationRepository {
   static Arrangement _arr(Map<String, dynamic> b) => Arrangement.fromJson(b['arrangement'] as Map<String, dynamic>);
 
   @override
-  Future<PageResult<DonationSummary>> list({DonationView view = DonationView.active, int page = 1}) async =>
-      _page(await _api.getJson('/donations', query: {'view': view.api, 'page': page}), DonationSummary.fromJson);
+  Future<PageResult<DonationSummary>> list({DonationView view = DonationView.active, HistoryFilters? filters, int page = 1}) async =>
+      _page(await _api.getJson('/donations', query: {...(filters ?? HistoryFilters(view: view)).toQuery(), 'page': page}), DonationSummary.fromJson);
 
   @override
   Future<Donation> get(String id) async => Donation.fromJson((await _api.getJson('/donations/$id'))['donation'] as Map<String, dynamic>);

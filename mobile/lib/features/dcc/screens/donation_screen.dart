@@ -352,14 +352,13 @@ class _DonationScreenState extends ConsumerState<DonationScreen> {
                     const SizedBox(height: 12),
                     _conversation(context, d),
                     const SizedBox(height: 16),
-                    Text(l.donationTimeline, style: title),
-                    for (final t in d.timeline)
-                      ListTile(
-                        dense: true,
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(t.event),
-                        subtitle: Text('${t.actorName} · ${formatShortDate(t.at.toLocal(), lang)} ${formatTime(t.at.toLocal())}'),
-                      ),
+                    // Module 2.9: the merged timeline on its own screen (FR-DHT-03).
+                    OutlinedButton.icon(
+                      key: const Key('donation-timeline'),
+                      onPressed: () => context.push(widget.admin ? '/admin/donations/${d.id}/timeline' : '/donations/${d.id}/timeline'),
+                      icon: const Icon(Icons.timeline),
+                      label: Text(l.timelineOpen),
+                    ),
                   ]),
                 ),
         ),

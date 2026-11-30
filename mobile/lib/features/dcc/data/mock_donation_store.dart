@@ -107,13 +107,21 @@ class MockDonationStore {
 
   // ---------------------------------------------------------------------------------------- endpoints
 
-  PageResult<DonationSummary> list({DonationView view = DonationView.active, int page = 1}) {
+  PageResult<DonationSummary> list({DonationView view = DonationView.active, HistoryFilters? filters, int page = 1}) {
     final me = backend.me();
+    final f = filters ?? HistoryFilters(view: view);
+    if (f.from != null && f.to != null && f.from!.isAfter(f.to!)) {
+      throw const ApiException('VALIDATION_ERROR', statusCode: 400, fields: [FieldError('to', 'VALUE_OUT_OF_RANGE')]);
+    }
+    DateTime day(DateTime utc) => ammanNow(utc).today;
     final all = _items.values
         .where((d) => me.isAdmin || d.donorId == me.id || d.receiverId == me.id)
-        .where((d) => _view(d) == view)
+        .where((d) => _view(d) == f.view)
+        .where((d) => f.category == null || d.offer['category'] == f.category!.api)
+        .where((d) => f.from == null || !day(d.confirmedAt).isBefore(f.from!))
+        .where((d) => f.to == null || !day(d.confirmedAt).isAfter(f.to!))
         .toList()
-      ..sort((a, b) => b.confirmedAt.compareTo(a.confirmedAt));
+      ..sort((a, b) => f.ascending ? a.confirmedAt.compareTo(b.confirmedAt) : b.confirmedAt.compareTo(a.confirmedAt));
     return _page([
       for (final d in all)
         DonationSummary.fromJson({

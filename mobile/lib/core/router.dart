@@ -5,7 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../features/thc/screens/under_review_screen.dart';
 import '../features/dcc/screens/arrangement_form_screen.dart';
 import '../features/dcc/screens/donation_screen.dart';
-import '../features/dcc/screens/donations_screen.dart';
+import '../features/dht/screens/history_screen.dart';
+import '../features/dht/screens/timeline_screen.dart';
 import '../features/aidm/screens/browse_screen.dart';
 import '../features/aidm/screens/inbox_screen.dart';
 import '../features/aidm/screens/match_detail_screen.dart';
@@ -123,10 +124,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/admin/matching-settings', builder: (_, _) => const MatchingSettingsScreen()),
       GoRoute(path: '/admin/matches', builder: (_, s) => AdminMatchesScreen(offerId: s.uri.queryParameters['offer_id'], requestId: s.uri.queryParameters['request_id'])),
       GoRoute(path: '/admin/matches/:id', builder: (_, s) => MatchDetailScreen(key: ValueKey('am-${s.pathParameters['id']}'), id: s.pathParameters['id']!, admin: true)),
-      GoRoute(path: '/donations', builder: (_, _) => const DonationsScreen()),
+      GoRoute(path: '/donations', builder: (_, _) => const HistoryScreen()),
       GoRoute(path: '/donations/:id', builder: (_, s) => DonationScreen(key: ValueKey('dn-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
       GoRoute(path: '/donations/:id/arrangement', builder: (_, s) => ArrangementFormScreen(key: ValueKey('arr-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
-      GoRoute(path: '/admin/donations', builder: (_, _) => const DonationsScreen(admin: true)),
+      GoRoute(path: '/admin/donations', builder: (_, _) => const HistoryScreen(admin: true)),
+      GoRoute(path: '/donations/:id/timeline', builder: (_, s) => TimelineScreen(key: ValueKey('tl-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
+      GoRoute(path: '/admin/donations/:id/timeline', builder: (_, s) => TimelineScreen(key: ValueKey('atl-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
       GoRoute(path: '/admin/donations/:id', builder: (_, s) => DonationScreen(key: ValueKey('adn-${s.pathParameters['id']}'), id: s.pathParameters['id']!, admin: true)),
       GoRoute(path: '/admin/under-review', builder: (_, _) => const UnderReviewScreen()),
       GoRoute(path: '/admin', builder: (_, _) => const AdminQueueScreen()),
