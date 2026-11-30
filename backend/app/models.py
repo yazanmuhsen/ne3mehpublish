@@ -18,6 +18,7 @@ def load_all_models() -> None:
     import app.modules.aidm.models  # noqa: F401 (2.5)
     import app.modules.dcc.models  # noqa: F401 (2.6)
     import app.modules.thc.models  # noqa: F401 (2.7)
+    import app.modules.itr.models  # noqa: F401 (2.10)
     import app.modules.na.service  # noqa: F401 (2.8: registers the logout hook)
 
 
@@ -30,3 +31,4 @@ def load_all_jobs() -> None:
     import app.modules.aidie.jobs  # noqa: F401 (2.3: extraction worker, stuck check)
     import app.modules.aidm.jobs  # noqa: F401 (2.5: matching runs, explanations, expiry, deferred pairs)
     import app.modules.thc.jobs  # noqa: F401 (2.7: handoff timers)
+    import app.modules.itr.jobs  # noqa: F401 (2.10: report generation)
