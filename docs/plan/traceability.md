@@ -238,3 +238,15 @@ Paths: `H/` = `backend/app/modules/thc/`. Backend tests: **TH** = `b/tests/thc/t
 | AC-THC-03 | 2.7 | BUILT | H/service.py admin_cancel (T14 + P4 + I3 + TR6) | TH::test_ac_thc_03_*; W7; LIVE7 | |
 | FR-NA-03.1 | 2.7 | BUILT | H/jobs.py collection reminders | TH::test_fr_na_03_1_*, test_ac_dcc_03_reminders_pause_* | 24 h / 2 h from settings |
 | D-23 / D-24 / D-25 | 2.7 | BUILT | as above | TH::test_d_24_*, test_d_25_* | |
+
+## Module 2.9 — DHT
+
+Paths: `C/` = `backend/app/modules/dcc/` (history lives on the donation endpoints). Backend tests: **DH** = `b/tests/dht/test_dht.py`. **W9** = `m/test/dht_screens_test.dart`. **LIVE9** = `m/test_live/dht_api_live_test.dart` (by hand, uvicorn).
+
+| Requirement ID | Module | Status | File(s) | Test(s) | Note |
+|---|---|---|---|---|---|
+| FR-DHT-01 | 2.9 | BUILT | donations = matches with confirmed_at; append-only logs/messages/confirmations/outcomes (0008–0010) | DH::test_fr_dht_01_* (2) | no delete endpoint |
+| FR-DHT-02 | 2.9 | BUILT | C/service.py list_donations views | DH::test_fr_dht_01_02_*; W9; LIVE9 | |
+| FR-DHT-03 | 2.9 | BUILT | C/service.py donation_out, _timeline (+ 2.7 page_fields); m dht/screens/timeline_screen.dart | DH::test_fr_dht_03_*; W9; LIVE9 | |
+| FR-DHT-04 | 2.9 | BUILT | C/service.py HistoryFilters; C/router.py; m dht/screens/history_screen.dart | DH::test_fr_dht_04_* (2); W9 (2); LIVE9 | Amman calendar dates |
+| FR-DHT-05 | 2.9 | BUILT | ownership in the query; administrators all + account_id | DH::test_fr_dht_05_* (2); W9 | messages per GR-16 (2.6) |

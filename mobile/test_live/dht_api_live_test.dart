@@ -37,8 +37,9 @@ void main() {
     // Filters combine; sort reverses.
     final packaged = await repo.list(filters: const HistoryFilters(view: DonationView.completed, category: OfferCategory.packagedFood));
     expect(packaged.items.every((d) => d.category == OfferCategory.packagedFood), isTrue);
-    final todayOnly = await repo.list(filters: HistoryFilters(view: DonationView.completed, from: today, to: today));
-    expect(todayOnly.items, isNotEmpty);
+    final day = ammanNow(completed.items.first.confirmedAt).today;
+    final oneDay = await repo.list(filters: HistoryFilters(view: DonationView.completed, from: day, to: day));
+    expect(oneDay.items.map((d) => d.id), contains(completed.items.first.id));
     final future = await repo.list(filters: HistoryFilters(view: DonationView.completed, from: today.add(const Duration(days: 1))));
     expect(future.total, 0);
     final asc = await repo.list(filters: const HistoryFilters(view: DonationView.completed, ascending: true));
