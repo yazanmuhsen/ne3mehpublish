@@ -148,19 +148,25 @@ class Report(UuidPk, CreatedAt, Base):
         Index("report_client_request_uq", "reporter_id", "client_request_id", unique=True),
         Index("report_open_donation_uq", "match_id", "reporter_id", unique=True,
               postgresql_where=text("type = 'DONATION' AND status <> 'RESOLVED'")),
+        # 2.13: one unresolved report per reporter per review (SD §6 report_open_*_uq)
+        Index("report_open_review_uq", "review_id", "reporter_id", unique=True,
+              postgresql_where=text("type = 'REVIEW' AND status <> 'RESOLVED'")),
         Index("ix_report_status_created", "status", "created_at"),
         CheckConstraint("type IN ('DONATION','REVIEW')", name="type"),
         CheckConstraint("status IN ('OPEN','UNDER_INVESTIGATION','RESOLVED')", name="status"),
         CheckConstraint("type <> 'DONATION' OR (match_id IS NOT NULL AND problem_type IS NOT NULL)", name="donation_shape"),
         CheckConstraint("problem_type IS NULL OR problem_type IN ('NO_SHOW','ITEM_MISMATCH','QUALITY_ISSUE','CONDUCT','OTHER')",
                         name="problem_type"),
-        CheckConstraint("char_length(description) BETWEEN 10 AND 1000", name="description_length"),
+        CheckConstraint("type <> 'REVIEW' OR (review_id IS NOT NULL AND match_id IS NULL AND problem_type IS NULL)", name="review_shape"),
+        # DONATION 10–1000 (2.6); REVIEW reason 1–500 (FR-ORR-07)
+        CheckConstraint("(type = 'DONATION' AND char_length(description) BETWEEN 10 AND 1000) "
+                        "OR (type = 'REVIEW' AND char_length(description) BETWEEN 1 AND 500)", name="description_length"),
         CheckConstraint("(status = 'RESOLVED') = (resolved_at IS NOT NULL)", name="resolved_at"),
     )
 
     type: Mapped[str] = mapped_column(String(10))
     match_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("donation_match.id", ondelete="RESTRICT"))
-    review_id: Mapped[uuid.UUID | None]  # 2.13 adds the foreign key with its review table
+    review_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("review.id", ondelete="RESTRICT"))  # 2.13
     reporter_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("account.id", ondelete="RESTRICT"))
     client_request_id: Mapped[uuid.UUID]
     problem_type: Mapped[str | None] = mapped_column(String(20))

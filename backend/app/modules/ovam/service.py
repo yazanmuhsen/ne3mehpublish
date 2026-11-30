@@ -502,7 +502,7 @@ def public_profile(session: Session, account_id: uuid.UUID) -> dict[str, Any]:
     return {
         "id": a.id, "name": a.name, "org_type": a.org_type, "kind": a.kind, "description": a.description,
         "logo_url": f"/api/v1/organizations/{a.id}/logo" if a.logo_file_id else None,
-        "tags": stubs.tags_for(a), "rating": stubs.rating_summary(a.id),
+        "tags": stubs.tags_for(a), "rating": stubs.rating_summary(session, a.id),
     }
 
 

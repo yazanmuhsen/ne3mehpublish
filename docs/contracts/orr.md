@@ -66,7 +66,7 @@ Errors: 401, 403 (not Approved), 404 (profile not visible).
 → 201 `{ "report": { "id": "…", "status": "OPEN", "created_at": "…" } }`; the same `client_request_id` again → 200.
 | Error | When |
 |---|---|
-| 400 `reason` `FIELD_REQUIRED` / `LENGTH_INVALID` | blank / > 500 |
+| 400 `reason` `REASON_REQUIRED` / `LENGTH_INVALID` | blank / > 500 |
 | 404 | review REMOVED or not visible to me |
 | 409 `ALREADY_EXISTS` | I already have an unresolved report on this review |
 Effects: `report` type REVIEW, OPEN, status log FILED, `REPORT_RECEIVED` to the reporter.
@@ -87,7 +87,7 @@ Both, in one transaction:
 - one AdminActionLog row, `REVIEW_KEPT` / `REVIEW_REMOVED`;
 - `REVIEW_DECISION` to the reviewer and those reporters (params `review_id`, `decision` KEEP/REMOVE).
 
-Errors: 400 `reason` (`FIELD_REQUIRED` / `LENGTH_INVALID`); 403 for organizations; 404; 409 `NO_OPEN_REPORT` (no unresolved report on the review); 409 `INVALID_STATUS` + `current_status` `REMOVED`.
+Errors: 400 `reason` (`REASON_REQUIRED` / `LENGTH_INVALID`); 403 for organizations; 404; 409 `NO_OPEN_REPORT` (no unresolved report on the review); 409 `INVALID_STATUS` + `current_status` `REMOVED`.
 Restore is not built (brief C8, D-28).
 
 ## Report queue (read only here; 2.11 adds notes, investigate, resolve)

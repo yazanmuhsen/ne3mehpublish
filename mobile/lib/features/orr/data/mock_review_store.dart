@@ -68,7 +68,7 @@ class MockReviewStore {
 
   String _reason(String? value) {
     final t = (value ?? '').trim();
-    if (t.isEmpty) _field('reason', 'FIELD_REQUIRED');
+    if (t.isEmpty) _field('reason', 'REASON_REQUIRED');
     if (t.length > 500) _field('reason', 'LENGTH_INVALID');
     return t;
   }

@@ -18,10 +18,14 @@ def organization_tags(account: Account) -> list[dict[str, Any]]:
     return [VERIFIED] if account.status == AccountStatus.APPROVED.value else []
 
 
-# STUB: replaced by module 2.13
+# replaced by module 2.13
 def organization_rating(account: Account) -> dict[str, Any] | None:
     """{"average", "count"} of visible reviews; None = "No ratings yet" (FR-ORR-05)."""
-    return None
+    from sqlalchemy.orm import object_session
+
+    from app.modules.orr.service import rating_summary
+
+    return rating_summary(object_session(account), account.id)
 
 
 # STUB: replaced by module 2.14

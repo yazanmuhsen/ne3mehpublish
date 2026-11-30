@@ -263,3 +263,19 @@ Paths: `R/` = `backend/app/modules/itr/`. Backend tests: **IT** = `b/tests/itr/t
 | FR-ITR-04 | 2.10 | BUILT | R/service.py reports, R/render.py, R/jobs.py; m ExportButtons + share_plus | IT::test_fr_itr_04_* (3); W10; LIVE10 | PDF (Arabic shaping) / CSV; snapshot D-33 |
 | FR-ITR-05 | 2.10 | BUILT | impact_factor; R/compute.py estimates; R/service.py add_factor; m FactorsScreen | IT::test_fr_itr_05_* (5); W10 (2); LIVE10 | versioned by effective date |
 | FR-ITR-06 | 2.10 | BUILT | only COMPLETED outcomes count | IT::test_fr_itr_01_02_06_* | |
+
+## Module 2.13 — ORR
+
+Paths: `O/` = `backend/app/modules/orr/`. Backend tests: **OT** = `b/tests/orr/test_orr.py`. **W13** = `m/test/orr_screens_test.dart`. **LIVE13** = `m/test_live/orr_api_live_test.dart` (by hand, uvicorn).
+
+| Requirement ID | Module | Status | File(s) | Test(s) | Note |
+|---|---|---|---|---|---|
+| FR-ORR-01 | 2.13 | BUILT | O/service.py create_review, _check_values; m orr/screens/review_form_screen.dart | OT::test_fr_orr_01_02_*, test_fr_orr_01_freshness_only_for_food; W13 (2); LIVE13 | freshness food only; quantity prefill C3 |
+| FR-ORR-02 | 2.13 | BUILT | O/service.py _check_values; review checks in 0012 | OT::test_fr_orr_01_02_*, test_fr_orr_02_* (8 cases); W13 | integers 1–5; comment ≤ 500 |
+| FR-ORR-03 | 2.13 | BUILT | O/service.py (DONOR_FIELDS) | OT::test_fr_orr_03_*; W13; LIVE13 | |
+| FR-ORR-04 | 2.13 | BUILT | review_party_uq, review_client_request_uq, trigger review_only_visibility | OT::test_fr_orr_04_* (2, incl. race); W13 (2); LIVE13 | no edit/delete endpoint |
+| FR-ORR-05 | 2.13 | BUILT | O/service.py rating_summary; ovam/aidm stubs replaced | OT::test_fr_orr_05_* (2); W13 (2); LIVE13 | VISIBLE only, one decimal |
+| FR-ORR-06 | 2.13 | BUILT | O/service.py organization_reviews; m OrganizationReviews | OT::test_fr_orr_06_*, test_c5_*; W13; LIVE13 | reviewer's current name |
+| FR-ORR-07 | 2.13 | BUILT | O/service.py report_review; report_open_review_uq; m ReviewCard report | OT::test_fr_orr_07_* (2); W13; LIVE13 | Report type REVIEW (D-26) |
+| FR-ORR-08 | 2.13 | BUILT | dcc _party_donation + access(DONATOR, RECEIVER) | OT::test_fr_orr_08_*; W13 | |
+| FR-ORR-09 | 2.13 | BUILT | O/service.py moderate; review_moderation_log; m review_moderation_screens.dart | OT::test_fr_orr_09_* (4, incl. race), test_c9_*; W13 (2); LIVE13 | Keep / Remove (D-28); restore not built (C8) |

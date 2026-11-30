@@ -216,6 +216,10 @@ def donation_out(session: Session, m: DonationMatch, principal: Principal) -> di
     from app.modules.thc.service import page_fields
 
     thc = page_fields(session, m, o, side, principal)
+    from app.modules.orr.service import may_review
+
+    if side is not None and may_review(session, m.id, offer_status, principal.id):
+        actions.append("REVIEW")  # 2.13 C10
     prefill_locations = {"CHARITY_COLLECTS": o.pickup_address_text, "DONOR_DELIVERS": r.address_text, "OTHER": ""}
     return {
         "id": m.id, "view": _view(m), "my_side": side, "offer_status": offer_status, "match_status": m.status,

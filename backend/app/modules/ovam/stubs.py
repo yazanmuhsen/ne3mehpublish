@@ -48,7 +48,9 @@ def tags_for(account: Any) -> list[dict[str, Any]]:
     return []
 
 
-# STUB: replaced by module 2.13
-def rating_summary(account_id: uuid.UUID) -> dict[str, Any] | None:
+# replaced by module 2.13
+def rating_summary(session: Any, account_id: uuid.UUID) -> dict[str, Any] | None:
     """{"average", "count"} of visible reviews, or None = "No ratings yet" (FR-ORR-05)."""
-    return None
+    from app.modules.orr.service import rating_summary as orr_rating
+
+    return orr_rating(session, account_id)
