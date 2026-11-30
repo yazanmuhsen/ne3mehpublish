@@ -14,6 +14,9 @@ class MockDonationStore {
   }
 
   final MockBackend backend;
+
+  /// Module 2.13: whether [side] already reviewed the donation (set by the review store).
+  bool Function(String donationId, String side)? reviewed;
   final Map<String, _Donation> _items = {};
   int _ids = 1;
 
@@ -100,6 +103,7 @@ class MockDonationStore {
         if (side == null && (d.offerStatus == OfferStatus.matched || d.offerStatus == OfferStatus.collected) && d.reports.any((r) => r['status'] != 'RESOLVED'))
           'ADMIN_MOVE_UNDER_REVIEW',
         if (side == null && d.offerStatus == OfferStatus.underReview) ...['ADMIN_EXTEND', 'ADMIN_COMPLETE', 'ADMIN_CANCEL'],
+        if (side != null && d.offerStatus == OfferStatus.completed && !(reviewed?.call(d.id, side.api) ?? false)) 'REVIEW',
       ],
       'timeline': d.timeline, 'confirmed_at': d.confirmedAt.toIso8601String(),
     };

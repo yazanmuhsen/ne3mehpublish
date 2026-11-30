@@ -21,6 +21,9 @@ import 'package:ne3meh/features/itr/data/mock_impact_repository.dart';
 import 'package:ne3meh/features/itr/data/mock_impact_store.dart';
 import 'package:ne3meh/features/itr/providers/itr_providers.dart';
 import 'package:ne3meh/features/itr/screens/impact_screens.dart' show reportPollProvider;
+import 'package:ne3meh/features/orr/data/mock_review_repository.dart';
+import 'package:ne3meh/features/orr/data/mock_review_store.dart';
+import 'package:ne3meh/features/orr/providers/orr_providers.dart';
 import 'package:ne3meh/features/thc/data/mock_thc_repository.dart';
 import 'package:ne3meh/features/thc/providers/thc_providers.dart';
 import 'package:ne3meh/features/cnm/data/mock_request_store.dart';
@@ -64,6 +67,7 @@ Future<ProviderContainer> pumpApp(
   MockMatchStore? matches,
   MockDonationStore? donations,
   MockImpactStore? impact,
+  MockReviewStore? reviews,
   ShareFile? share,
   DatePick? datePicker,
   TimePick? timePicker,
@@ -71,7 +75,8 @@ Future<ProviderContainer> pumpApp(
   final b = backend ?? MockBackend();
   final offerStore = offers ?? extractions?.offers ?? MockOfferStore(b);
   final p = pickers ?? FakePickers();
-  final donationStore = donations ?? MockDonationStore(b);
+  final donationStore = donations ?? reviews?.donations ?? MockDonationStore(b);
+  final reviewStore = reviews ?? MockReviewStore(donationStore);
   final languageStore = store ?? MemoryLanguageStore(deviceLanguage);
   await tester.pumpWidget(
     ProviderScope(
@@ -88,6 +93,7 @@ Future<ProviderContainer> pumpApp(
         matchRepositoryProvider.overrideWithValue(MockMatchRepository(matches ?? MockMatchStore(b))),
         donationRepositoryProvider.overrideWithValue(MockDonationRepository(donationStore)),
         thcRepositoryProvider.overrideWithValue(MockThcRepository(donationStore)),
+        reviewRepositoryProvider.overrideWithValue(MockReviewRepository(reviewStore)),
         impactRepositoryProvider.overrideWithValue(MockImpactRepository(impact ?? MockImpactStore(b))),
         shareFileProvider.overrideWithValue(share ?? (bytes, name, type) async {}),
         reportPollProvider.overrideWithValue(Duration.zero),

@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/itr/screens/impact_screens.dart';
+import '../features/orr/screens/review_form_screen.dart';
+import '../features/orr/screens/review_moderation_screens.dart';
 import '../features/thc/screens/under_review_screen.dart';
 import '../features/dcc/screens/arrangement_form_screen.dart';
 import '../features/dcc/screens/donation_screen.dart';
@@ -128,6 +130,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/donations', builder: (_, _) => const HistoryScreen()),
       GoRoute(path: '/donations/:id', builder: (_, s) => DonationScreen(key: ValueKey('dn-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
       GoRoute(path: '/donations/:id/arrangement', builder: (_, s) => ArrangementFormScreen(key: ValueKey('arr-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
+      GoRoute(path: '/donations/:id/review', builder: (_, s) => ReviewFormScreen(key: ValueKey('rv-${s.pathParameters['id']}'), donationId: s.pathParameters['id']!)),
+      GoRoute(path: '/admin/review-reports', builder: (_, _) => const ReviewReportsScreen()),
+      GoRoute(path: '/admin/review-reports/:id', builder: (_, s) => ReviewReportScreen(key: ValueKey('rr-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
       GoRoute(path: '/admin/donations', builder: (_, _) => const HistoryScreen(admin: true)),
       GoRoute(path: '/donations/:id/timeline', builder: (_, s) => TimelineScreen(key: ValueKey('tl-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
       GoRoute(path: '/admin/donations/:id/timeline', builder: (_, s) => TimelineScreen(key: ValueKey('atl-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),

@@ -555,6 +555,9 @@ class MockBackend {
     r.account = r.account.copyWith(status: status);
   }
 
+  /// Module 2.13: the review store keeps each profile's rating (FR-ORR-05).
+  void setRating(String accountId, Rating? rating) => _records[accountId]?.rating = rating;
+
   Account accountByEmail(String email) => view(_byEmail(email)!.account.id);
 
   int get accountCount => _records.length;

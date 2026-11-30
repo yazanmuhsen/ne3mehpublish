@@ -6,6 +6,8 @@ import '../../../core/l10n/error_messages.dart';
 import '../../../core/l10n/formatters.dart';
 import '../../../core/widgets/form_kit.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../orr/providers/orr_providers.dart';
+import '../../orr/widgets/review_widgets.dart';
 import '../data/models.dart';
 import '../providers/ovam_providers.dart';
 import '../widgets/labels.dart';
@@ -39,6 +41,7 @@ class _OrganizationScreenState extends ConsumerState<OrganizationScreen> {
       _error = null;
     });
     try {
+      ref.read(reviewRepositoryProvider); // the mock review store keeps the profile's rating (2.13)
       final org = await ref.read(ovamRepositoryProvider).organization(widget.id);
       if (mounted) setState(() => _org = org);
     } on ApiException catch (e) {
@@ -104,6 +107,8 @@ class _OrganizationScreenState extends ConsumerState<OrganizationScreen> {
                   org.tags.isEmpty
                       ? Text(l.noTags)
                       : Wrap(spacing: 8, children: [for (final t in org.tags) Chip(label: Text(t))]),
+                  const SizedBox(height: 24),
+                  OrganizationReviews(organizationId: org.id),
                 ]),
         ),
       ),

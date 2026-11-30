@@ -59,6 +59,7 @@ enum DonationAction {
   confirmHandedOver('CONFIRM_HANDED_OVER'),
   confirmReceived('CONFIRM_RECEIVED'),
   confirmDidNotHappen('CONFIRM_DID_NOT_HAPPEN'),
+  review('REVIEW'),
   adminMoveUnderReview('ADMIN_MOVE_UNDER_REVIEW'),
   adminExtend('ADMIN_EXTEND'),
   adminComplete('ADMIN_COMPLETE'),

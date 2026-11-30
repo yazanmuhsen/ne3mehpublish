@@ -114,6 +114,11 @@ class _DonationScreenState extends ConsumerState<DonationScreen> {
     });
   }
 
+  Future<void> _review() async {
+    await context.push('/donations/${widget.id}/review');
+    await _load();
+  }
+
   Future<void> _propose() async {
     await context.push('/donations/${widget.id}/arrangement');
     await _load();
@@ -328,6 +333,13 @@ class _DonationScreenState extends ConsumerState<DonationScreen> {
                   onRefresh: _load,
                   child: FormScroll(children: [
                     Text(l.donationWith(d.mySide == null ? '${d.donor.name} · ${d.receiver.name}' : d.counterparty.name)),
+                    // Module 2.13: the other organization's profile with its rating and reviews.
+                    if (d.mySide != null)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(key: const Key('donation-counterparty-profile'), onPressed: () => context.push('/organizations/${d.counterparty.id}'),
+                            icon: const Icon(Icons.storefront_outlined), label: Text(l.viewProfile)),
+                      ),
                     InfoRow(label: l.offerQuantity, value: '${formatQuantity(d.offer.quantity, lang)} ${l.offerUnitName(d.offer.unit)}'),
                     Text(l.offerStatusName(d.offerStatus), key: const Key('donation-offer-status')),
                     if (d.pickup != null || d.requestLocation != null) ...[
@@ -345,6 +357,10 @@ class _DonationScreenState extends ConsumerState<DonationScreen> {
                     ConfirmationCard(donation: d, onChanged: _load),
                     const SizedBox(height: 12),
                     _contacts(context, d),
+                    // Module 2.13: after completion each side reviews the other once (FR-ORR-01…04).
+                    if (d.can(DonationAction.review))
+                      FilledButton.icon(key: const Key('donation-review'), onPressed: _busy ? null : _review,
+                          icon: const Icon(Icons.star_outline), label: Text(l.reviewAction)),
                     if (d.myOpenReport != null) Text(l.reportOpen, key: const Key('report-open')),
                     if (d.can(DonationAction.report))
                       TextButton.icon(key: const Key('report-problem'), onPressed: _busy ? null : _report,
