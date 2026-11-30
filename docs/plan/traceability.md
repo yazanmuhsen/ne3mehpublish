@@ -250,3 +250,16 @@ Paths: `C/` = `backend/app/modules/dcc/` (history lives on the donation endpoint
 | FR-DHT-03 | 2.9 | BUILT | C/service.py donation_out, _timeline (+ 2.7 page_fields); m dht/screens/timeline_screen.dart | DH::test_fr_dht_03_*; W9; LIVE9 | |
 | FR-DHT-04 | 2.9 | BUILT | C/service.py HistoryFilters; C/router.py; m dht/screens/history_screen.dart | DH::test_fr_dht_04_* (2); W9 (2); LIVE9 | Amman calendar dates |
 | FR-DHT-05 | 2.9 | BUILT | ownership in the query; administrators all + account_id | DH::test_fr_dht_05_* (2); W9 | messages per GR-16 (2.6) |
+
+## Module 2.10 — ITR
+
+Paths: `R/` = `backend/app/modules/itr/`. Backend tests: **IT** = `b/tests/itr/test_itr.py`. **W10** = `m/test/itr_screens_test.dart`. **LIVE10** = `m/test_live/itr_api_live_test.dart` (by hand, uvicorn + worker).
+
+| Requirement ID | Module | Status | File(s) | Test(s) | Note |
+|---|---|---|---|---|---|
+| FR-ITR-01 | 2.10 | BUILT | R/compute.py completed_in, verified_totals | IT::test_fr_itr_01_* (3); LIVE10 | received, else offer quantity (D-42) |
+| FR-ITR-02 | 2.10 | BUILT | R/compute.py organization; m itr/screens/impact_screens.dart | IT::test_fr_itr_01_02_06_*, test_fr_itr_02_*; W10 (2); LIVE10 | |
+| FR-ITR-03 | 2.10 | BUILT | R/compute.py platform | IT::test_fr_itr_03_*; W10; LIVE10 | completion rate A-09 |
+| FR-ITR-04 | 2.10 | BUILT | R/service.py reports, R/render.py, R/jobs.py; m ExportButtons + share_plus | IT::test_fr_itr_04_* (3); W10; LIVE10 | PDF (Arabic shaping) / CSV; snapshot D-33 |
+| FR-ITR-05 | 2.10 | BUILT | impact_factor; R/compute.py estimates; R/service.py add_factor; m FactorsScreen | IT::test_fr_itr_05_* (5); W10 (2); LIVE10 | versioned by effective date |
+| FR-ITR-06 | 2.10 | BUILT | only COMPLETED outcomes count | IT::test_fr_itr_01_02_06_* | |
