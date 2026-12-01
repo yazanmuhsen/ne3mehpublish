@@ -22,6 +22,9 @@ import 'package:ne3meh/features/itr/data/mock_impact_store.dart';
 import 'package:ne3meh/features/itr/providers/itr_providers.dart';
 import 'package:ne3meh/features/itr/screens/impact_screens.dart' show reportPollProvider;
 import 'package:ne3meh/features/oqst/data/mock_tag_repository.dart';
+import 'package:ne3meh/features/usvr/data/mock_volunteer_repository.dart';
+import 'package:ne3meh/features/usvr/data/mock_volunteer_store.dart';
+import 'package:ne3meh/features/usvr/providers/usvr_providers.dart';
 import 'package:ne3meh/features/oqst/data/mock_tag_store.dart';
 import 'package:ne3meh/features/oqst/providers/oqst_providers.dart';
 import 'package:ne3meh/features/ora/data/mock_recognition_repository.dart';
@@ -76,6 +79,7 @@ Future<ProviderContainer> pumpApp(
   MockReviewStore? reviews,
   MockRecognitionStore? recognition,
   MockTagStore? tags,
+  MockVolunteerStore? volunteering,
   ShareFile? share,
   DatePick? datePicker,
   TimePick? timePicker,
@@ -103,6 +107,7 @@ Future<ProviderContainer> pumpApp(
         requestRepositoryProvider.overrideWithValue(MockRequestRepository(requests ?? MockRequestStore(b))),
         matchRepositoryProvider.overrideWithValue(MockMatchRepository(matchStore)),
         tagRepositoryProvider.overrideWithValue(MockTagRepository(tagStore)),
+        volunteerRepositoryProvider.overrideWithValue(MockVolunteerRepository(volunteering ?? MockVolunteerStore(b))),
         recognitionRepositoryProvider.overrideWithValue(MockRecognitionRepository(recognitionStore)),
         donationRepositoryProvider.overrideWithValue(MockDonationRepository(donationStore)),
         thcRepositoryProvider.overrideWithValue(MockThcRepository(donationStore)),

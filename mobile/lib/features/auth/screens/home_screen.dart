@@ -165,6 +165,29 @@ class HomeScreen extends ConsumerWidget {
                 icon: const Icon(Icons.storefront_outlined),
                 label: Text(l.homeBrowse),
               ),
+              // Module 2.16: the charity's volunteer opportunities.
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const Key('home-opportunities'),
+                onPressed: () => context.push('/opportunities/mine'),
+                icon: const Icon(Icons.groups_outlined),
+                label: Text(l.homeOpportunities),
+              ),
+            ] else if (account.orgType == OrgType.volunteerProvider) ...[
+              // Module 2.16: browse opportunities and my applications.
+              FilledButton.icon(
+                key: const Key('home-find-opportunities'),
+                onPressed: () => context.push('/volunteer'),
+                icon: const Icon(Icons.search),
+                label: Text(l.homeFindOpportunities),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const Key('home-my-applications'),
+                onPressed: () => context.push('/applications/mine'),
+                icon: const Icon(Icons.assignment_outlined),
+                label: Text(l.homeMyApplications),
+              ),
             ] else
               Card(
                 child: Padding(

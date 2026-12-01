@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/itr/screens/impact_screens.dart';
 import '../features/oqst/screens/oqst_screens.dart';
+import '../features/usvr/screens/usvr_screens.dart';
 import '../features/ora/data/models.dart' show Placement;
 import '../features/ora/screens/ora_screens.dart';
 import '../features/orr/screens/review_form_screen.dart';
@@ -71,7 +72,7 @@ String? authRedirect(AuthState auth, String location) {
     SignedIn(:final account) when account.needsStatusScreen =>
       (location == '/status' || (location == '/status/edit' && account.status == AccountStatus.rejected)) ? null : '/status',
     // Offers (2.2) and requests (2.4): the app only routes; the backend refuses the wrong type (FORBIDDEN).
-    SignedIn() => (location == '/home' || under('/profile') || under('/organizations') || under('/offers') || under('/requests') || under('/describe') || under('/extractions') || under('/drafts') || under('/matches') || under('/browse') || under('/donations') || under('/impact') || under('/recognition')) ? null : '/home',
+    SignedIn() => (location == '/home' || under('/profile') || under('/organizations') || under('/offers') || under('/requests') || under('/describe') || under('/extractions') || under('/drafts') || under('/matches') || under('/browse') || under('/donations') || under('/impact') || under('/recognition') || under('/opportunities') || under('/volunteer') || under('/applications')) ? null : '/home',
   };
 }
 
@@ -139,6 +140,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/admin/placements', builder: (_, _) => const PlacementsScreen()),
       GoRoute(path: '/admin/placements/new', builder: (_, s) => PlacementFormScreen(organization: s.extra as (String, String)?)),
       GoRoute(path: '/admin/placements/:id/edit', builder: (_, s) => PlacementFormScreen(key: ValueKey('pl-${s.pathParameters['id']}'), placement: s.extra as Placement?)),
+      GoRoute(path: '/opportunities/mine', builder: (_, _) => const MyOpportunitiesScreen()),
+      GoRoute(path: '/opportunities/new', builder: (_, _) => const OpportunityFormScreen()),
+      GoRoute(path: '/opportunities/:id', builder: (_, s) => OpportunityScreen(key: ValueKey('op-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
+      GoRoute(path: '/opportunities/:id/edit', builder: (_, s) => OpportunityFormScreen(key: ValueKey('ope-${s.pathParameters['id']}'), opportunityId: s.pathParameters['id'])),
+      GoRoute(path: '/opportunities/:id/apply', builder: (_, s) => ApplyScreen(key: ValueKey('opa-${s.pathParameters['id']}'), opportunityId: s.pathParameters['id']!)),
+      GoRoute(path: '/volunteer', builder: (_, _) => const BrowseOpportunitiesScreen()),
+      GoRoute(path: '/applications/mine', builder: (_, _) => const MyApplicationsScreen()),
+      GoRoute(path: '/admin/opportunities', builder: (_, _) => const MyOpportunitiesScreen(admin: true)),
+      GoRoute(path: '/admin/opportunities/:id', builder: (_, s) => OpportunityScreen(key: ValueKey('aop-${s.pathParameters['id']}'), id: s.pathParameters['id']!, admin: true)),
       GoRoute(path: '/admin/tags', builder: (_, _) => const TagsScreen()),
       GoRoute(path: '/admin/tag-recommendations', builder: (_, _) => const TagRecommendationsScreen()),
       GoRoute(path: '/admin/review-reports', builder: (_, _) => const ReviewReportsScreen()),

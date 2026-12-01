@@ -556,6 +556,18 @@ class MockBackend {
     r.account = r.account.copyWith(status: status);
   }
 
+  /// Module 2.16 test hook: an independent account updates its declared participant count (AC-USVR-01).
+  void setParticipants(String accountId, int count) {
+    final r = _records[accountId]!;
+    r.account = r.account.copyWith(participantCount: count);
+  }
+
+  /// Module 2.16: every Approved Volunteer Provider (OPPORTUNITY_PUBLISHED recipients).
+  List<String> approvedProviders() => [
+    for (final r in _records.values)
+      if (r.account.status == AccountStatus.approved && r.account.orgType == OrgType.volunteerProvider) r.account.id,
+  ];
+
   /// Module 2.15: the tags an organization shows (set by the tag store); null = none yet.
   List<Map<String, dynamic>> Function(String accountId)? tagsFor;
 

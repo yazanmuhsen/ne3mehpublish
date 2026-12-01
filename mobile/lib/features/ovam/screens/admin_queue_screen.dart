@@ -77,7 +77,7 @@ class _AdminQueueScreenState extends ConsumerState<AdminQueueScreen> {
           title: Text(l.adminQueueTitle, key: const Key('admin-queue-title')),
           actions: [
             const NotificationBell(),
-            // Administrator screens of §2.5–2.15; the full administrator menu comes with 2.11 (FR-AM-01).
+            // Administrator screens of §2.5–2.16; the full administrator menu comes with 2.11 (FR-AM-01).
             PopupMenuButton<String>(
               key: const Key('admin-menu'),
               icon: const Icon(Icons.apps),
@@ -85,6 +85,7 @@ class _AdminQueueScreenState extends ConsumerState<AdminQueueScreen> {
               itemBuilder: (_) => [
                 PopupMenuItem(key: const Key('admin-impact'), value: '/admin/impact', child: ListTile(leading: const Icon(Icons.insights_outlined), title: Text(l.overviewTitle), contentPadding: EdgeInsets.zero)),
                 PopupMenuItem(key: const Key('admin-factors'), value: '/admin/impact-factors', child: ListTile(leading: const Icon(Icons.functions), title: Text(l.factorsTitle), contentPadding: EdgeInsets.zero)),
+                PopupMenuItem(key: const Key('admin-opportunities'), value: '/admin/opportunities', child: ListTile(leading: const Icon(Icons.groups_outlined), title: Text(l.homeOpportunities), contentPadding: EdgeInsets.zero)),
                 PopupMenuItem(key: const Key('admin-tag-recommendations'), value: '/admin/tag-recommendations', child: ListTile(leading: const Icon(Icons.fact_check_outlined), title: Text(l.tagRecommendationsTitle), contentPadding: EdgeInsets.zero)),
                 PopupMenuItem(key: const Key('admin-tags'), value: '/admin/tags', child: ListTile(leading: const Icon(Icons.sell_outlined), title: Text(l.tagsTitle), contentPadding: EdgeInsets.zero)),
                 PopupMenuItem(key: const Key('admin-placements'), value: '/admin/placements', child: ListTile(leading: const Icon(Icons.workspace_premium_outlined), title: Text(l.placementsTitle), contentPadding: EdgeInsets.zero)),
