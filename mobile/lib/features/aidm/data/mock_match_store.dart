@@ -109,9 +109,14 @@ class MockMatchStore {
     };
   }
 
+  static const _verified = [{'code': 'VERIFIED', 'group': 'QUALITY', 'name_en': 'Verified', 'name_ar': 'موثّقة', 'icon': 'verified'}];
+
+  /// Module 2.15: the tags the tag store gives (read now), else the derived Verified.
+  List<Map<String, dynamic>> _tags(String id) => backend.tagsFor?.call(id) ?? _verified;
+
   Map<String, dynamic> _pubOrg(String id, String name, String type) => {
     'id': id, 'name': name, 'org_type': type, 'kind': null, 'description': null, 'logo_url': null,
-    'tags': [{'code': 'VERIFIED', 'group': 'QUALITY', 'name_en': 'Verified', 'name_ar': 'موثّقة', 'icon': 'verified'}],
+    'tags': _tags(id),
     'rating': null,
   };
 
@@ -299,7 +304,7 @@ class MockMatchStore {
       for (final o in all)
         BrowseOffer.fromJson({
           ...o['offer'] as Map<String, dynamic>, 'approx_distance_km': o['km'], 'created_at': o['created_at'],
-          'donor': o['donor'], 'has_proposal_with_me': _myMatch(o['offer']['id'] as String, me.id) != null,
+          'donor': {...o['donor'] as Map<String, dynamic>, 'tags': _tags(o['donor']['id'] as String)}, 'has_proposal_with_me': _myMatch(o['offer']['id'] as String, me.id) != null,
         }),
     ], page);
     return BrowsePage(items: p.items, page: p.page, total: p.total, featured: featured?.call() ?? const []);

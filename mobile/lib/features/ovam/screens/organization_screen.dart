@@ -7,6 +7,7 @@ import '../../../core/l10n/formatters.dart';
 import '../../../core/widgets/form_kit.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../orr/providers/orr_providers.dart';
+import '../../oqst/widgets/tag_badges.dart';
 import '../../orr/widgets/review_widgets.dart';
 import '../data/models.dart';
 import '../providers/ovam_providers.dart';
@@ -106,7 +107,7 @@ class _OrganizationScreenState extends ConsumerState<OrganizationScreen> {
                   const SizedBox(height: 4),
                   org.tags.isEmpty
                       ? Text(l.noTags)
-                      : Wrap(spacing: 8, children: [for (final t in org.tags) Chip(label: Text(t))]),
+                      : TagBadges(key: const Key('org-tags'), tags: org.tags, dense: false),
                   const SizedBox(height: 24),
                   OrganizationReviews(organizationId: org.id),
                 ]),

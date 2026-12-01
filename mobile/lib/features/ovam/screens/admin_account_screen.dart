@@ -13,6 +13,7 @@ import '../data/models.dart';
 import '../providers/ovam_providers.dart';
 import '../widgets/admin_dialogs.dart';
 import '../widgets/labels.dart';
+import '../../oqst/screens/oqst_screens.dart' show AccountTagsSection;
 
 /// S9 — Admin: account detail with document viewer, status history and actions by status.
 /// FR-OVAM-02.1/02.2/02.6/02.7, 06.1–06.6, AC-OVAM-07..11, 24, 26, 30, 39, 47.
@@ -200,6 +201,11 @@ class _AdminAccountScreenState extends ConsumerState<AdminAccountScreen> {
                       ]),
                     if (a.category?.isIndependent ?? false)
                       _section(theme, l.sectionParticipants, [Text(a.participantCount == null ? '—' : formatNumber(a.participantCount!, lang))]),
+                    // Module 2.15: tags shown, revoke and re-enable (FR-OQST-06).
+                    if (a.orgType != null)
+                      _section(theme, l.tagsTitle, [
+                        AccountTagsSection(accountId: a.id, orgType: a.orgType!.api, activeTags: d.activeTags, onChanged: _load),
+                      ]),
                     _section(theme, l.sectionHistory, [
                       for (final h in d.history)
                         ListTile(

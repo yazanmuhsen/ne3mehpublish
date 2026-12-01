@@ -133,6 +133,25 @@ class Rating {
   final int count;
 }
 
+/// A tag as shown on an organization (module 2.15 TagRef): name and icon, by group (FR-OQST-04/07).
+class TagRef {
+  const TagRef({required this.code, this.group = 'QUALITY', this.nameEn = '', this.nameAr = '', this.icon = 'label'});
+
+  final String code;
+  final String group; // QUALITY | CONTRIBUTION
+  final String nameEn;
+  final String nameAr;
+  final String icon;
+
+  bool get isContribution => group == 'CONTRIBUTION';
+  String name(String languageCode) => (languageCode == 'ar' ? nameAr : nameEn).isNotEmpty ? (languageCode == 'ar' ? nameAr : nameEn) : code;
+
+  factory TagRef.fromJson(Object? j) => j is Map
+      ? TagRef(code: j['code'] as String, group: j['group'] as String? ?? 'QUALITY', nameEn: j['name_en'] as String? ?? '',
+          nameAr: j['name_ar'] as String? ?? '', icon: j['icon'] as String? ?? 'label')
+      : TagRef(code: '$j');
+}
+
 /// Public profile (BR-OVAM-06): never contact data, address, pin or registration number.
 class PublicOrganization {
   const PublicOrganization({
@@ -152,7 +171,7 @@ class PublicOrganization {
   final ProviderKind? kind;
   final String? description;
   final String? logoUrl;
-  final List<String> tags;
+  final List<TagRef> tags;
   final Rating? rating; // null = "No ratings yet"
 
   factory PublicOrganization.fromJson(Map<String, dynamic> j) {
@@ -164,7 +183,7 @@ class PublicOrganization {
       kind: ProviderKind.parse(j['kind']),
       description: j['description'] as String?,
       logoUrl: j['logo_url'] as String?,
-      tags: [for (final t in (j['tags'] as List? ?? const [])) t is Map ? '${t['code']}' : '$t'],
+      tags: [for (final t in (j['tags'] as List? ?? const [])) TagRef.fromJson(t)],
       rating: r is Map ? Rating(average: (r['average'] as num).toDouble(), count: r['count'] as int) : null,
     );
   }
@@ -225,11 +244,12 @@ class StatusHistoryEntry {
 }
 
 class AdminAccountDetail {
-  const AdminAccountDetail({required this.account, required this.history, required this.documentAvailable});
+  const AdminAccountDetail({required this.account, required this.history, required this.documentAvailable, this.activeTags = const []});
 
   final Account account;
   final List<StatusHistoryEntry> history; // newest first
   final bool documentAvailable;
+  final List<TagRef> activeTags; // module 2.15
 }
 
 class PageResult<T> {

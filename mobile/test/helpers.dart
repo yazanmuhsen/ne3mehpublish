@@ -21,6 +21,9 @@ import 'package:ne3meh/features/itr/data/mock_impact_repository.dart';
 import 'package:ne3meh/features/itr/data/mock_impact_store.dart';
 import 'package:ne3meh/features/itr/providers/itr_providers.dart';
 import 'package:ne3meh/features/itr/screens/impact_screens.dart' show reportPollProvider;
+import 'package:ne3meh/features/oqst/data/mock_tag_repository.dart';
+import 'package:ne3meh/features/oqst/data/mock_tag_store.dart';
+import 'package:ne3meh/features/oqst/providers/oqst_providers.dart';
 import 'package:ne3meh/features/ora/data/mock_recognition_repository.dart';
 import 'package:ne3meh/features/ora/data/mock_recognition_store.dart';
 import 'package:ne3meh/features/ora/providers/ora_providers.dart';
@@ -72,6 +75,7 @@ Future<ProviderContainer> pumpApp(
   MockImpactStore? impact,
   MockReviewStore? reviews,
   MockRecognitionStore? recognition,
+  MockTagStore? tags,
   ShareFile? share,
   DatePick? datePicker,
   TimePick? timePicker,
@@ -81,6 +85,7 @@ Future<ProviderContainer> pumpApp(
   final p = pickers ?? FakePickers();
   final donationStore = donations ?? reviews?.donations ?? MockDonationStore(b);
   final reviewStore = reviews ?? MockReviewStore(donationStore);
+  final tagStore = tags ?? MockTagStore(b);
   final matchStore = matches ?? MockMatchStore(b);
   final recognitionStore = recognition ?? MockRecognitionStore(b, matches: matchStore);
   final languageStore = store ?? MemoryLanguageStore(deviceLanguage);
@@ -97,6 +102,7 @@ Future<ProviderContainer> pumpApp(
         extractionPollProvider.overrideWithValue(null),
         requestRepositoryProvider.overrideWithValue(MockRequestRepository(requests ?? MockRequestStore(b))),
         matchRepositoryProvider.overrideWithValue(MockMatchRepository(matchStore)),
+        tagRepositoryProvider.overrideWithValue(MockTagRepository(tagStore)),
         recognitionRepositoryProvider.overrideWithValue(MockRecognitionRepository(recognitionStore)),
         donationRepositoryProvider.overrideWithValue(MockDonationRepository(donationStore)),
         thcRepositoryProvider.overrideWithValue(MockThcRepository(donationStore)),
@@ -161,6 +167,8 @@ TextDirection directionOf(WidgetTester tester) =>
 /// Opens an administrator screen from the app bar's menu (2.5–2.10 entries).
 Future<void> openAdminMenu(WidgetTester tester, String key) async {
   await tapVisible(tester, find.byKey(const Key('admin-menu')));
+  await tester.ensureVisible(find.byKey(Key(key))); // the menu scrolls once it is taller than the screen
+  await tester.pumpAndSettle();
   await tester.tap(find.byKey(Key(key)));
   await tester.pumpAndSettle();
 }

@@ -174,6 +174,9 @@ void main() {
       expect(find.byKey(const Key('browse-title')), findsOneWidget);
       expect(y(tester, 'browse-mock-offer-1'), lessThan(y(tester, 'browse-mock-offer-6')));
       expect(find.byKey(const Key('has-proposal-mock-offer-1')), findsOneWidget);
+      // Cards with tags (2.15) and placements (2.14) are taller: the last card is built once scrolled near.
+      await tester.scrollUntilVisible(find.text(ar.distanceUnder1), 200,
+          scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last);
       expect(find.text(ar.distanceUnder1), findsOneWidget); // school bags, 0 km
       await tapVisible(tester, find.byKey(const Key('bfilter-FRESH_PRODUCE')));
       expect(find.byKey(const Key('browse-mock-offer-6')), findsOneWidget);

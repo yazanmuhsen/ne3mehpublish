@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/itr/screens/impact_screens.dart';
+import '../features/oqst/screens/oqst_screens.dart';
 import '../features/ora/data/models.dart' show Placement;
 import '../features/ora/screens/ora_screens.dart';
 import '../features/orr/screens/review_form_screen.dart';
@@ -138,6 +139,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/admin/placements', builder: (_, _) => const PlacementsScreen()),
       GoRoute(path: '/admin/placements/new', builder: (_, s) => PlacementFormScreen(organization: s.extra as (String, String)?)),
       GoRoute(path: '/admin/placements/:id/edit', builder: (_, s) => PlacementFormScreen(key: ValueKey('pl-${s.pathParameters['id']}'), placement: s.extra as Placement?)),
+      GoRoute(path: '/admin/tags', builder: (_, _) => const TagsScreen()),
+      GoRoute(path: '/admin/tag-recommendations', builder: (_, _) => const TagRecommendationsScreen()),
       GoRoute(path: '/admin/review-reports', builder: (_, _) => const ReviewReportsScreen()),
       GoRoute(path: '/admin/review-reports/:id', builder: (_, s) => ReviewReportScreen(key: ValueKey('rr-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
       GoRoute(path: '/admin/donations', builder: (_, _) => const HistoryScreen(admin: true)),

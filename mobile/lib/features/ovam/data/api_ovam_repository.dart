@@ -110,6 +110,7 @@ class ApiOvamRepository implements OvamRepository {
       account: _account(body),
       history: [for (final h in body['status_history'] as List) StatusHistoryEntry.fromJson(h as Map<String, dynamic>)],
       documentAvailable: body['document_available'] as bool? ?? false,
+      activeTags: [for (final t in body['active_tags'] as List? ?? const []) TagRef.fromJson(t)],
     );
   }
 

@@ -6,6 +6,7 @@ import '../../dcm/screens/my_offers_screen.dart' show formatQuantity;
 import '../../dcm/widgets/offer_labels.dart';
 import '../../ovam/data/models.dart' show PublicOrganization;
 import '../data/models.dart';
+import '../../oqst/widgets/tag_badges.dart';
 
 extension MatchLabels on AppLocalizations {
   String matchStatusName(MatchStatus s) => switch (s) {
@@ -186,14 +187,9 @@ class OrgBadges extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final lang = Localizations.localeOf(context).languageCode;
-    return Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-      for (final t in org.tags)
-        if (t == 'VERIFIED')
-          Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.verified, size: 16, color: Theme.of(context).colorScheme.primary),
-            const SizedBox(width: 2),
-            Text(l.tagVerified),
-          ]),
+    // Module 2.15: tags with name and icon, quality and contribution as separate groups (FR-OQST-04/07).
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+      TagBadges(tags: org.tags),
       Text(org.rating == null ? l.noRatingsYet : '★ ${formatNumber(org.rating!.average, lang)} (${org.rating!.count})'),
     ]);
   }

@@ -358,7 +358,7 @@ class MockBackend {
       kind: a.kind,
       description: a.description,
       logoUrl: a.logoUrl,
-      tags: const [],
+      tags: [for (final t in tagsFor?.call(a.id) ?? const <Map<String, dynamic>>[]) TagRef.fromJson(t)],
       rating: r.rating,
     );
   }
@@ -383,7 +383,8 @@ class MockBackend {
   AdminAccountDetail adminAccount(String id) {
     _requireAdmin();
     final r = _orgTarget(id);
-    return AdminAccountDetail(account: view(id), history: r.history.reversed.toList(), documentAvailable: r.document != null);
+    return AdminAccountDetail(account: view(id), history: r.history.reversed.toList(), documentAvailable: r.document != null,
+        activeTags: [for (final t in tagsFor?.call(id) ?? const <Map<String, dynamic>>[]) TagRef.fromJson(t)]);
   }
 
   DownloadedFile adminAccountDocument(String id) {
@@ -554,6 +555,9 @@ class MockBackend {
     final r = _byEmail(email)!;
     r.account = r.account.copyWith(status: status);
   }
+
+  /// Module 2.15: the tags an organization shows (set by the tag store); null = none yet.
+  List<Map<String, dynamic>> Function(String accountId)? tagsFor;
 
   /// Module 2.13: the review store keeps each profile's rating (FR-ORR-05).
   void setRating(String accountId, Rating? rating) => _records[accountId]?.rating = rating;
