@@ -17,6 +17,7 @@ from app.modules.dcc import router as dcc_router
 from app.modules.thc import router as thc_router
 from app.modules.itr import router as itr_router
 from app.modules.ora import router as ora_router
+from app.modules.oqst import router as oqst_router
 from app.modules.orr import router as orr_router
 from app.modules.cnm import router as cnm_router
 from app.modules.dcm import router as dcm_router
@@ -69,6 +70,7 @@ def create_app() -> FastAPI:
     api.include_router(itr_router.router)  # 2.10
     api.include_router(orr_router.router)  # 2.13
     api.include_router(ora_router.router)  # 2.14
+    api.include_router(oqst_router.router)  # 2.15
     app.include_router(api)
     return app
 

@@ -572,7 +572,10 @@ def admin_account(session: Session, account_id: uuid.UUID) -> dict[str, Any]:
         }
         for log in logs
     ]
-    return {"account": account_out(session, a), "status_history": history, "document_available": a.document_file_id is not None}
+    from app.modules.oqst.service import tags_for  # 2.15: active_tags (openapi AdminAccountDetail)
+
+    return {"account": account_out(session, a), "status_history": history, "document_available": a.document_file_id is not None,
+            "active_tags": tags_for(session, a)}
 
 
 def admin_account_document(session: Session, account_id: uuid.UUID) -> StoredFile:

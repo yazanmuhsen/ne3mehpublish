@@ -295,3 +295,19 @@ Paths: `A/` = `backend/app/modules/ora/`. Backend tests: **AT** = `b/tests/ora/t
 | FR-ORA-07 | 2.14 | BUILT | ranking never reads placements; m PlacementChip | AT::test_fr_ora_07_*; W14 | "Sponsored" label |
 | FR-ORA-08 | 2.14 | BUILT | A/service.py ranking (score, ties) | AT::test_fr_ora_08_* (2) | D-29 weights from settings |
 | FR-ORA-09 | 2.14 | BUILT | A/service.py suggestions; m PlacementsScreen suggestions + Feature | AT::test_fr_ora_09_*; W14; LIVE14 | last completed month |
+
+## Module 2.15 — OQST
+
+Paths: `Q/` = `backend/app/modules/oqst/`. Backend tests: **QT** = `b/tests/oqst/test_oqst.py`. **W15** = `m/test/oqst_screens_test.dart`. **LIVE15** = `m/test_live/oqst_api_live_test.dart` (by hand, uvicorn + `python -m app.modules.oqst.jobs`).
+
+| Requirement ID | Module | Status | File(s) | Test(s) | Note |
+|---|---|---|---|---|---|
+| Tag table (§2.15) | 2.15 | BUILT | migration 0014 (seeded `tag`), criteria in platform_settings | QT::test_fr_oqst_01_07_*; W15 | four tags, default criteria |
+| FR-OQST-01 | 2.15 | BUILT | Q/service.py list_tags, tag_out | QT::test_fr_oqst_01_07_*; W15 | AR/EN name, description, icon, group, mode, criteria |
+| FR-OQST-02 | 2.15 | BUILT | Q/service.py update_tag; m TagsScreen | QT::test_fr_oqst_02_*, test_fr_oqst_05_06_*; W15; LIVE15 | applied at the next reassessment; TAG_CHANGED |
+| FR-OQST-03 | 2.15 | BUILT | Q/service.py shown_codes, decide; m TagRecommendationsScreen | QT::test_fr_oqst_03_* (4, incl. race); W15 (2); LIVE15 | Verified derived; recommendation queue |
+| FR-OQST-04 | 2.15 | BUILT | Q/service.py tags_for; ovam/aidm stubs replaced; m TagBadges | QT::test_fr_oqst_03_04_*; W15 (2); LIVE15 | profiles, browse, proposals, rankings, admin account |
+| FR-OQST-05 | 2.15 | BUILT | Q/jobs.py, Q/service.py run_reassessment, period_key | QT::test_fr_oqst_05_* (3, incl. race), test_top_contributor_*; LIVE15 | one run per period |
+| FR-OQST-06 | 2.15 | BUILT | Q/service.py reassess_account, revoke, re_enable; m AccountTagsSection | QT::test_fr_oqst_06_* (2), test_fr_oqst_05_06_*, test_fr_oqst_03_premium_*; W15 | revoked stays revoked until re-enabled; TAG_ADDED / TAG_REMOVED |
+| FR-OQST-07 | 2.15 | BUILT | QUALITY / CONTRIBUTION order; m TagBadges groups | QT::test_fr_oqst_01_07_*; W15 | separate groups |
+| FR-ORA-05 | 2.15 | BUILT | TOP_CONTRIBUTOR = contribution badge from `ora.ranking` | QT::test_top_contributor_* | postponed from 2.14 |

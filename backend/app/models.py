@@ -21,6 +21,7 @@ def load_all_models() -> None:
     import app.modules.itr.models  # noqa: F401 (2.10)
     import app.modules.orr.models  # noqa: F401 (2.13)
     import app.modules.ora.models  # noqa: F401 (2.14)
+    import app.modules.oqst.models  # noqa: F401 (2.15)
     import app.modules.na.service  # noqa: F401 (2.8: registers the logout hook)
 
 
@@ -34,3 +35,4 @@ def load_all_jobs() -> None:
     import app.modules.aidm.jobs  # noqa: F401 (2.5: matching runs, explanations, expiry, deferred pairs)
     import app.modules.thc.jobs  # noqa: F401 (2.7: handoff timers)
     import app.modules.itr.jobs  # noqa: F401 (2.10: report generation)
+    import app.modules.oqst.jobs  # noqa: F401 (2.15: tag reassessment)

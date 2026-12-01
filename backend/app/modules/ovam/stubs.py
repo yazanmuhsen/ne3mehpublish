@@ -42,10 +42,14 @@ def request_matching_for_account(session: Session, account_id: uuid.UUID) -> Non
     aidm.request_matching_for_account(session, account_id)
 
 
-# STUB: replaced by module 2.15
+# replaced by module 2.15
 def tags_for(account: Any) -> list[dict[str, Any]]:
-    """Tags shown on the public profile (BR-OVAM-06). Verified and the others belong to 2.15."""
-    return []
+    """Tags shown on the public profile (BR-OVAM-06, FR-OQST-04)."""
+    from sqlalchemy.orm import object_session
+
+    from app.modules.oqst.service import tags_for as oqst_tags
+
+    return oqst_tags(object_session(account), account)
 
 
 # replaced by module 2.13

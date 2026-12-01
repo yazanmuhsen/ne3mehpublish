@@ -325,7 +325,8 @@ def test_ac_ovam_23_public_profile_hides_contact_data(client):
     org = r.json()["organization"]
     assert r.status_code == 200
     assert set(org) == {"id", "name", "org_type", "kind", "description", "logo_url", "tags", "rating"}
-    assert org["description"] == "We serve 300 families" and org["tags"] == [] and org["rating"] is None
+    # 2.15 replaced the 2.1 stub: Verified is shown for every Approved account (FR-OQST-03, CR-044).
+    assert org["description"] == "We serve 300 families" and [t["code"] for t in org["tags"]] == ["VERIFIED"] and org["rating"] is None
     assert client.get(org["logo_url"], headers=ha).content == PNG
     set_status(b.id, AccountStatus.SUSPENDED)
     assert client.get(f"/api/v1/organizations/{b.id}", headers=ha).status_code == 404

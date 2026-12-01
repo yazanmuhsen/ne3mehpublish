@@ -7,15 +7,16 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.core.auth.models import Account, AccountStatus
+from app.core.auth.models import Account
 
-VERIFIED = {"code": "VERIFIED", "group": "QUALITY", "name_en": "Verified", "name_ar": "موثّقة", "icon": "verified"}
-
-
-# STUB: replaced by module 2.15
+# replaced by module 2.15
 def organization_tags(account: Account) -> list[dict[str, Any]]:
-    """Tags on a public profile: Verified is derived for every Approved account (FR-OQST-03, D-30)."""
-    return [VERIFIED] if account.status == AccountStatus.APPROVED.value else []
+    """Tags on a public profile (FR-OQST-03/04): Verified derived unless revoked, plus the assigned tags."""
+    from sqlalchemy.orm import object_session
+
+    from app.modules.oqst.service import tags_for
+
+    return tags_for(object_session(account), account)
 
 
 # replaced by module 2.13
