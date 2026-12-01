@@ -279,3 +279,19 @@ Paths: `O/` = `backend/app/modules/orr/`. Backend tests: **OT** = `b/tests/orr/t
 | FR-ORR-07 | 2.13 | BUILT | O/service.py report_review; report_open_review_uq; m ReviewCard report | OT::test_fr_orr_07_* (2); W13; LIVE13 | Report type REVIEW (D-26) |
 | FR-ORR-08 | 2.13 | BUILT | dcc _party_donation + access(DONATOR, RECEIVER) | OT::test_fr_orr_08_*; W13 | |
 | FR-ORR-09 | 2.13 | BUILT | O/service.py moderate; review_moderation_log; m review_moderation_screens.dart | OT::test_fr_orr_09_* (4, incl. race), test_c9_*; W13 (2); LIVE13 | Keep / Remove (D-28); restore not built (C8) |
+
+## Module 2.14 — ORA
+
+Paths: `A/` = `backend/app/modules/ora/`. Backend tests: **AT** = `b/tests/ora/test_ora.py`. **W14** = `m/test/ora_screens_test.dart`. **LIVE14** = `m/test_live/ora_api_live_test.dart` (by hand, uvicorn).
+
+| Requirement ID | Module | Status | File(s) | Test(s) | Note |
+|---|---|---|---|---|---|
+| FR-ORA-01 | 2.14 | BUILT | A/service.py ranking; m ora/widgets RankingCard | AT::test_fr_ora_01_*; W14 | estimated kg via 2.10 factors; litres excluded |
+| FR-ORA-02 | 2.14 | BUILT | A/service.py top_contributors, period_range; m TopDonorsScreen | AT::test_fr_ora_02_*, test_c3_*; W14 (2); LIVE14 | MONTH/QUARTER/YEAR/CUSTOM, end capped at today |
+| FR-ORA-03 | 2.14 | BUILT | placement (0013); A/service.py create_placement | AT::test_fr_ora_03_06_*; W14 | FEATURED needs a Donator (SD v2.2) |
+| FR-ORA-04 | 2.14 | BUILT | A/service.py active_placements; aidm stub replaced; m HomePlacements, browse slot | AT::test_fr_ora_04_06_*; W14 (2); LIVE14 | every Approved account; Receiver browse |
+| FR-ORA-05 | 2.14 | POSTPONED | — | — | badges are the §2.15 contribution tags (module 2.15) |
+| FR-ORA-06 | 2.14 | BUILT | A/service.py create/update/remove, _check_cap under the settings lock | AT::test_fr_ora_06_* (3, incl. race), test_fr_ora_04_06_*; W14 (3); LIVE14 | cap per day; ends automatically (effective); hidden when restricted |
+| FR-ORA-07 | 2.14 | BUILT | ranking never reads placements; m PlacementChip | AT::test_fr_ora_07_*; W14 | "Sponsored" label |
+| FR-ORA-08 | 2.14 | BUILT | A/service.py ranking (score, ties) | AT::test_fr_ora_08_* (2) | D-29 weights from settings |
+| FR-ORA-09 | 2.14 | BUILT | A/service.py suggestions; m PlacementsScreen suggestions + Feature | AT::test_fr_ora_09_*; W14; LIVE14 | last completed month |

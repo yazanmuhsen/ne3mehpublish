@@ -28,10 +28,12 @@ def organization_rating(account: Account) -> dict[str, Any] | None:
     return rating_summary(object_session(account), account.id)
 
 
-# STUB: replaced by module 2.14
+# replaced by module 2.14
 def featured_placements(session: Session) -> list[dict[str, Any]]:
-    """Active placements for the browse slot (FR-ORA-04); none until 2.14."""
-    return []
+    """Active placements for the browse slot (FR-ORA-04)."""
+    from app.modules.ora.service import active_placements
+
+    return active_placements(session)
 
 
 # replaced by modules 2.6 (contacts) and 2.7 (donation_progress)
