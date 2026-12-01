@@ -311,3 +311,25 @@ Paths: `Q/` = `backend/app/modules/oqst/`. Backend tests: **QT** = `b/tests/oqst
 | FR-OQST-06 | 2.15 | BUILT | Q/service.py reassess_account, revoke, re_enable; m AccountTagsSection | QT::test_fr_oqst_06_* (2), test_fr_oqst_05_06_*, test_fr_oqst_03_premium_*; W15 | revoked stays revoked until re-enabled; TAG_ADDED / TAG_REMOVED |
 | FR-OQST-07 | 2.15 | BUILT | QUALITY / CONTRIBUTION order; m TagBadges groups | QT::test_fr_oqst_01_07_*; W15 | separate groups |
 | FR-ORA-05 | 2.15 | BUILT | TOP_CONTRIBUTOR = contribution badge from `ora.ranking` | QT::test_top_contributor_* | postponed from 2.14 |
+
+## Module 2.16 — USVR
+
+Paths: `V/` = `backend/app/modules/usvr/`. Backend tests: **VT** = `b/tests/usvr/test_usvr.py`. **W16** = `m/test/usvr_screens_test.dart`. **LIVE16** = `m/test_live/usvr_api_live_test.dart` (by hand, uvicorn).
+
+| Requirement ID | Module | Status | File(s) | Test(s) | Note |
+|---|---|---|---|---|---|
+| FR-USVR-01 | 2.16 | BUILT | V/service.py create, _check; m OpportunityFormScreen | VT::test_fr_usvr_01_02_*; W16 (2); LIVE16 | |
+| FR-USVR-02 | 2.16 | BUILT | required_skills, minimum_age | VT::test_fr_usvr_01_02_*; W16 | |
+| FR-USVR-03 | 2.16 | BUILT (as stated) | provider = §2.1 institutional / independent accounts | VT (school, independent fixtures) | 03.2 REMOVED |
+| FR-USVR-04 | 2.16 | BUILT | V/service.py browse; m BrowseOpportunitiesScreen | VT::test_fr_usvr_04_*; W16; LIVE16 | |
+| FR-USVR-05 | 2.16 | REMOVED | — | — | D-04: no student accounts |
+| FR-USVR-06 | 2.16 | BUILT | V/service.py apply; m ApplyScreen | VT::test_fr_usvr_06_* (2), test_ac_usvr_01_*; W16 (2); LIVE16 | declaration; one per provider |
+| FR-USVR-07 | 2.16 | BUILT | V/service.py decide, withdraw; m OpportunityScreen | VT::test_ac_usvr_02_*, test_fr_usvr_07_* (3, incl. race); W16 (2); LIVE16 | over-capacity confirmation; contacts after acceptance |
+| FR-USVR-08 | 2.16 | BUILT | §2.8 events through na.notify | VT (notification assertions in 01, 06, 07, 09); LIVE16 | |
+| FR-USVR-09 | 2.16 | BUILT | V/service.py update, cancel | VT::test_fr_usvr_09_* (2); W16 | edit before the date; re-evaluated; changes notify |
+| FR-USVR-10 | 2.16 | BUILT | V/service.py complete | VT::test_fr_usvr_10_*; W16 | Pending → CLOSED (SD v2.2) |
+| FR-USVR-11 | 2.16 | BUILT | mine, applications/mine, admin list; m MyOpportunities/MyApplications | VT::test_fr_usvr_11_12_* | |
+| FR-USVR-12 | 2.16 | BUILT | no participant data; _visible; counterpart_contact only when ACCEPTED | VT::test_fr_usvr_11_12_*, test_ac_usvr_02_* | |
+| FR-USVR-13 | 2.16 | REMOVED | — | — | D-04: replaced by the declaration |
+| AC-USVR-01 | 2.16 | BUILT | PARTICIPANTS_BELOW_MINIMUM | VT::test_ac_usvr_01_*; W16 | |
+| AC-USVR-02 | 2.16 | BUILT | FILLED / back to OPEN | VT::test_ac_usvr_02_*; W16; LIVE16 | |
