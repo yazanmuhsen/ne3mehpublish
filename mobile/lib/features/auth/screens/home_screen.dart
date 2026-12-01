@@ -7,6 +7,7 @@ import '../../../core/l10n/language.dart';
 import '../../../core/widgets/settings_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../na/widgets/notification_bell.dart';
+import '../../ora/widgets/ora_widgets.dart';
 import '../data/models.dart';
 import '../providers/auth_controller.dart';
 
@@ -55,6 +56,8 @@ class HomeScreen extends ConsumerWidget {
             const SizedBox(height: 8),
             Text(l.todayIs(formatLongDate(DateTime.now(), language.name)), key: const Key('today')),
             const SizedBox(height: 24),
+            // Module 2.14: active placements on every Approved account's home (FR-ORA-04).
+            if (account.role != Role.admin) const HomePlacements(),
             if (account.orgType == OrgType.donator) ...[
               // Module 2.2: the Donator's offers.
               FilledButton.icon(
@@ -169,6 +172,16 @@ class HomeScreen extends ConsumerWidget {
                   child: Text(l.homePlaceholder, style: theme.textTheme.bodyLarge),
                 ),
               ),
+            // Module 2.14: top donors, for every Approved organization (FR-ORA-02).
+            if (account.role != Role.admin) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const Key('home-top-donors'),
+                onPressed: () => context.push('/recognition'),
+                icon: const Icon(Icons.emoji_events_outlined),
+                label: Text(l.topDonorsTitle),
+              ),
+            ],
           ],
         ),
       ),

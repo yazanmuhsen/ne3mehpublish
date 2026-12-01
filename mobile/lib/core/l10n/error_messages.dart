@@ -39,6 +39,8 @@ String errorMessage(AppLocalizations l, String code, {DateTime? lockedUntil, Str
   'OFFER_UNAVAILABLE' => l.errorOfferUnavailable,
   'SETTINGS_CHANGED' => l.errorSettingsChanged,
   'ARRANGEMENT_CHANGED' => l.errorArrangementChanged,
+  'LIMIT_REACHED' => l.errorLimitReached,
+  'PLACEMENT_CHANGED' => l.errorPlacementChanged,
   'HANDOFF_CONTACT_REQUIRED' => l.errorHandoffContactRequired,
   'ALREADY_EXISTS' => l.errorAlreadyExists,
   'NO_OPEN_REPORT' => l.errorNoOpenReport,

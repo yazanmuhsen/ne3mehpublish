@@ -76,6 +76,16 @@ class _PagedListState<T> extends ConsumerState<PagedList<T>> {
 
   @override
   Widget build(BuildContext context) {
+    // With a header (e.g. the 2.14 suggestions), the empty state keeps the header above the empty text.
+    if (widget.header != null && !_loading && _items.isEmpty && _error == null) {
+      return RefreshIndicator(
+        onRefresh: _reload,
+        child: ListView(physics: const AlwaysScrollableScrollPhysics(), children: [
+          widget.header!,
+          Padding(padding: const EdgeInsets.all(24), child: Center(child: Text(widget.emptyText, key: const Key('paged-empty')))),
+        ]),
+      );
+    }
     return StateView(
       loading: _loading && _items.isEmpty,
       error: _items.isEmpty ? _error : null,

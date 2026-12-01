@@ -77,7 +77,7 @@ class _AdminQueueScreenState extends ConsumerState<AdminQueueScreen> {
           title: Text(l.adminQueueTitle, key: const Key('admin-queue-title')),
           actions: [
             const NotificationBell(),
-            // Administrator screens of §2.5–2.13; the full administrator menu comes with 2.11 (FR-AM-01).
+            // Administrator screens of §2.5–2.14; the full administrator menu comes with 2.11 (FR-AM-01).
             PopupMenuButton<String>(
               key: const Key('admin-menu'),
               icon: const Icon(Icons.apps),
@@ -85,6 +85,8 @@ class _AdminQueueScreenState extends ConsumerState<AdminQueueScreen> {
               itemBuilder: (_) => [
                 PopupMenuItem(key: const Key('admin-impact'), value: '/admin/impact', child: ListTile(leading: const Icon(Icons.insights_outlined), title: Text(l.overviewTitle), contentPadding: EdgeInsets.zero)),
                 PopupMenuItem(key: const Key('admin-factors'), value: '/admin/impact-factors', child: ListTile(leading: const Icon(Icons.functions), title: Text(l.factorsTitle), contentPadding: EdgeInsets.zero)),
+                PopupMenuItem(key: const Key('admin-placements'), value: '/admin/placements', child: ListTile(leading: const Icon(Icons.workspace_premium_outlined), title: Text(l.placementsTitle), contentPadding: EdgeInsets.zero)),
+                PopupMenuItem(key: const Key('admin-top-donors'), value: '/admin/recognition', child: ListTile(leading: const Icon(Icons.emoji_events_outlined), title: Text(l.topDonorsTitle), contentPadding: EdgeInsets.zero)),
                 PopupMenuItem(key: const Key('admin-review-reports'), value: '/admin/review-reports', child: ListTile(leading: const Icon(Icons.rate_review_outlined), title: Text(l.reviewReportsTitle), contentPadding: EdgeInsets.zero)),
                 PopupMenuItem(key: const Key('admin-under-review-list'), value: '/admin/under-review', child: ListTile(leading: const Icon(Icons.gavel_outlined), title: Text(l.underReviewListTitle), contentPadding: EdgeInsets.zero)),
                 PopupMenuItem(key: const Key('admin-donations'), value: '/admin/donations', child: ListTile(leading: const Icon(Icons.local_shipping_outlined), title: Text(l.donationsTitle), contentPadding: EdgeInsets.zero)),

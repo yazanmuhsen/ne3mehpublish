@@ -14,6 +14,8 @@ import '../../ovam/data/models.dart' show PageResult;
 import '../data/models.dart';
 import '../providers/aidm_providers.dart';
 import '../widgets/match_labels.dart';
+import '../../ora/data/models.dart' show Placement;
+import '../../ora/widgets/ora_widgets.dart';
 import '../widgets/paged_list.dart';
 
 /// M4 — Receivers browse effectively Available offers of Approved donors (PFR-AIDM-03): newest first,
@@ -67,8 +69,13 @@ class _BrowseScreenState extends ConsumerState<BrowseScreen> {
               emptyText: l.browseEmpty,
               header: _featured.isEmpty
                   ? Padding(padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8), child: Text(l.browseInfo, key: const Key('browse-info')))
-                  : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Padding(padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 4), child: Text(l.browseFeatured, key: const Key('featured-slot'))),
+                  : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      // Module 2.14: the active placements (FR-ORA-04).
+                      Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 4),
+                        child: PlacementCards(key: const Key('featured-slot'), title: l.browseFeatured,
+                            placements: [for (final f in _featured) Placement.fromJson(f)]),
+                      ),
                       Padding(padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8), child: Text(l.browseInfo)),
                     ]),
               itemBuilder: (context, o, reload) => ListTile(

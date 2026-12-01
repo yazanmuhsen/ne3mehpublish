@@ -21,6 +21,9 @@ import 'package:ne3meh/features/itr/data/mock_impact_repository.dart';
 import 'package:ne3meh/features/itr/data/mock_impact_store.dart';
 import 'package:ne3meh/features/itr/providers/itr_providers.dart';
 import 'package:ne3meh/features/itr/screens/impact_screens.dart' show reportPollProvider;
+import 'package:ne3meh/features/ora/data/mock_recognition_repository.dart';
+import 'package:ne3meh/features/ora/data/mock_recognition_store.dart';
+import 'package:ne3meh/features/ora/providers/ora_providers.dart';
 import 'package:ne3meh/features/orr/data/mock_review_repository.dart';
 import 'package:ne3meh/features/orr/data/mock_review_store.dart';
 import 'package:ne3meh/features/orr/providers/orr_providers.dart';
@@ -68,6 +71,7 @@ Future<ProviderContainer> pumpApp(
   MockDonationStore? donations,
   MockImpactStore? impact,
   MockReviewStore? reviews,
+  MockRecognitionStore? recognition,
   ShareFile? share,
   DatePick? datePicker,
   TimePick? timePicker,
@@ -77,6 +81,8 @@ Future<ProviderContainer> pumpApp(
   final p = pickers ?? FakePickers();
   final donationStore = donations ?? reviews?.donations ?? MockDonationStore(b);
   final reviewStore = reviews ?? MockReviewStore(donationStore);
+  final matchStore = matches ?? MockMatchStore(b);
+  final recognitionStore = recognition ?? MockRecognitionStore(b, matches: matchStore);
   final languageStore = store ?? MemoryLanguageStore(deviceLanguage);
   await tester.pumpWidget(
     ProviderScope(
@@ -90,7 +96,8 @@ Future<ProviderContainer> pumpApp(
         extractionRepositoryProvider.overrideWithValue(MockExtractionRepository(extractions ?? MockExtractionStore(b, offerStore))),
         extractionPollProvider.overrideWithValue(null),
         requestRepositoryProvider.overrideWithValue(MockRequestRepository(requests ?? MockRequestStore(b))),
-        matchRepositoryProvider.overrideWithValue(MockMatchRepository(matches ?? MockMatchStore(b))),
+        matchRepositoryProvider.overrideWithValue(MockMatchRepository(matchStore)),
+        recognitionRepositoryProvider.overrideWithValue(MockRecognitionRepository(recognitionStore)),
         donationRepositoryProvider.overrideWithValue(MockDonationRepository(donationStore)),
         thcRepositoryProvider.overrideWithValue(MockThcRepository(donationStore)),
         reviewRepositoryProvider.overrideWithValue(MockReviewRepository(reviewStore)),
@@ -126,6 +133,11 @@ Future<void> logIn(WidgetTester tester, String email, {String password = MockAut
 
 /// Scrolls the widget into view first (large text sizes and long forms push it below the fold).
 Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+  // Lazy lists (home at large text, 2.14 placements above the buttons) build a widget only once it is near view.
+  final vertical = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+  if (finder.evaluate().isEmpty && vertical.evaluate().isNotEmpty) {
+    await tester.scrollUntilVisible(finder, 200, scrollable: vertical.first);
+  }
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
   await tester.tap(finder);

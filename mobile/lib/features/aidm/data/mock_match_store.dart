@@ -13,6 +13,9 @@ class MockMatchStore {
   }
 
   final MockBackend backend;
+
+  /// Module 2.14: the browse placement slot (set by the recognition store).
+  List<Map<String, dynamic>> Function()? featured;
   final Map<String, _Match> _matches = {};
   final List<Map<String, dynamic>> _browse = [];
   final List<Map<String, dynamic>> _settingLog = [];
@@ -299,7 +302,7 @@ class MockMatchStore {
           'donor': o['donor'], 'has_proposal_with_me': _myMatch(o['offer']['id'] as String, me.id) != null,
         }),
     ], page);
-    return BrowsePage(items: p.items, page: p.page, total: p.total);
+    return BrowsePage(items: p.items, page: p.page, total: p.total, featured: featured?.call() ?? const []);
   }
 
   BrowseOfferDetail browseOffer(String offerId) {

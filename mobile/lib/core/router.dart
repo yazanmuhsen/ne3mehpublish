@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/itr/screens/impact_screens.dart';
+import '../features/ora/data/models.dart' show Placement;
+import '../features/ora/screens/ora_screens.dart';
 import '../features/orr/screens/review_form_screen.dart';
 import '../features/orr/screens/review_moderation_screens.dart';
 import '../features/thc/screens/under_review_screen.dart';
@@ -68,7 +70,7 @@ String? authRedirect(AuthState auth, String location) {
     SignedIn(:final account) when account.needsStatusScreen =>
       (location == '/status' || (location == '/status/edit' && account.status == AccountStatus.rejected)) ? null : '/status',
     // Offers (2.2) and requests (2.4): the app only routes; the backend refuses the wrong type (FORBIDDEN).
-    SignedIn() => (location == '/home' || under('/profile') || under('/organizations') || under('/offers') || under('/requests') || under('/describe') || under('/extractions') || under('/drafts') || under('/matches') || under('/browse') || under('/donations') || under('/impact')) ? null : '/home',
+    SignedIn() => (location == '/home' || under('/profile') || under('/organizations') || under('/offers') || under('/requests') || under('/describe') || under('/extractions') || under('/drafts') || under('/matches') || under('/browse') || under('/donations') || under('/impact') || under('/recognition')) ? null : '/home',
   };
 }
 
@@ -131,6 +133,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/donations/:id', builder: (_, s) => DonationScreen(key: ValueKey('dn-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
       GoRoute(path: '/donations/:id/arrangement', builder: (_, s) => ArrangementFormScreen(key: ValueKey('arr-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
       GoRoute(path: '/donations/:id/review', builder: (_, s) => ReviewFormScreen(key: ValueKey('rv-${s.pathParameters['id']}'), donationId: s.pathParameters['id']!)),
+      GoRoute(path: '/recognition', builder: (_, _) => const TopDonorsScreen()),
+      GoRoute(path: '/admin/recognition', builder: (_, _) => const TopDonorsScreen(key: ValueKey('admin-top'))),
+      GoRoute(path: '/admin/placements', builder: (_, _) => const PlacementsScreen()),
+      GoRoute(path: '/admin/placements/new', builder: (_, s) => PlacementFormScreen(organization: s.extra as (String, String)?)),
+      GoRoute(path: '/admin/placements/:id/edit', builder: (_, s) => PlacementFormScreen(key: ValueKey('pl-${s.pathParameters['id']}'), placement: s.extra as Placement?)),
       GoRoute(path: '/admin/review-reports', builder: (_, _) => const ReviewReportsScreen()),
       GoRoute(path: '/admin/review-reports/:id', builder: (_, s) => ReviewReportScreen(key: ValueKey('rr-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
       GoRoute(path: '/admin/donations', builder: (_, _) => const HistoryScreen(admin: true)),
