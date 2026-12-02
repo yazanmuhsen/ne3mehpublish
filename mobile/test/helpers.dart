@@ -21,6 +21,9 @@ import 'package:ne3meh/features/itr/data/mock_impact_repository.dart';
 import 'package:ne3meh/features/itr/data/mock_impact_store.dart';
 import 'package:ne3meh/features/itr/providers/itr_providers.dart';
 import 'package:ne3meh/features/itr/screens/impact_screens.dart' show reportPollProvider;
+import 'package:ne3meh/features/am/data/mock_admin_repository.dart';
+import 'package:ne3meh/features/am/data/mock_admin_store.dart';
+import 'package:ne3meh/features/am/providers/am_providers.dart';
 import 'package:ne3meh/features/oqst/data/mock_tag_repository.dart';
 import 'package:ne3meh/features/usvr/data/mock_volunteer_repository.dart';
 import 'package:ne3meh/features/usvr/data/mock_volunteer_store.dart';
@@ -80,6 +83,7 @@ Future<ProviderContainer> pumpApp(
   MockRecognitionStore? recognition,
   MockTagStore? tags,
   MockVolunteerStore? volunteering,
+  MockAdminStore? administration,
   ShareFile? share,
   DatePick? datePicker,
   TimePick? timePicker,
@@ -107,6 +111,7 @@ Future<ProviderContainer> pumpApp(
         requestRepositoryProvider.overrideWithValue(MockRequestRepository(requests ?? MockRequestStore(b))),
         matchRepositoryProvider.overrideWithValue(MockMatchRepository(matchStore)),
         tagRepositoryProvider.overrideWithValue(MockTagRepository(tagStore)),
+        adminRepositoryProvider.overrideWithValue(MockAdminRepository(administration ?? MockAdminStore(b, donationStore))),
         volunteerRepositoryProvider.overrideWithValue(MockVolunteerRepository(volunteering ?? MockVolunteerStore(b))),
         recognitionRepositoryProvider.overrideWithValue(MockRecognitionRepository(recognitionStore)),
         donationRepositoryProvider.overrideWithValue(MockDonationRepository(donationStore)),
@@ -151,6 +156,12 @@ Future<void> tapVisible(WidgetTester tester, Finder finder) async {
   }
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
+  // A toast at the bottom can cover a target scrolled to the edge (2.11 forms): bring it to the middle when possible.
+  final inScroll = find.ancestor(of: finder, matching: find.byType(Scrollable));
+  if (inScroll.evaluate().isNotEmpty) {
+    await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
+    await tester.pumpAndSettle();
+  }
   await tester.tap(finder);
   await tester.pumpAndSettle();
 }

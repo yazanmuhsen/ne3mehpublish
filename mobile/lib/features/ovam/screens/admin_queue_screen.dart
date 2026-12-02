@@ -8,6 +8,7 @@ import '../../../core/l10n/formatters.dart';
 import '../../../core/widgets/form_kit.dart';
 import '../../../core/widgets/settings_sheet.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../am/widgets/admin_menu.dart';
 import '../../na/widgets/notification_bell.dart';
 import '../../auth/data/models.dart';
 import '../data/models.dart';
@@ -77,26 +78,7 @@ class _AdminQueueScreenState extends ConsumerState<AdminQueueScreen> {
           title: Text(l.adminQueueTitle, key: const Key('admin-queue-title')),
           actions: [
             const NotificationBell(),
-            // Administrator screens of §2.5–2.16; the full administrator menu comes with 2.11 (FR-AM-01).
-            PopupMenuButton<String>(
-              key: const Key('admin-menu'),
-              icon: const Icon(Icons.apps),
-              onSelected: (route) => context.push(route),
-              itemBuilder: (_) => [
-                PopupMenuItem(key: const Key('admin-impact'), value: '/admin/impact', child: ListTile(leading: const Icon(Icons.insights_outlined), title: Text(l.overviewTitle), contentPadding: EdgeInsets.zero)),
-                PopupMenuItem(key: const Key('admin-factors'), value: '/admin/impact-factors', child: ListTile(leading: const Icon(Icons.functions), title: Text(l.factorsTitle), contentPadding: EdgeInsets.zero)),
-                PopupMenuItem(key: const Key('admin-opportunities'), value: '/admin/opportunities', child: ListTile(leading: const Icon(Icons.groups_outlined), title: Text(l.homeOpportunities), contentPadding: EdgeInsets.zero)),
-                PopupMenuItem(key: const Key('admin-tag-recommendations'), value: '/admin/tag-recommendations', child: ListTile(leading: const Icon(Icons.fact_check_outlined), title: Text(l.tagRecommendationsTitle), contentPadding: EdgeInsets.zero)),
-                PopupMenuItem(key: const Key('admin-tags'), value: '/admin/tags', child: ListTile(leading: const Icon(Icons.sell_outlined), title: Text(l.tagsTitle), contentPadding: EdgeInsets.zero)),
-                PopupMenuItem(key: const Key('admin-placements'), value: '/admin/placements', child: ListTile(leading: const Icon(Icons.workspace_premium_outlined), title: Text(l.placementsTitle), contentPadding: EdgeInsets.zero)),
-                PopupMenuItem(key: const Key('admin-top-donors'), value: '/admin/recognition', child: ListTile(leading: const Icon(Icons.emoji_events_outlined), title: Text(l.topDonorsTitle), contentPadding: EdgeInsets.zero)),
-                PopupMenuItem(key: const Key('admin-review-reports'), value: '/admin/review-reports', child: ListTile(leading: const Icon(Icons.rate_review_outlined), title: Text(l.reviewReportsTitle), contentPadding: EdgeInsets.zero)),
-                PopupMenuItem(key: const Key('admin-under-review-list'), value: '/admin/under-review', child: ListTile(leading: const Icon(Icons.gavel_outlined), title: Text(l.underReviewListTitle), contentPadding: EdgeInsets.zero)),
-                PopupMenuItem(key: const Key('admin-donations'), value: '/admin/donations', child: ListTile(leading: const Icon(Icons.local_shipping_outlined), title: Text(l.donationsTitle), contentPadding: EdgeInsets.zero)),
-                PopupMenuItem(key: const Key('admin-matches'), value: '/admin/matches', child: ListTile(leading: const Icon(Icons.handshake_outlined), title: Text(l.adminMatches), contentPadding: EdgeInsets.zero)),
-                PopupMenuItem(key: const Key('admin-matching-settings'), value: '/admin/matching-settings', child: ListTile(leading: const Icon(Icons.tune), title: Text(l.adminMatchingSettings), contentPadding: EdgeInsets.zero)),
-              ],
-            ),
+            const AdminMenuButton(), // module 2.11: every administrator screen (FR-AM-01)
             IconButton(key: const Key('admin-profile'), tooltip: l.myProfile, icon: const Icon(Icons.account_circle_outlined), onPressed: () => context.push('/profile')),
             const SettingsButton(),
           ],

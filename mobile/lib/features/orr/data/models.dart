@@ -139,6 +139,7 @@ class ProblemReport {
     required this.resolutionText,
     required this.resolvedAt,
     required this.createdAt,
+    this.notes = const [],
   });
 
   final String id;
@@ -152,6 +153,7 @@ class ProblemReport {
   final String? resolutionText;
   final DateTime? resolvedAt;
   final DateTime createdAt;
+  final List<ReportNote> notes; // module 2.11 (internal, append-only)
 
   factory ProblemReport.fromJson(Map<String, dynamic> j) => ProblemReport(
     id: j['id'] as String,
@@ -164,6 +166,23 @@ class ProblemReport {
     donationId: j['donation_id'] as String?,
     resolutionText: j['resolution_text'] as String?,
     resolvedAt: j['resolved_at'] == null ? null : DateTime.parse(j['resolved_at'] as String),
+    createdAt: DateTime.parse(j['created_at'] as String),
+    notes: [for (final n in j['notes'] as List? ?? const []) ReportNote.fromJson(n as Map<String, dynamic>)],
+  );
+}
+
+class ReportNote {
+  const ReportNote({required this.id, required this.adminName, required this.body, required this.createdAt});
+
+  final String id;
+  final String adminName;
+  final String body;
+  final DateTime createdAt;
+
+  factory ReportNote.fromJson(Map<String, dynamic> j) => ReportNote(
+    id: j['id'] as String,
+    adminName: j['admin_name'] as String,
+    body: j['body'] as String,
     createdAt: DateTime.parse(j['created_at'] as String),
   );
 }

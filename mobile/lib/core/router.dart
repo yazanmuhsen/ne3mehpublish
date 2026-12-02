@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/itr/screens/impact_screens.dart';
+import '../features/am/screens/am_screens.dart';
 import '../features/oqst/screens/oqst_screens.dart';
 import '../features/usvr/screens/usvr_screens.dart';
 import '../features/ora/data/models.dart' show Placement;
@@ -149,6 +150,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/applications/mine', builder: (_, _) => const MyApplicationsScreen()),
       GoRoute(path: '/admin/opportunities', builder: (_, _) => const MyOpportunitiesScreen(admin: true)),
       GoRoute(path: '/admin/opportunities/:id', builder: (_, s) => OpportunityScreen(key: ValueKey('aop-${s.pathParameters['id']}'), id: s.pathParameters['id']!, admin: true)),
+      GoRoute(path: '/admin/home', builder: (_, _) => const AdminHomeScreen()),
+      GoRoute(path: '/admin/search', builder: (_, s) => OrgSearchScreen(key: ValueKey('srch-${s.uri.query}'), initialQuery: s.uri.queryParameters['q'] ?? '')),
+      GoRoute(path: '/admin/reports', builder: (_, _) => const ReportsScreen()),
+      GoRoute(path: '/admin/reports/:id', builder: (_, s) => ReportScreen(key: ValueKey('rep-${s.pathParameters['id']}'), id: s.pathParameters['id']!)),
+      GoRoute(path: '/admin/action-log', builder: (_, _) => const ActionLogScreen()),
+      GoRoute(path: '/admin/monitoring', builder: (_, _) => const MonitoringScreen()),
+      GoRoute(path: '/admin/settings', builder: (_, _) => const AdminSettingsScreen()),
       GoRoute(path: '/admin/tags', builder: (_, _) => const TagsScreen()),
       GoRoute(path: '/admin/tag-recommendations', builder: (_, _) => const TagRecommendationsScreen()),
       GoRoute(path: '/admin/review-reports', builder: (_, _) => const ReviewReportsScreen()),
