@@ -49,8 +49,8 @@ def tick_donation(match_id: uuid.UUID) -> list[str]:
         offer, _r, m = S._lock_donation(s, m0)
         if m.status != MatchStatus.CONFIRMED or offer.status not in (OfferStatus.MATCHED, OfferStatus.COLLECTED):
             return done
-        cfg = get_platform_settings(s)
         p = S.ensure_progress(s, m.id)
+        cfg = S.timer_settings(p, get_platform_settings(s))  # 2.11 C7
         a = s.get(Arrangement, m.id)
         agreed = S.agreed_instant(a)
         confs = S.confirmations_of(s, m.id)
@@ -59,8 +59,8 @@ def tick_donation(match_id: uuid.UUID) -> list[str]:
 
         # Collection reminders (FR-NA-03.1): only while AGREED (a pending change pauses them, AC-DCC-03).
         if agreed is not None and a.status == ArrangementStatus.AGREED and not confs and now < agreed:
-            for hours, column in ((cfg.collection_reminder_first_hours, "reminder_24_sent_for"),
-                                  (cfg.collection_reminder_second_hours, "reminder_2_sent_for")):
+            for hours, column in ((cfg["reminder_first"], "reminder_24_sent_for"),
+                                  (cfg["reminder_second"], "reminder_2_sent_for")):
                 if now >= agreed - timedelta(hours=hours) and getattr(p, column) != agreed:
                     na.notify(s, list(sides.values()), "COLLECTION_REMINDER",
                               {"hours": hours, "date": a.agreed_date.isoformat(), "start_time": a.agreed_time.strftime("%H:%M")},
@@ -79,7 +79,7 @@ def tick_donation(match_id: uuid.UUID) -> list[str]:
         if len(confs) == 1 and p.first_confirmation_at is not None:
             missing = next(side for side in sides if side not in confs)
             # 24 h after the first confirmation: remind the missing party (AC-THC-02).
-            if p.confirmation_reminder_sent_at is None and now >= p.first_confirmation_at + timedelta(hours=cfg.second_confirmation_reminder_hours):
+            if p.confirmation_reminder_sent_at is None and now >= p.first_confirmation_at + timedelta(hours=cfg["confirmation_reminder"]):
                 na.notify(s, [sides[missing]], "CONFIRMATION_REMINDER", {}, target, dedupe_extra=p.first_confirmation_at.isoformat())
                 p.confirmation_reminder_sent_at = now
                 done.append("CONFIRMATION_REMINDER")
@@ -87,10 +87,10 @@ def tick_donation(match_id: uuid.UUID) -> list[str]:
             if p.review_deadline_at is not None and now >= p.review_deadline_at:
                 S.to_under_review(s, m, Route.CONFIRMATION_TIMEOUT, ActorType.SYSTEM, None)
                 done.append("UNDER_REVIEW_CONFIRMATION_TIMEOUT")
-        elif not confs and agreed is not None and now >= agreed + timedelta(hours=cfg.no_confirmation_limit_hours):
+        elif not confs and agreed is not None and now >= agreed + timedelta(hours=cfg["no_confirmation"]):
             S.to_under_review(s, m, Route.NO_CONFIRMATION_AFTER_AGREED_TIME, ActorType.SYSTEM, None)
             done.append("UNDER_REVIEW_NO_CONFIRMATION")
-        elif not confs and agreed is None and now >= m.confirmed_at + timedelta(days=cfg.no_arrangement_limit_days):
+        elif not confs and agreed is None and now >= m.confirmed_at + timedelta(hours=cfg["no_arrangement"]):
             S.to_under_review(s, m, Route.NO_ARRANGEMENT, ActorType.SYSTEM, None)
             done.append("UNDER_REVIEW_NO_ARRANGEMENT")
         p.updated_at = now

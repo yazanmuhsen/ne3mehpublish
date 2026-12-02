@@ -18,7 +18,6 @@ from app.core.errors import AppError, ErrorCode, FieldError, FieldCode
 from app.core.permissions import Principal, lock_account_for_update
 from app.core.schemas import PAGE_SIZE
 from app.modules import na
-from app.modules.dcc import stubs as dcc_stubs
 from app.modules.dcc.models import Report, ReportStatus, ReportStatusLog
 from app.modules.dcc.service import _party_donation
 from app.modules.dcm import rules as dcm_rules
@@ -205,7 +204,6 @@ def report_review(session: Session, principal: Principal, review_id: uuid.UUID, 
             write_status_log(s, ReportStatusLog, report_id=r.id, from_status=None, to_status=ReportStatus.OPEN.value, event="FILED",
                              actor_type=ActorType.ORGANIZATION, actor_id=principal.id)
             na.notify(s, [principal.id], "REPORT_RECEIVED", {"report_id": str(r.id)}, ("REVIEW", rv.id), dedupe_extra=str(r.id))
-            dcc_stubs.report_filed(s, r.id)
             s.flush()
             return {"report": _report_out(r)}, True
     except IntegrityError as e:  # report_open_review_uq decides between two at the same moment
@@ -281,6 +279,9 @@ def problem_report_out(session: Session, r: Report, history: bool = False) -> di
         "resolution_text": r.resolution, "resolved_at": r.resolved_at, "created_at": r.created_at,
     }
     if history:
+        from app.modules.am.service import notes_out  # 2.11: internal notes (FR-AM-03)
+
+        out["notes"] = notes_out(session, r.id)
         logs = session.execute(select(ReportStatusLog).where(ReportStatusLog.report_id == r.id)
                                .order_by(ReportStatusLog.created_at, ReportStatusLog.id)).scalars()
         out["status_history"] = [{"event": x.event, "from_status": x.from_status, "to_status": x.to_status, "actor_type": x.actor_type,

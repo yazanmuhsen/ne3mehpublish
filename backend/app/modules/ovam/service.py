@@ -524,7 +524,8 @@ def logo_file(session: Session, principal: Principal, account_id: uuid.UUID) -> 
 # ============================================================================== administrator
 
 
-def admin_accounts(session: Session, status: AccountStatus | None, page: int) -> dict[str, Any]:
+def admin_accounts(session: Session, status: AccountStatus | None, page: int, q: str | None = None, org_type: str | None = None,
+                   category: str | None = None) -> dict[str, Any]:
     """Endpoint 12: PENDING oldest first; others newest first; administrators never listed."""
     submitted = (
         select(AccountStatusLog.account_id, func.max(AccountStatusLog.created_at).label("submitted_at"))
@@ -537,6 +538,12 @@ def admin_accounts(session: Session, status: AccountStatus | None, page: int) ->
     ).where(Account.role == Role.ORG.value)
     if status is not None:
         base = base.where(Account.status == status.value)
+    if q and q.strip():  # 2.11 FR-AM-01: name contains, case-insensitive (Arabic or English)
+        base = base.where(Account.name.ilike(f"%{q.strip()}%"))
+    if org_type:
+        base = base.where(Account.org_type == org_type)
+    if category:
+        base = base.where(Account.category == category)
     total = session.execute(select(func.count()).select_from(base.subquery())).scalar_one()
     order = base.selected_columns.submitted_at
     rows = session.execute(

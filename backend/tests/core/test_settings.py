@@ -23,7 +23,7 @@ PLATFORM_EXPECTED = {
     "second_confirmation_reminder_hours": 24,
     "under_review_limit_hours": 48,
     "no_confirmation_limit_hours": 48,
-    "no_arrangement_limit_days": 7,
+    "no_arrangement_limit_hours": 168,  # 2.11: 7 days kept in hours (brief C6)
     "under_review_highlight_days": 5,
     "kg_per_meal": Decimal("0.5"),
     "top_contributors_n": 10,

@@ -333,3 +333,17 @@ Paths: `V/` = `backend/app/modules/usvr/`. Backend tests: **VT** = `b/tests/usvr
 | FR-USVR-13 | 2.16 | REMOVED | — | — | D-04: replaced by the declaration |
 | AC-USVR-01 | 2.16 | BUILT | PARTICIPANTS_BELOW_MINIMUM | VT::test_ac_usvr_01_*; W16 | |
 | AC-USVR-02 | 2.16 | BUILT | FILLED / back to OPEN | VT::test_ac_usvr_02_*; W16; LIVE16 | |
+
+## Module 2.11 — AM
+
+Paths: `M/` = `backend/app/modules/am/`. Backend tests: **MT** = `b/tests/am/test_am.py`. **W11** = `m/test/am_screens_test.dart`. **LIVE11** = `m/test_live/am_api_live_test.dart` (by hand, uvicorn).
+
+| Requirement ID | Module | Status | File(s) | Test(s) | Note |
+|---|---|---|---|---|---|
+| FR-AM-01 | 2.11 | BUILT | M/service.py dashboard; ovam admin_accounts q/org_type/category; m AdminHomeScreen, OrgSearchScreen, AdminMenuButton | MT::test_fr_am_01_* (2); W11 (2); LIVE11 | the menu links every administrator screen |
+| FR-AM-02 | 2.11 | BUILT | M/router.py reports (reads from 2.13); m ReportsScreen, ReportScreen | MT::test_fr_am_02_03_* (2); W11 (2); LIVE11 | DONATION + REVIEW |
+| FR-AM-03 | 2.11 | BUILT | M/service.py add_note, investigate, resolve; report_note (0016) | MT::test_fr_am_02_03_* (2); W11; LIVE11 | REPORT_RESOLVED to the reporter and the other party |
+| FR-AM-04 | 2.11 | BUILT | M/service.py action_log; m ActionLogScreen | MT::test_fr_am_04_*; W11; LIVE11 | the log itself since 2.1 |
+| FR-AM-05 | 2.11 | BUILT | M/service.py monitoring; m MonitoringScreen | MT::test_fr_am_05_*; W11; LIVE11 | completion rate as 2.10 (A-09) |
+| FR-AM-06 | 2.11 | BUILT | 2.1 account page reached from search | MT::test_fr_am_01_06_*; W11 | |
+| Part I §6 settings | 2.11 | BUILT | M/service.py get/update_settings, settings_history; thc timer copy (C7); m AdminSettingsScreen | MT::test_part1_s6_* (2); W11; LIVE11 | version-checked, logged, applied to records created afterwards |

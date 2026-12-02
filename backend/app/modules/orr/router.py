@@ -14,7 +14,6 @@ from app.core.auth.models import OrgType, Role
 from app.core.db import get_session
 from app.core.permissions import Principal, access
 from app.core.schemas import ApiModel
-from app.modules.dcc.models import ReportStatus
 from app.modules.orr import service
 
 router = APIRouter(tags=["reviews (2.13)"])
@@ -76,13 +75,4 @@ def keep(review_id: uuid.UUID, body: ReasonIn, principal: Principal = Depends(ad
 def remove(review_id: uuid.UUID, body: ReasonIn, principal: Principal = Depends(admin), session: Session = Depends(get_session)) -> dict[str, Any]:
     return service.moderate(session, principal, review_id, "REMOVE", body.reason)
 
-
-@router.get("/admin/reports")
-def list_reports(type: Annotated[str | None, Query(pattern="^(DONATION|REVIEW)$")] = None, status: ReportStatus | None = None,
-                 page: Page = 1, _: Principal = Depends(admin), session: Session = Depends(get_session)) -> dict[str, Any]:
-    return service.list_reports(session, type, status.value if status else None, page)
-
-
-@router.get("/admin/reports/{report_id}")
-def get_report(report_id: uuid.UUID, _: Principal = Depends(admin), session: Session = Depends(get_session)) -> dict[str, Any]:
-    return service.get_report(session, report_id)
+# GET /admin/reports and /admin/reports/{id} moved to module 2.11 (app/modules/am/router.py).

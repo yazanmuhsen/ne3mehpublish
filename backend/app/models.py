@@ -23,6 +23,7 @@ def load_all_models() -> None:
     import app.modules.ora.models  # noqa: F401 (2.14)
     import app.modules.oqst.models  # noqa: F401 (2.15)
     import app.modules.usvr.models  # noqa: F401 (2.16)
+    import app.modules.am.models  # noqa: F401 (2.11)
     import app.modules.na.service  # noqa: F401 (2.8: registers the logout hook)
 
 

@@ -40,7 +40,7 @@ class PlatformSettings(Base):
     second_confirmation_reminder_hours: Mapped[int]
     under_review_limit_hours: Mapped[int]
     no_confirmation_limit_hours: Mapped[int]
-    no_arrangement_limit_days: Mapped[int]
+    no_arrangement_limit_hours: Mapped[int]  # 2.11: hours (was days)
     # Administration (2.11)
     under_review_highlight_days: Mapped[int]
     # Impact (2.10) — kg per meal kept here per DR §6 (Q-09)

@@ -82,6 +82,13 @@ class DonationProgress(Base):
     confirm_receiver_sent_for: Mapped[datetime | None]
     under_review_since: Mapped[datetime | None]
     under_review_route: Mapped[str | None] = mapped_column(String(40))
+    # 2.11 C7: the timer settings in force when the donation was confirmed (null for older donations → current settings)
+    cfg_reminder_first_hours: Mapped[int | None]
+    cfg_reminder_second_hours: Mapped[int | None]
+    cfg_confirmation_reminder_hours: Mapped[int | None]
+    cfg_under_review_limit_hours: Mapped[int | None]
+    cfg_no_confirmation_hours: Mapped[int | None]
+    cfg_no_arrangement_hours: Mapped[int | None]
     updated_at: Mapped[datetime] = mapped_column(default=lambda: utcnow())
 
 

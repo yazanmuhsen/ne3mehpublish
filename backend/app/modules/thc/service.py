@@ -43,10 +43,31 @@ EXTEND = timedelta(hours=48)  # D-24
 
 
 def ensure_progress(session: Session, match_id: uuid.UUID) -> DonationProgress:
-    """The donation's progress row (created at confirmation; lazily for older donations), locked."""
-    session.execute(insert(DonationProgress).values(match_id=match_id, updated_at=utcnow()).on_conflict_do_nothing())
+    """The donation's progress row (created at confirmation; lazily for older donations), locked. It keeps a copy of the
+    handoff timer settings in force at creation (2.11 C7: settings apply to records created afterwards)."""
+    cfg = get_platform_settings(session)
+    session.execute(insert(DonationProgress).values(
+        match_id=match_id, updated_at=utcnow(), cfg_reminder_first_hours=cfg.collection_reminder_first_hours,
+        cfg_reminder_second_hours=cfg.collection_reminder_second_hours, cfg_confirmation_reminder_hours=cfg.second_confirmation_reminder_hours,
+        cfg_under_review_limit_hours=cfg.under_review_limit_hours, cfg_no_confirmation_hours=cfg.no_confirmation_limit_hours,
+        cfg_no_arrangement_hours=cfg.no_arrangement_limit_hours).on_conflict_do_nothing())
     return session.execute(select(DonationProgress).where(DonationProgress.match_id == match_id)
                            .with_for_update(key_share=True).execution_options(populate_existing=True)).scalar_one()
+
+
+def timer_settings(p: DonationProgress, cfg: Any) -> dict[str, int]:
+    """The donation's copied timer settings, else the current ones (donations confirmed before 2.11)."""
+    def pick(copy: int | None, current: int) -> int:
+        return copy if copy is not None else current
+
+    return {
+        "reminder_first": pick(p.cfg_reminder_first_hours, cfg.collection_reminder_first_hours),
+        "reminder_second": pick(p.cfg_reminder_second_hours, cfg.collection_reminder_second_hours),
+        "confirmation_reminder": pick(p.cfg_confirmation_reminder_hours, cfg.second_confirmation_reminder_hours),
+        "under_review_limit": pick(p.cfg_under_review_limit_hours, cfg.under_review_limit_hours),
+        "no_confirmation": pick(p.cfg_no_confirmation_hours, cfg.no_confirmation_limit_hours),
+        "no_arrangement": pick(p.cfg_no_arrangement_hours, cfg.no_arrangement_limit_hours),
+    }
 
 
 def record_outcome(session: Session, match_id: uuid.UUID, outcome: Outcome, reason: str | None, actor_type: ActorType,
@@ -185,8 +206,8 @@ def confirm(session: Session, principal: Principal, match_id: uuid.UUID, answer:
                                   actor_id=principal.id))
         s.flush()
         if p.first_confirmation_at is None:
-            cfg = get_platform_settings(s)
-            p.first_confirmation_at, p.review_deadline_at = now, now + timedelta(hours=cfg.under_review_limit_hours)
+            limit = timer_settings(p, get_platform_settings(s))["under_review_limit"]
+            p.first_confirmation_at, p.review_deadline_at = now, now + timedelta(hours=limit)
         p.updated_at = now
         answers = {c.side: c.answer for c in confirmations_of(s, m.id).values()}
         negative = Answer.DID_NOT_HAPPEN in answers.values()

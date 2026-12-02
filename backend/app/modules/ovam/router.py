@@ -14,7 +14,7 @@ from pydantic import Field
 from sqlalchemy.orm import Session
 
 from app.core.auth import service as auth_service
-from app.core.auth.models import AccountStatus, Category, Language, Role
+from app.core.auth.models import AccountStatus, Category, Language, OrgType, Role
 from app.core.db import get_session
 from app.core.errors import AppError, ErrorCode
 from app.core.files import FileKind, StoredFile, get_file_store, receive_form, receive_upload
@@ -195,11 +195,12 @@ def organization_logo(account_id: uuid.UUID, principal: Principal = Depends(any_
 
 @router.get("/admin/accounts")
 def admin_accounts(
-    status: AccountStatus | None = None, page: Page = 1,
+    status: AccountStatus | None = None, page: Page = 1, q: Annotated[str | None, Query(max_length=100)] = None,
+    org_type: OrgType | None = None, category: Category | None = None,
     principal: Principal = Depends(admin_only), session: Session = Depends(get_session),
 ) -> dict[str, Any]:
-    """12."""
-    return service.admin_accounts(session, status, page)
+    """12 (+ 2.11 search: q, org_type, category)."""
+    return service.admin_accounts(session, status, page, q, org_type.value if org_type else None, category.value if category else None)
 
 
 @router.get("/admin/accounts/{account_id}")

@@ -29,7 +29,6 @@ from app.modules.aidm import scoring
 from app.modules.aidm.models import DonationMatch, MatchStatus, MatchStatusLog
 from app.modules.cnm.models import Request
 from app.modules.cnm.views import request_public_out
-from app.modules.dcc import stubs
 from app.modules.dcc.models import (
     Arrangement,
     ArrangementLog,
@@ -570,7 +569,6 @@ def report(session: Session, principal: Principal, match_id: uuid.UUID, crid: uu
             write_status_log(s, ReportStatusLog, report_id=r.id, from_status=None, to_status=ReportStatus.OPEN.value, event="FILED",
                              actor_type=ActorType.ORGANIZATION, actor_id=principal.id)
             na.notify(s, [principal.id], "REPORT_RECEIVED", {"report_id": str(r.id)}, ("MATCH", m0.id), dedupe_extra=str(r.id))
-            stubs.report_filed(s, r.id)
             s.flush()
             return {"report": report_out(r)}, True
     except IntegrityError as e:  # two reports at the same moment: report_open_donation_uq decides
