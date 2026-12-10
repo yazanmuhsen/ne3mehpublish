@@ -90,6 +90,21 @@ def test_fr_aidie_06_save_is_format_checks_only_and_changed_fields_lose_their_hi
     assert same.json()["draft"]["version"] == 2  # GR-08: a no-op changes nothing
 
 
+def test_fr_aidie_06_save_refuses_an_availability_end_before_its_start_as_a_field_error(client, donor, fake_ai):
+    """Found by the integration live check: the pair used to reach the table's CHECK and answer SERVER_ERROR."""
+    _, h = donor
+    draft_id = extracted(client, h)["drafts"][0]["id"]
+    bad = client.patch(f"/api/v1/drafts/{draft_id}", headers=h,
+                       json={"expected_version": 1, "availability_start": "2026-11-25", "availability_end": "2026-11-22"})
+    assert bad.status_code == 400 and fields(bad) == {("availability_end", "VALUE_OUT_OF_RANGE")}
+    same_day = client.patch(f"/api/v1/drafts/{draft_id}", headers=h,
+                            json={"expected_version": 1, "availability_start": "2026-11-25", "availability_end": "2026-11-25"})
+    assert same_day.status_code == 200 and same_day.json()["draft"]["version"] == 2  # Q-20: the same day is allowed
+    past = client.patch(f"/api/v1/drafts/{draft_id}", headers=h,
+                        json={"expected_version": 2, "availability_start": "2026-01-01", "availability_end": "2026-01-02"})
+    assert past.status_code == 200  # dates in the past are a confirmation rule, not a format
+
+
 # ---- confirm ----------------------------------------------------------------------------------------------------
 
 

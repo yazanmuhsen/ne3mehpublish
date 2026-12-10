@@ -21,7 +21,10 @@ import 'package:ne3meh/features/dcm/data/offer_rules.dart';
 import 'package:ne3meh/features/dcm/providers/dcm_providers.dart' show newClientRequestId;
 
 const _seedPassword = String.fromEnvironment('SEED_PASSWORD');
-const _demo = '20 kg rice and 3 boxes of milk expiring 2026-12-01';
+// The expiry date is always 20 days ahead, so the check does not go stale.
+final _expiry = ammanNow(DateTime.now().toUtc()).today.add(const Duration(days: 20));
+String _iso(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+final _demo = '20 kg rice and 3 boxes of milk expiring ${_iso(_expiry)}';
 
 Future<String> _code(Future<Object?> call) async {
   try {
@@ -75,13 +78,13 @@ void main() {
     final milk = await repo.draft(milkId);
     expect(milk.description, _demo);
     expect(milk.draft.hints['item_name'], FieldHint.aiFilled);
-    expect(milk.draft.expiryDate, DateTime(2026, 12, 1));
+    expect(milk.draft.expiryDate, _expiry);
 
     final today = ammanNow(DateTime.now().toUtc()).today;
     DateTime day(int n) => today.add(Duration(days: n));
     final input = OfferInput(
-      itemName: 'milk', category: OfferCategory.packagedFood, quantity: '4', unit: OfferUnit.boxes, expiryDate: DateTime(2026, 12, 1),
-      availabilityStart: day(0), availabilityEnd: DateTime(2026, 12, 1), pickupAddress: '12 Rainbow St, Amman',
+      itemName: 'milk', category: OfferCategory.packagedFood, quantity: '4', unit: OfferUnit.boxes, expiryDate: _expiry,
+      availabilityStart: day(0), availabilityEnd: day(3), pickupAddress: '12 Rainbow St, Amman',
       pickupLatitude: 31.95, pickupLongitude: 35.92, windows: [OfferWindow(date: day(1), start: '10:00', end: '12:00')],
     );
     final saved = await repo.save(milkId, expectedVersion: 1, input: input);

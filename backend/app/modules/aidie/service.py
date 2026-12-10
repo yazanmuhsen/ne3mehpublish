@@ -162,6 +162,10 @@ def check_draft_formats(data: OfferData) -> None:
         errors.append(FieldError("notes", FieldCode.LENGTH_INVALID))
     if data.pickup_address_text is not None and len(data.pickup_address_text.strip()) > 200:
         errors.append(FieldError("pickup_address_text", FieldCode.LENGTH_INVALID))
+    # The order of the two availability dates is a format of the pair (the table refuses the opposite order);
+    # whether they are still in the future is checked at confirmation (FR-DCM-02, Q-19, Q-20).
+    if data.availability_start is not None and data.availability_end is not None and data.availability_end < data.availability_start:
+        errors.append(FieldError("availability_end", FieldCode.VALUE_OUT_OF_RANGE))
     if len(data.windows) > 10:
         errors.append(FieldError("collection_windows", FieldCode.VALUE_OUT_OF_RANGE))
     for i, w in enumerate(data.windows[:10]):

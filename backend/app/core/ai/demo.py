@@ -6,7 +6,7 @@ Everything it answers is validated by the calling modules exactly like a real an
 - extract   -> one item per "<number> <unit> <name>" phrase, in English or Arabic (e.g. "20 kg rice and
                3 boxes of milk expiring 2026-12-01", "٢٠ كيلو أرز"). A complete calendar date in the phrase
                becomes the expiry; anything not stated stays empty. A text starting with "FAIL" fails
-               (AI_RESPONSE_INVALID) so the failure path can be shown.
+               (AI_UNAVAILABLE) so the failure path can be shown.
 - same_type -> two item names are the same type when one contains the other (case-insensitive).
 - explain   -> TEMPLATE (2.5 shows its template explanation).
 """
@@ -78,7 +78,7 @@ class DemoAi:
     def extract(self, request: ExtractRequest) -> ExtractResult:
         text = request.masked_text.translate(_EASTERN).strip()
         if text.upper().startswith("FAIL"):
-            raise AiError(AiFailure.AI_RESPONSE_INVALID, "demo provider: scripted failure")
+            raise AiError(AiFailure.AI_UNAVAILABLE, "demo provider: scripted failure")
         starts = list(_ITEM.finditer(text))
         items: list[ExtractedItem] = []
         for i, m in enumerate(starts):

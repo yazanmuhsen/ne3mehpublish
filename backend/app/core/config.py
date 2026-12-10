@@ -28,6 +28,10 @@ class Config(BaseSettings):
     extraction_stuck_seconds: int = 120
     extraction_lease_seconds: int = 60
 
+    # Browser clients (the Flutter web build) need CORS; the phone app does not. Comma-separated origins,
+    # e.g. "http://localhost:8080,https://example.github.io". Empty = no CORS headers (the default).
+    cors_origins: str = ""
+
     file_storage_dir: Path = Path("var/files")
     log_level: str = "INFO"
 
