@@ -115,7 +115,7 @@ class _AdminQueueScreenState extends ConsumerState<AdminQueueScreen> {
                   key: Key('account-${item.id}'),
                   title: Text(item.name),
                   subtitle: Text([if (item.category != null) l.category(item.category!), formatShortDate(item.submittedAt.toLocal(), lang)].join(' · ')),
-                  trailing: Chip(label: Text(l.status(item.status))),
+                  trailing: TileTrailing(child: Chip(label: Text(l.status(item.status)))),
                   onTap: () async {
                     await context.push('/admin/accounts/${item.id}');
                     await _refreshAll(); // the list refreshes when the admin goes back

@@ -122,11 +122,18 @@ class _AttentionScreenState extends ConsumerState<AttentionScreen> {
                     return ListTile(
                       key: Key('attention-${x.id}'),
                       title: Text(x.preview, maxLines: 2, overflow: TextOverflow.ellipsis),
-                      subtitle: Text([
-                        formatShortDate(x.createdAt.toLocal(), lang),
-                        if (x.status == ExtractionStatus.failed) l.failureText(x.failureCode),
-                      ].join(' · ')),
-                      trailing: ExtractionStatusChip(status: x.status),
+                      // The status sits under the text, not beside it: at 200% text a trailing chip takes the whole row.
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text([
+                            formatShortDate(x.createdAt.toLocal(), lang),
+                            if (x.status == ExtractionStatus.failed) l.failureText(x.failureCode),
+                          ].join(' · ')),
+                          const SizedBox(height: 4),
+                          ExtractionStatusChip(status: x.status),
+                        ],
+                      ),
                       onTap: () async {
                         await context.push('/extractions/${x.id}');
                         if (mounted) await _reload();

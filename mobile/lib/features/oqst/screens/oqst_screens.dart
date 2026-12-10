@@ -316,11 +316,13 @@ class _AccountTagsSectionState extends ConsumerState<AccountTagsSection> {
           leading: Icon(tagIcon(d.ref.icon)),
           title: Text(d.ref.name(lang)),
           subtitle: Text(shown.contains(d.code) ? l.tagShown : l.tagNotShown),
-          trailing: shown.contains(d.code)
-              ? TextButton(key: Key('tag-revoke-${d.code}'), onPressed: () => _revoke(d.code), child: Text(l.tagRevoke))
-              : TextButton(key: Key('tag-reenable-${d.code}'),
-                  onPressed: () => _run(() => ref.read(tagRepositoryProvider).reEnable(widget.accountId, d.code), l.tagReEnabled),
-                  child: Text(l.tagReEnable)),
+          trailing: TileTrailing(
+            child: shown.contains(d.code)
+                ? TextButton(key: Key('tag-revoke-${d.code}'), onPressed: () => _revoke(d.code), child: Text(l.tagRevoke))
+                : TextButton(key: Key('tag-reenable-${d.code}'),
+                    onPressed: () => _run(() => ref.read(tagRepositoryProvider).reEnable(widget.accountId, d.code), l.tagReEnabled),
+                    child: Text(l.tagReEnable)),
+          ),
         ),
     ]);
   }

@@ -143,7 +143,7 @@ class _MyOffersScreenState extends ConsumerState<MyOffersScreen> {
                         leading: Icon(o.category.isFood ? Icons.restaurant_outlined : Icons.inventory_2_outlined),
                         title: Text(o.itemName),
                         subtitle: Text('${formatQuantity(o.quantity, lang)} ${l.offerUnitName(o.unit)} · ${l.offerUntil(formatShortDate(o.availabilityEnd, lang))}'),
-                        trailing: OfferStatusChip(status: o.status),
+                        trailing: TileTrailing(child: OfferStatusChip(status: o.status)),
                       );
                     },
                   ),

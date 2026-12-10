@@ -223,13 +223,22 @@ class ErrorBanner extends StatelessWidget {
         key: const Key('error-banner'),
         padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 4, 8),
         decoration: BoxDecoration(color: scheme.errorContainer, borderRadius: BorderRadius.circular(8)),
-        child: Row(
+        // Retry sits under the message: beside it, a long label at 200% text has no room (NFR-USAB-04).
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Icon(Icons.error_outline, color: scheme.onErrorContainer),
-            const SizedBox(width: 8),
-            Expanded(child: Text(message, style: TextStyle(color: scheme.onErrorContainer))),
+            Row(
+              children: [
+                Icon(Icons.error_outline, color: scheme.onErrorContainer),
+                const SizedBox(width: 8),
+                Expanded(child: Text(message, style: TextStyle(color: scheme.onErrorContainer))),
+              ],
+            ),
             if (onRetry != null)
-              TextButton(key: const Key('banner-retry'), onPressed: onRetry, child: Text(l.retry)),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton(key: const Key('banner-retry'), onPressed: onRetry, child: Text(l.retry)),
+              ),
           ],
         ),
       ),
@@ -341,6 +350,22 @@ class InfoRow extends StatelessWidget {
         const SizedBox(height: 2),
         Text(value ?? '—', style: theme.textTheme.bodyLarge, textDirection: ltr ? TextDirection.ltr : null),
       ]),
+    );
+  }
+}
+
+/// A status chip or short value at the end of a list row. It never takes more than 40% of the row and
+/// shrinks to fit, so a long Arabic label at 200% text cannot push the title out (NFR-USAB-04).
+class TileTrailing extends StatelessWidget {
+  const TileTrailing({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.4),
+      child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerEnd, child: child),
     );
   }
 }

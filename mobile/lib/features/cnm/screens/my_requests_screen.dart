@@ -132,14 +132,13 @@ class _MyRequestsScreenState extends ConsumerState<MyRequestsScreen> {
                       title: Text(r.itemName ?? l.requestUnnamed(l.offerCategoryName(r.category))),
                       subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(l.requestRemainingOf(formatQuantity(r.remaining, lang), formatQuantity(r.quantity, lang), unit)),
-                        Row(children: [
+                        Wrap(spacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: [
                           UrgencyBadge(urgency: r.urgency),
-                          const SizedBox(width: 12),
-                          Flexible(child: Text(l.offerUntil(formatShortDate(r.openUntil, lang)))),
+                          Text(l.offerUntil(formatShortDate(r.openUntil, lang))),
                         ]),
                       ]),
                       isThreeLine: true,
-                      trailing: RequestStatusChip(status: r.status),
+                      trailing: TileTrailing(child: RequestStatusChip(status: r.status)),
                     );
                   },
                 ),

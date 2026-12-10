@@ -169,7 +169,7 @@ class _ExtractionScreenState extends ConsumerState<ExtractionScreen> {
                               contentPadding: EdgeInsets.zero,
                               leading: const Icon(Icons.inventory_2_outlined),
                               title: Text(o.itemName),
-                              trailing: Text(l.offerStatusName(o.status)),
+                              subtitle: Text(l.offerStatusName(o.status)),
                               onTap: () => _open('/offers/${o.id}'),
                             ),
                         ],

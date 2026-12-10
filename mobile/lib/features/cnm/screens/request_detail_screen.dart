@@ -119,16 +119,18 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                             ('qty-matched', l.requestMatched, r.matched),
                             ('qty-remaining', l.requestRemaining, r.remaining),
                           ])
-                            Column(children: [
-                              Text(label, style: theme.textTheme.labelMedium),
-                              Text('${q(value)} ${l.offerUnitName(r.unit)}', key: Key(key), style: theme.textTheme.titleMedium),
-                            ]),
+                            Expanded(
+                              child: Column(children: [
+                                Text(label, style: theme.textTheme.labelMedium, textAlign: TextAlign.center),
+                                Text('${q(value)} ${l.offerUnitName(r.unit)}', key: Key(key), style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
+                              ]),
+                            ),
                         ]),
                       ),
                     ),
                     const SizedBox(height: 8),
                     InfoRow(label: l.offerCategory, value: l.offerCategoryName(r.category)),
-                    Row(children: [Text('${l.requestUrgency}: '), UrgencyBadge(urgency: r.urgency)]),
+                    Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [Text('${l.requestUrgency}: '), UrgencyBadge(urgency: r.urgency)]),
                     if (r.neededBy != null) InfoRow(label: l.requestNeededBy, value: formatLongDate(r.neededBy!, lang)),
                     InfoRow(label: l.requestOpenUntil, value: formatLongDate(r.openUntil, lang)),
                     if (r.notes != null) InfoRow(label: l.offerNotes, value: r.notes!),
@@ -167,7 +169,7 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                           '${q(m.offerQuantity ?? '0')} ${m.offerUnit == null ? '' : l.offerUnitName(m.offerUnit!)}',
                           '${q(m.counted)} ${l.offerUnitName(r.unit)}',
                         )),
-                        trailing: Text(l.ledgerStateName(m.state)),
+                        trailing: TileTrailing(child: Text(l.ledgerStateName(m.state))),
                       ),
                     const SizedBox(height: 24),
                     if (r.can(RequestAction.edit))

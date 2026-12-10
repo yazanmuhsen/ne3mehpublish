@@ -91,7 +91,7 @@ class UrgencyBadge extends StatelessWidget {
     return Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(Icons.flag, size: 16, color: color, semanticLabel: l.requestUrgency),
       const SizedBox(width: 4),
-      Text(l.urgencyName(urgency), style: TextStyle(color: color)),
+      Flexible(child: Text(l.urgencyName(urgency), style: TextStyle(color: color))),
     ]);
   }
 }

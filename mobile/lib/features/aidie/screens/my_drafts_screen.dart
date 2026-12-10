@@ -100,13 +100,18 @@ class _MyDraftsScreenState extends ConsumerState<MyDraftsScreen> {
                   key: Key('draft-${d.id}'),
                   leading: const Icon(Icons.edit_note),
                   title: Text(d.itemName ?? l.draftUntitled),
-                  subtitle: Text([
-                    if (d.quantity != null) '${formatQuantity(d.quantity!, lang)} ${d.unit == null ? '' : l.offerUnitName(d.unit!)}'.trim(),
-                    if (d.category != null) l.offerCategoryName(d.category!),
-                  ].join(' · ')),
-                  trailing: d.incomplete
-                      ? Text(l.draftIncomplete, key: Key('incomplete-${d.id}'), style: TextStyle(color: theme.colorScheme.error))
-                      : null,
+                  // "Incomplete" sits under the text, not beside it (it would take the whole row at 200% text).
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text([
+                        if (d.quantity != null) '${formatQuantity(d.quantity!, lang)} ${d.unit == null ? '' : l.offerUnitName(d.unit!)}'.trim(),
+                        if (d.category != null) l.offerCategoryName(d.category!),
+                      ].join(' · ')),
+                      if (d.incomplete)
+                        Text(l.draftIncomplete, key: Key('incomplete-${d.id}'), style: TextStyle(color: theme.colorScheme.error)),
+                    ],
+                  ),
                   onTap: () async {
                     await context.push('/drafts/${d.id}');
                     if (mounted) await _reload();

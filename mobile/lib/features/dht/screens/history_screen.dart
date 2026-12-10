@@ -1,3 +1,4 @@
+import 'package:ne3meh/core/widgets/form_kit.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -125,7 +126,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 subtitle: Text('${formatQuantity(d.quantity, lang)} ${l.offerUnitName(d.unit)} · ${l.offerCategoryName(d.category)}\n'
                     '${l.donationWith(d.counterparty.name)} · ${l.historyConfirmedOn(formatShortDate(d.confirmedAt.toLocal(), lang))}'),
                 isThreeLine: true,
-                trailing: Text(l.offerStatusName(d.offerStatus)),
+                trailing: TileTrailing(child: Text(l.offerStatusName(d.offerStatus))),
               ),
             ),
           ),

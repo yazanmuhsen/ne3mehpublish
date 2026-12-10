@@ -477,7 +477,7 @@ class _MonitoringScreenState extends ConsumerState<MonitoringScreen> {
     final lang = Localizations.localeOf(context).languageCode;
     final m = _m;
     Widget row(String key, String label, String value) => ListTile(key: Key(key), contentPadding: EdgeInsets.zero, title: Text(label),
-        trailing: Text(value, style: Theme.of(context).textTheme.titleMedium));
+        trailing: TileTrailing(child: Text(value, style: Theme.of(context).textTheme.titleMedium)));
     return Scaffold(
       appBar: AppBar(title: Text(l.amMonitoringTitle, key: const Key('monitoring-title'))),
       body: SafeArea(
