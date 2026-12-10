@@ -71,7 +71,7 @@ def _rule(route: APIRoute) -> dict[str, Any] | None:
 def _routes(app) -> list[tuple[str, str, dict[str, Any] | None]]:  # noqa: ANN001
     out = []
     for path, route in _walk(app.routes):
-        if "/_test/" in path:
+        if "/_" in path:  # routes other tests add to the shared app for their own checks (`/_err`, `/_files`, `/_test`, …)
             continue
         path = path if path.startswith(API) else API + path
         for method in sorted(route.methods - {"HEAD", "OPTIONS"}):
