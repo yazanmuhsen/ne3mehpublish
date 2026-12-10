@@ -64,6 +64,38 @@ On a physical phone, start the backend with `--host 0.0.0.0` and pass your PC's 
 `flutter run --dart-define=API_BASE_URL=http://192.168.x.x:8000/api/v1`.
 Without a backend: `flutter run --dart-define=USE_MOCK=true`.
 
+## Demo kit
+
+Demo data (a realistic Arabic/English story: offers, requests, proposals, an agreed donation with chat, a completed one with reviews, one Under Review, Drafts read from a description, volunteer opportunities, a featured organization). Every record is made through the API, so it follows every rule and has its logs:
+
+```powershell
+cd backend
+uv run alembic upgrade head
+uv run python -m app.seed
+uv run python -m app.demo_seed
+```
+
+Run the backend and the worker with `AI_PROVIDER=demo` in `backend/.env` to get scripted AI answers without an API key (development only). The demo walk-through is in [docs/demo/demo-script.md](docs/demo/demo-script.md).
+
+### The app in a browser
+
+Sample data inside the browser, no backend (this is what the shared demo link runs):
+
+```powershell
+cd mobile
+flutter build web --release --dart-define=USE_MOCK=true --no-web-resources-cdn --pwa-strategy=none
+```
+
+Against your local backend: set `CORS_ORIGINS=http://localhost:8080` in `backend/.env`, then
+`flutter run -d chrome --web-port 8080 --dart-define=API_BASE_URL=http://localhost:8000/api/v1`.
+`CORS_ORIGINS` is empty by default: the phone app does not need it.
+
+### Integration checks
+
+- `uv run pytest tests/e2e` (in `backend/`): the end-to-end flows, the permission and error-format sweep over every endpoint, the notification sweep and the demo data.
+- `flutter test test/integration_rtl_all_screens_test.dart` (in `mobile/`): every screen in Arabic at 360 dp and 200% text.
+- `scripts/live_checks.sh` (bash): the app's API layer of all 15 modules against a running backend and worker, on an empty seeded database.
+
 ## Development accounts
 
 `uv run python -m app.seed` (in `backend/`) creates one administrator, one Approved organization per category and one Pending organization. The emails and the shared development password are in [backend/app/seed.py](backend/app/seed.py); mock mode uses the same accounts.
