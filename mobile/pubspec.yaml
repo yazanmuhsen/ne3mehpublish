@@ -51,3 +51,6 @@ flutter:
           weight: 500
         - asset: assets/fonts/NotoSansArabic_700Bold.ttf
           weight: 700
+    - family: Ne3mehSymbols
+      fonts:
+        - asset: assets/fonts/Ne3mehSymbols.ttf
