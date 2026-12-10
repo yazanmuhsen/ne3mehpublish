@@ -176,6 +176,8 @@ def access(
             check_org_type(principal, allowed_types)
         return principal
 
+    # What this dependency enforces, readable by the generated GR-02 test over the route list.
+    dependency.gr02 = {"roles": allowed_roles, "org_types": allowed_types, "approved": approved}  # type: ignore[attr-defined]
     return dependency
 
 

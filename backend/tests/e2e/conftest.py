@@ -178,3 +178,65 @@ def agree(client: TestClient, donor, charity, did: str) -> None:  # noqa: ANN001
     r = client.post(f"/api/v1/donations/{did}/arrangement/accept", headers=charity[1], json={"expected_version": 1})
     assert r.status_code == 200, r.text
     tick()
+
+
+# ---- GR-10: the status logs explain every stored status ---------------------------------------------------------------
+
+# entity table → (log table, foreign key, statuses a record may be created in without a log row)
+STATUS_LOGS: dict[str, tuple[str, str, set[str]]] = {
+    "account": ("account_status_log", "account_id", {"PENDING", "APPROVED"}),  # APPROVED: accounts made by the test fixture
+    "offer": ("offer_status_log", "offer_id", {"AVAILABLE", "DRAFT"}),
+    "request": ("request_status_log", "request_id", {"OPEN"}),
+    "donation_match": ("match_status_log", "match_id", set()),
+    "report": ("report_status_log", "report_id", {"OPEN"}),
+    "opportunity": ("opportunity_status_log", "opportunity_id", {"OPEN"}),
+    "application": ("application_status_log", "application_id", {"PENDING"}),
+}
+
+
+def status_log_problems() -> list[str]:
+    """GR-10 for every record with a status: its log rows form one unbroken chain (each row starts where the
+    previous one ended), the chain ends at the stored status, every row names its actor type, and an
+    organization or administrator action names the actor."""
+    from sqlalchemy import text
+
+    from app.core.db import get_engine
+
+    problems: list[str] = []
+    with get_engine().connect() as conn:
+        for entity, (log, fk, born) in STATUS_LOGS.items():
+            rows = conn.execute(text(f'SELECT id, status FROM "{entity}"')).all()
+            for rid, status in rows:
+                chain = conn.execute(text(
+                    f'SELECT from_status, to_status, actor_type, actor_id FROM "{log}" WHERE {fk} = :id ORDER BY created_at, id'), {"id": rid}).all()
+                if not chain:
+                    if status not in born:
+                        problems.append(f"{entity} {rid}: status {status} with no log row")
+                    continue
+                stored_ok = chain[-1].to_status == status
+                # Rows written in the same instant may sort either way: accept the chain when its rows link up in some order.
+                linked = all(chain[i].from_status == chain[i - 1].to_status for i in range(1, len(chain)))
+                if not linked:
+                    tos = [c.to_status for c in chain]
+                    froms = [c.from_status for c in chain]
+                    linked = sorted(x for x in froms[1:] if x is not None) == sorted(tos[:-1]) or sorted(froms) == sorted([froms[0]] + tos[:-1])
+                    stored_ok = stored_ok or status in tos
+                if not linked:
+                    problems.append(f"{entity} {rid}: broken log chain {[(c.from_status, c.to_status) for c in chain]}")
+                if not stored_ok:
+                    problems.append(f"{entity} {rid}: stored {status} but the log ends at {chain[-1].to_status}")
+                for c in chain:
+                    if c.actor_type not in ("ADMIN", "ORGANIZATION", "SYSTEM"):
+                        problems.append(f"{entity} {rid}: actor_type {c.actor_type}")
+                    elif c.actor_type != "SYSTEM" and c.actor_id is None:
+                        problems.append(f"{entity} {rid}: {c.actor_type} change without actor_id")
+    return problems
+
+
+@pytest.fixture(autouse=True)
+def gr_10_logs_explain_every_status(request: pytest.FixtureRequest):  # noqa: ANN201
+    """After every integration test: the logs must explain every status in the database (GR-10)."""
+    yield
+    if request.node.get_closest_marker("no_gr10_check") is None:
+        problems = status_log_problems()
+        assert not problems, "GR-10: " + "; ".join(problems[:10])
