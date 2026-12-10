@@ -63,7 +63,7 @@ extension OfferLabels on AppLocalizations {
       ('INVALID_FORMAT', 'quantity') => fieldQuantityFormat,
       ('VALUE_OUT_OF_RANGE', 'collection_windows') => fieldWindowsCount,
       ('FIELD_REQUIRED', 'collection_windows') => fieldWindowsCount,
-      ('VALUE_OUT_OF_RANGE', 'availability_end') => fieldEndAfterStart,
+      ('VALUE_OUT_OF_RANGE', 'availability_end') => fieldEndNotBeforeStart,
       ('VALUE_OUT_OF_RANGE', _) when path.endsWith('.date') => fieldWindowOutside,
       ('VALUE_OUT_OF_RANGE', _) when path.endsWith('.end_time') => fieldEndAfterStart,
       ('VALUE_OUT_OF_RANGE', _) when window => fieldWindowOverlap,

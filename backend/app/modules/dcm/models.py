@@ -105,7 +105,7 @@ class Offer(UuidPk, CreatedAt, Versioned, Base):
         CheckConstraint("quantity IS NULL OR (quantity > 0 AND quantity <= 100000)", name="quantity_range"),
         CheckConstraint("unit NOT IN ('PIECES','BOXES') OR quantity IS NULL OR quantity = trunc(quantity)", name="whole_units"),
         CheckConstraint(f"status = 'DRAFT' OR category NOT IN {_FOOD} OR expiry_date IS NOT NULL", name="expiry_food"),
-        CheckConstraint("availability_end IS NULL OR availability_start IS NULL OR availability_end > availability_start",
+        CheckConstraint("availability_end IS NULL OR availability_start IS NULL OR availability_end >= availability_start",  # Q-20: same day allowed
                         name="availability_order"),
         CheckConstraint("pickup_latitude IS NULL OR pickup_latitude BETWEEN -90 AND 90", name="latitude"),
         CheckConstraint("pickup_longitude IS NULL OR pickup_longitude BETWEEN -180 AND 180", name="longitude"),

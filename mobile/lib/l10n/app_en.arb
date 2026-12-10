@@ -421,6 +421,7 @@
   "fieldWindowOverlap": "This window overlaps another one.",
   "fieldWindowOutside": "Choose a date inside the availability dates.",
   "fieldEndAfterStart": "Must be after the start.",
+  "fieldEndNotBeforeStart": "Must be on or after the start date.",
   "fieldEndAfterExpiry": "Must be on or before the expiry date.",
   "fieldQuantityRange": "Enter a quantity above 0 and up to 100000.",
   "fieldQuantityWhole": "Pieces and boxes need a whole number.",

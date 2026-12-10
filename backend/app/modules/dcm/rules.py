@@ -142,8 +142,8 @@ def check_offer(
         add("availability_start", START_IN_PAST)
     if end is None:
         add("availability_end", FieldCode.FIELD_REQUIRED)
-    elif start is not None and not end > start:
-        add("availability_end", FieldCode.VALUE_OUT_OF_RANGE)  # end after start (02.5, Q-20)
+    elif start is not None and end < start:
+        add("availability_end", FieldCode.VALUE_OUT_OF_RANGE)  # end on or after start: same-day offers allowed (02.5, Q-20)
     elif end < today:
         add("availability_end", START_IN_PAST)
     elif d.is_food and d.expiry_date is not None and end > d.expiry_date:

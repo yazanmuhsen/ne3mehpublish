@@ -115,7 +115,7 @@ Paths: `D/` = `backend/app/modules/dcm/`. Backend tests in `b/tests/dcm/`: **CR*
 | Requirement ID | Module | Status | File(s) | Test(s) | Note |
 |---|---|---|---|---|---|
 | FR-DCM-01 | 2.2 | BUILT | D/router.py (POST /offers), D/service.py create, D/transitions.py log_created; m offer_form_screen.dart | CR::test_fr_dcm_01_*, test_gr_08_*, test_gr_02_*; W2 FR-DCM-01; LIVE2 | idempotent per client_request_id (01.4) |
-| FR-DCM-02 | 2.2 | BUILT | D/rules.py check_offer; m offer_rules.dart (quick feedback) | CR::test_fr_dcm_02_*, test_part1_s5_whole_*; W2 FR-DCM-02 (3), rules tests | field codes per Q-19; end strictly after start (Q-20) |
+| FR-DCM-02 | 2.2 | BUILT | D/rules.py check_offer; m offer_rules.dart (quick feedback) | CR::test_fr_dcm_02_*, test_part1_s5_whole_*; W2 FR-DCM-02 (3), rules tests | field codes per Q-19; end on or after start, same-day allowed (Q-20, migration 0017; test_fr_dcm_02_5_same_day_offer_allowed_q_20) |
 | FR-DCM-03 | 2.2 | BUILT | D/rules.py windows; D/transitions.py replace_windows; m window editor | CR::test_fr_dcm_03_*, test_part1_s5_*; EC::test_part1_s5_*; W2 Part I §5 | |
 | FR-DCM-04 | 2.2 | BUILT | D/service.py update, cancel; m offer_form_screen.dart, offer_detail_screen.dart | EC::test_fr_dcm_04_*, test_gr_08_*; W2 FR-DCM-04 (4), GR-08 (2); LIVE2 | 04.2 REMOVED |
 | FR-DCM-05 | 2.2 | BUILT | D/transitions.py (all moves), D/rules.py validate_offer_for_publish | SM::test_br_dcm_09_*, test_fr_dcm_05_*, test_gr_10_*, test_sd_6_* | |

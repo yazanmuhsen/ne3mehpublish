@@ -394,6 +394,7 @@
   "fieldWindowOverlap": "هذا الوقت يتداخل مع وقت آخر.",
   "fieldWindowOutside": "اختر تاريخاً ضمن فترة التوفر.",
   "fieldEndAfterStart": "يجب أن يكون بعد البداية.",
+  "fieldEndNotBeforeStart": "يجب أن يكون في تاريخ البداية أو بعده.",
   "fieldEndAfterExpiry": "يجب أن يكون في تاريخ انتهاء الصلاحية أو قبله.",
   "fieldQuantityRange": "أدخل كمية أكبر من 0 وحتى 100000.",
   "fieldQuantityWhole": "القطع والصناديق تحتاج إلى عدد صحيح.",

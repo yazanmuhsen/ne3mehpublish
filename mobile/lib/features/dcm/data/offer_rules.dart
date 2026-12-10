@@ -66,8 +66,8 @@ Map<String, String> validateOffer(
   }
   if (end == null) {
     e['availability_end'] = 'FIELD_REQUIRED';
-  } else if (start != null && !_before(start, end)) {
-    e['availability_end'] = 'VALUE_OUT_OF_RANGE'; // end after start (FR-DCM-02, Q-20)
+  } else if (start != null && _before(end, start)) {
+    e['availability_end'] = 'VALUE_OUT_OF_RANGE'; // end on or after start: same day allowed (FR-DCM-02, Q-20)
   } else if (_before(end, today)) {
     e['availability_end'] = 'START_IN_PAST';
   } else if (food && i.expiryDate != null && _before(i.expiryDate!, end)) {

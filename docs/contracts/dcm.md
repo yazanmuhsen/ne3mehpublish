@@ -34,7 +34,7 @@
 | quantity | > 0 and ≤ 100000; whole for PIECES/BOXES; ≤ 2 decimals for KG/LITRES | `FIELD_REQUIRED`, `VALUE_OUT_OF_RANGE`, `INVALID_FORMAT` |
 | expiry_date | required for food; not before today; ignored as null for non-food | `FIELD_REQUIRED`, `START_IN_PAST` |
 | availability_start | not before today when set or changed | `FIELD_REQUIRED`, `START_IN_PAST` |
-| availability_end | after start; not before today; food: on or before expiry | `FIELD_REQUIRED`, `VALUE_OUT_OF_RANGE`, `START_IN_PAST` |
+| availability_end | on or after start (same day allowed, Q-20); not before today; food: on or before expiry | `FIELD_REQUIRED`, `VALUE_OUT_OF_RANGE`, `START_IN_PAST` |
 | notes | ≤ 500 after trim | `LENGTH_INVALID` |
 | pickup_address_text | 1–200 | `FIELD_REQUIRED`, `LENGTH_INVALID` |
 | pickup_latitude / pickup_longitude | −90..90 / −180..180 | `FIELD_REQUIRED`, `VALUE_OUT_OF_RANGE` |

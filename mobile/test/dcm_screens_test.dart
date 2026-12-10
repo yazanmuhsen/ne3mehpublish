@@ -111,7 +111,7 @@ void main() {
       await tapVisible(tester, find.byKey(const Key('offer-end')));
       await tapVisible(tester, find.byKey(const Key('offer-submit')));
       expect(find.text(ar.fieldInPast), findsOneWidget);
-      expect(find.text(ar.fieldEndAfterStart), findsOneWidget);
+      expect(find.text(ar.fieldEndNotBeforeStart), findsOneWidget);
     });
   });
 

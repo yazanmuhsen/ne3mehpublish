@@ -117,11 +117,21 @@ def test_fr_dcm_02_5_availability_dates(client, donor):
     _, h = donor
     r = client.post("/api/v1/offers", headers=h, json=offer_body(availability_start=d(-1), collection_windows=[{"date": d(1), "start_time": "10:00", "end_time": "11:00"}]))
     assert fields(r) == {("availability_start", "START_IN_PAST")}
-    r = client.post("/api/v1/offers", headers=h, json=offer_body(availability_start=d(1), availability_end=d(1)))
-    assert ("availability_end", "VALUE_OUT_OF_RANGE") in fields(r)  # end after start (Q-20)
+    r = client.post("/api/v1/offers", headers=h, json=offer_body(availability_start=d(2), availability_end=d(1)))
+    assert ("availability_end", "VALUE_OUT_OF_RANGE") in fields(r)  # end before start (Q-20)
     r = client.post("/api/v1/offers", headers=h, json=offer_body(expiry_date=d(1), availability_end=d(2)))
     assert fields(r) == {("availability_end", "VALUE_OUT_OF_RANGE")}  # food: end on or before expiry (02.9)
     assert create(client, h, expiry_date=d(2), availability_end=d(2))["availability_end"] == d(2)
+
+
+def test_fr_dcm_02_5_same_day_offer_allowed_q_20(client, donor):
+    _, h = donor  # Q-20: end on or after start, so cooked food can be offered for one day only
+    o = create(client, h, availability_start=d(1), availability_end=d(1), expiry_date=d(1),
+               collection_windows=[{"date": d(1), "start_time": "18:00", "end_time": "20:00"}])
+    assert (o["availability_start"], o["availability_end"]) == (d(1), d(1))
+    today = create(client, h, availability_start=d(0), availability_end=d(0), expiry_date=d(0),
+                   collection_windows=[{"date": d(0), "start_time": "23:00", "end_time": "23:30"}])
+    assert today["availability_end"] == d(0)
 
 
 def test_fr_dcm_02_6_notes_at_most_500(client, donor):
