@@ -1056,5 +1056,8 @@
   "setSchedule": "إعادة تقييم الوسوم",
   "scheduleDaily": "يومياً",
   "scheduleWeekly": "أسبوعياً",
-  "scheduleMonthly": "شهرياً"
+  "scheduleMonthly": "شهرياً",
+  "demoAccountsTitle": "حسابات تجريبية",
+  "demoAccountsHint": "بيانات تجريبية فقط. اختر حساباً للدخول به، وأعد تحميل الصفحة للبدء من جديد.",
+  "demoAccountVolunteerGroup": "مجموعة متطوعين"
 }

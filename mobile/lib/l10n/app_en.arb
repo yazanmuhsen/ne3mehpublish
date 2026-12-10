@@ -1146,5 +1146,8 @@
   "setSchedule": "Tag reassessment",
   "scheduleDaily": "Daily",
   "scheduleWeekly": "Weekly",
-  "scheduleMonthly": "Monthly"
+  "scheduleMonthly": "Monthly",
+  "demoAccountsTitle": "Demo accounts",
+  "demoAccountsHint": "Sample data only. Tap an account to enter it; reload the page to start again.",
+  "demoAccountVolunteerGroup": "Volunteer group"
 }

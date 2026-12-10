@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/api/api_exception.dart';
+import '../../../core/config.dart';
 import '../../../core/l10n/error_messages.dart';
 import '../../../core/validation.dart';
 import '../../../core/widgets/form_kit.dart';
@@ -84,6 +85,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
+  void _enterDemo(String email) {
+    _email.text = email;
+    _password.text = demoPassword;
+    _submit();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -153,6 +160,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       const SizedBox(height: 8),
                       TextButton(key: const Key('forgot-password'), onPressed: () => context.push('/reset'), child: Text(l.forgotPassword)),
                       TextButton(key: const Key('login-register'), onPressed: () => context.push('/register'), child: Text(l.noAccountRegister)),
+                      // Demo build only (USE_MOCK=true): one tap enters a sample account. Never part of the real app.
+                      if (AppConfig.useMock) _DemoAccounts(enabled: !_submitting, onPick: _enterDemo),
                     ],
                   ),
                 ),
@@ -160,6 +169,60 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The password of every sample account of the demo build (the mock backend's development password).
+const demoPassword = 'Ne3meh-dev-2026';
+
+/// Demo build only: the sample accounts, one per role and status, as one-tap entries.
+class _DemoAccounts extends StatelessWidget {
+  const _DemoAccounts({required this.enabled, required this.onPick});
+
+  final bool enabled;
+  final void Function(String email) onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final accounts = <(String, String, IconData)>[
+      ('donator@ne3meh.test', l.homeDonatorTitle, Icons.storefront_outlined),
+      ('receiver@ne3meh.test', l.homeReceiverTitle, Icons.volunteer_activism_outlined),
+      ('school@ne3meh.test', l.categorySchool, Icons.school_outlined),
+      ('volunteer@ne3meh.test', l.demoAccountVolunteerGroup, Icons.groups_outlined),
+      ('admin@ne3meh.test', l.homeAdminTitle, Icons.admin_panel_settings_outlined),
+      ('pending@ne3meh.test', l.statusPending, Icons.hourglass_empty),
+      ('rejected@ne3meh.test', l.statusRejected, Icons.block),
+    ];
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(top: 24),
+      child: Column(
+        key: const Key('demo-accounts'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Divider(),
+          const SizedBox(height: 8),
+          Text(l.demoAccountsTitle, style: theme.textTheme.titleMedium),
+          const SizedBox(height: 4),
+          Text(l.demoAccountsHint, style: theme.textTheme.bodySmall),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final (email, label, icon) in accounts)
+                ActionChip(
+                  key: Key('demo-$email'),
+                  avatar: Icon(icon, size: 18),
+                  label: Text(label),
+                  onPressed: enabled ? () => onPick(email) : null,
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
