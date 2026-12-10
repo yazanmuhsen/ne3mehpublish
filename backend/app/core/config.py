@@ -18,8 +18,9 @@ class Config(BaseSettings):
     test_database_url: str = "postgresql+psycopg://ne3meh:ne3meh@localhost:5432/ne3meh_test"
 
     # AI provider chosen by configuration (NFR-REL-05). "stub" works without the AI (tests, offline);
-    # "anthropic" is the real provider (Q-25), which needs ANTHROPIC_API_KEY (kept out of git).
-    ai_provider: Literal["stub", "anthropic"] = "stub"
+    # "anthropic" is the real provider (Q-25), which needs ANTHROPIC_API_KEY (kept out of git);
+    # "demo" is a scripted stand-in for demos and live checks (pattern rules, not a model).
+    ai_provider: Literal["stub", "anthropic", "demo"] = "stub"
     anthropic_api_key: str | None = None
     ai_model: str = "claude-opus-5-5"
     # SD ED-21: the extraction call's time limit and when a PROCESSING extraction counts as stuck (Q-24).
