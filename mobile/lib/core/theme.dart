@@ -6,6 +6,9 @@ ThemeData buildTheme(Brightness brightness) {
   return ThemeData(
     colorScheme: scheme,
     useMaterial3: true,
+    // Bundled fonts (assets/fonts): Latin in Roboto, Arabic in Noto Sans Arabic.
+    fontFamily: 'Roboto',
+    fontFamilyFallback: const ['NotoSansArabic'],
     visualDensity: VisualDensity.standard,
     inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
     filledButtonTheme: FilledButtonThemeData(

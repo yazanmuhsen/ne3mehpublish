@@ -1,0 +1,8 @@
+# App fonts
+
+Bundled so the app (and the web demo) never downloads fonts at run time.
+
+| Files | Family | Licence |
+|---|---|---|
+| `Roboto-*.ttf` | Roboto (Google) | Apache License 2.0 |
+| `NotoSansArabic_*.ttf` | Noto Sans Arabic (Google) | SIL Open Font License 1.1 (`NotoSansArabic-OFL.txt`) |

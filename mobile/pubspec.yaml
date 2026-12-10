@@ -35,3 +35,19 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  # Bundled so nothing is downloaded at run time (Arabic text renders at once, also on the web demo).
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
+        - asset: assets/fonts/Roboto-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Roboto-Bold.ttf
+          weight: 700
+    - family: NotoSansArabic
+      fonts:
+        - asset: assets/fonts/NotoSansArabic_400Regular.ttf
+        - asset: assets/fonts/NotoSansArabic_500Medium.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSansArabic_700Bold.ttf
+          weight: 700
