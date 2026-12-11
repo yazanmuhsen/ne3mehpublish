@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'messages.dart';
@@ -60,12 +61,20 @@ class Backend {
 
   // ----- session -----------------------------------------------------------
 
+  static const _secure = FlutterSecureStorage();
+
   static Future<void> restore() async {
     if (!live) return;
     try {
       final p = await SharedPreferences.getInstance();
       base = p.getString('api_base') ?? _defaultBase;
-      token = p.getString('token');
+      token = await _secure.read(key: 'token');
+      final old = p.getString('token'); // versions before the audit kept it in plain settings
+      if (old != null) {
+        token ??= old;
+        await _secure.write(key: 'token', value: token);
+        await p.remove('token');
+      }
       if (token != null) {
         try {
           me = (await call('GET', '/me'))['account'] as Map<String, dynamic>;
@@ -88,8 +97,8 @@ class Backend {
     token = t;
     me = account;
     try {
-      final p = await SharedPreferences.getInstance();
-      t == null ? await p.remove('token') : await p.setString('token', t);
+      // NFR-SEC-07: the token lives in the device's secure storage (Keystore / Keychain)
+      t == null ? await _secure.delete(key: 'token') : await _secure.write(key: 'token', value: t);
     } catch (_) {}
   }
 

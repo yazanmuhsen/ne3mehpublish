@@ -9,6 +9,7 @@ import 'package:http/testing.dart';
 import 'package:ne3meh/core/backend.dart';
 import 'package:ne3meh/core/theme.dart';
 import 'package:ne3meh/core/widgets.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 http.Response json(Object body, [int status = 200]) =>
@@ -27,6 +28,7 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
     Backend.base = 'http://server.test/api/v1';
     await Backend.setSession(null, null);
     Backend.onSessionEnded = null;

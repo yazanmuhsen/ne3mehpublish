@@ -10,6 +10,7 @@ import 'package:http/testing.dart';
 import 'package:ne3meh/core/backend.dart';
 import 'package:ne3meh/core/theme.dart';
 import 'package:ne3meh/modules/accounts/accounts_api.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 http.Response json(Object body, [int status = 200]) =>
@@ -18,6 +19,7 @@ http.Response json(Object body, [int status = 200]) =>
 void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
     Backend.base = 'http://server.test/api/v1';
     await Backend.setSession(null, null);
     appLocale.value = const Locale('en');
@@ -42,7 +44,9 @@ void main() {
     expect(Backend.token, 'tok-9');
     expect(Backend.myName, 'مطعم الياسمين');
     expect(appLocale.value.languageCode, 'ar');
-    expect((await SharedPreferences.getInstance()).getString('token'), 'tok-9');
+    // NFR-SEC-07: the session token is kept in the device's secure storage, not in plain settings
+    expect(await const FlutterSecureStorage().read(key: 'token'), 'tok-9');
+    expect((await SharedPreferences.getInstance()).getString('token'), isNull);
   });
 
   for (final c in {
@@ -78,7 +82,8 @@ void main() {
   });
 
   test('a saved session is picked up when the app starts', () async {
-    SharedPreferences.setMockInitialValues({'token': 'tok-3', 'api_base': 'http://other.test/api/v1'});
+    SharedPreferences.setMockInitialValues({'api_base': 'http://other.test/api/v1'});
+    FlutterSecureStorage.setMockInitialValues({'token': 'tok-3'});
     Backend.client = MockClient((r) async {
       expect(r.url.toString(), 'http://other.test/api/v1/me');
       expect(r.headers['Authorization'], 'Bearer tok-3');
@@ -89,10 +94,28 @@ void main() {
   });
 
   test('an expired saved session starts logged out', () async {
-    SharedPreferences.setMockInitialValues({'token': 'old'});
+    FlutterSecureStorage.setMockInitialValues({'token': 'old'});
     Backend.client = MockClient((r) async => json({'error': {'code': 'UNAUTHENTICATED', 'message': 'x'}}, 401));
     await Backend.restore();
     expect(Backend.token, isNull);
     expect(Backend.me, isNull);
+  });
+
+  test('NFR-SEC-07: a token an older version left in plain settings is moved to secure storage', () async {
+    SharedPreferences.setMockInitialValues({'token': 'tok-old'});
+    FlutterSecureStorage.setMockInitialValues({});
+    Backend.client = MockClient((r) async {
+      expect(r.headers['Authorization'], 'Bearer tok-old');
+      return json({'account': {'id': 'a1', 'name': 'Amman Model School'}});
+    });
+    await Backend.restore();
+    expect(await const FlutterSecureStorage().read(key: 'token'), 'tok-old');
+    expect((await SharedPreferences.getInstance()).getString('token'), isNull);
+  });
+
+  test('NFR-SEC-07: logging out removes the token from the device', () async {
+    FlutterSecureStorage.setMockInitialValues({'token': 'tok-1'});
+    await Backend.setSession(null, null);
+    expect(await const FlutterSecureStorage().read(key: 'token'), isNull);
   });
 }
