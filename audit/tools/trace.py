@@ -124,6 +124,8 @@ out = ["# Requirements", "",
 for rid, sec, flag, text, b, m, c in rows:
     short = text if len(text) <= 260 else text[:257] + "…"
     out.append(f"| {rid} {flag} | {sec} | {short.replace('|', '/')} |")
+notes = (ROOT / "audit/tools/requirements_notes.md").read_text(encoding="utf-8")
+out[8:8] = [notes.rstrip(), "", "## Every requirement ID", ""]
 (ROOT / "audit/REQUIREMENTS.md").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 def result(rid, b, m, c):  # noqa: ANN001, ANN201
@@ -154,5 +156,3 @@ head = (ROOT / "audit/tools/test_plan_head.md").read_text(encoding="utf-8")
 summary = "Totals: " + ", ".join(f"**{v}** {k}" for k, v in sorted(counts.items(), key=lambda kv: -kv[1])) + f" (of {len(rows)})."
 (ROOT / "audit/TEST_PLAN.md").write_text(head.rstrip() + "\n\n" + summary + "\n\n" + "\n".join(t) + "\n", encoding="utf-8")
 print(summary)
-print("NO TEST:", " ".join(r for r, *_ in rows if result(r, *[x for x in rows if x[0] == r][0][4:])[0] == "NO TEST"))
-print("NOT TESTED:", " ".join(r for r, *_ in rows if result(r, *[x for x in rows if x[0] == r][0][4:])[0] == "NOT TESTED"))
