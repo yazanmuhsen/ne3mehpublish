@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Live build: calls to the backend. Both builds: the fonts are downloaded on first run. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="ne3meh"
         android:name="${applicationName}"
