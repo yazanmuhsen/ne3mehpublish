@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../core/backend.dart';
 import '../../core/theme.dart';
+import '../offers/offers_screens.dart';
 import '../../core/widgets.dart';
 import 'impact_api.dart';
 
@@ -15,11 +17,23 @@ class ImpactScreen extends StatefulWidget {
   State<ImpactScreen> createState() => _ImpactScreenState();
 }
 
-class _ImpactScreenState extends State<ImpactScreen> {
+class _ImpactScreenState extends State<ImpactScreen> with LiveLoad {
   int _period = 1;
   int _format = -1;
   DateTime? _from, _to;
   bool _tried = false;
+  bool _working = false;
+  Map<String, dynamic> _impact = const {};
+
+  @override
+  Future<void> fetch() async {
+    final now = DateTime.now();
+    _impact = await ImpactApi.mine(now.subtract(Duration(days: const [6, 29, 364][_period])), now);
+  }
+
+  double _sum(Iterable<Map> rows, String key) => rows.fold(0.0, (a, r) => a + num0(r[key]));
+  Iterable<Map> get _totals => (_impact['verified_totals'] as List? ?? const []).cast<Map>();
+  Iterable<Map> get _estimates => (_impact['estimates'] as List? ?? const []).cast<Map>();
 
   bool get _datesBad => _from == null || _to == null || _to!.isBefore(_from!);
 
@@ -28,8 +42,24 @@ class _ImpactScreenState extends State<ImpactScreen> {
       setState(() => _tried = true);
       return;
     }
-    await ImpactApi.generateReport(format == 0 ? 'PDF' : 'CSV'); // TODO(backend): pass the From / To dates
-    if (mounted) setState(() => _format = format);
+    final f = format == 0 ? 'PDF' : 'CSV';
+    setState(() {
+      _working = true;
+      _format = -1;
+    });
+    var ready = true;
+    final ok = await attempt(context, () async {
+      final id = await ImpactApi.generateReport(f, from: _from, to: _to);
+      if (Backend.live) ready = await ImpactApi.saveReport(id, f);
+    });
+    if (!mounted) return;
+    setState(() => _working = false);
+    if (!ok) return;
+    if (!ready) {
+      snack(context, tr(context, 'The report is still being prepared. Try again in a moment.', 'ما زال التقرير قيد الإعداد. حاول بعد قليل.'));
+      return;
+    }
+    setState(() => _format = format);
   }
 
   @override
@@ -40,17 +70,45 @@ class _ImpactScreenState extends State<ImpactScreen> {
       ['9', '7', '1', '74', '160', '23', '12', '148'],
       ['61', '55', '4', '605', '1,240', '188', '96', '1,210'],
     ];
-    final d = data[_period];
+    final live = Backend.live;
+    String unitSum(String u) => qty(_sum(_totals.where((r) => r['unit'] == u), 'quantity'));
+    final meals = _estimates.where((e) => e['metric'] == 'MEALS');
+    final d = live
+        ? [
+            '${_impact['donations_confirmed'] ?? 0}',
+            '${_impact['donations_completed'] ?? 0}',
+            '${_impact['donations_cancelled'] ?? 0}',
+            unitSum('KG'), unitSum('PIECES'), unitSum('BOXES'), unitSum('LITRES'),
+            meals.isEmpty ? '–' : qty(_sum(meals, 'value')),
+          ]
+        : data[_period];
+    // Live: one line per category, each unit on its own (FR-ITR-01).
+    final byCat = <(String, String)>[
+      for (var i = 0; i < catCodes.length; i++)
+        if (_totals.any((r) => r['category'] == catCodes[i]))
+          (
+            categories(context)[i],
+            [
+              for (var u = 0; u < unitCodes.length; u++)
+                if (_totals.any((r) => r['category'] == catCodes[i] && r['unit'] == unitCodes[u]))
+                  '${qty(_sum(_totals.where((r) => r['category'] == catCodes[i] && r['unit'] == unitCodes[u]), 'quantity'))} ${units(context)[u]}',
+            ].join(' · ')
+          ),
+    ];
+    final wait = busy(context);
     final verified = Pill(tr(context, 'Verified', 'موثّق'), tone: Tone.sky);
     return AppPage(
       center: true,
       title: tr(context, 'Impact', 'الأثر'),
-      kicker: widget.donor ? 'Al-Reef Bakery' : 'Tkiyet Um Ali',
-      children: [
+      kicker: live ? Backend.myName : (widget.donor ? 'Al-Reef Bakery' : 'Tkiyet Um Ali'),
+      children: wait ?? [
         Seg(
           items: [tr(context, 'Week', 'أسبوع'), tr(context, 'Month', 'شهر'), tr(context, 'Year', 'سنة')],
           index: _period,
-          onChanged: (i) => setState(() => _period = i),
+          onChanged: (i) {
+            setState(() => _period = i);
+            if (live) reload();
+          },
         ),
         StatBand([
           (d[0], tr(context, 'confirmed', 'مؤكدة')),
@@ -90,7 +148,13 @@ class _ImpactScreenState extends State<ImpactScreen> {
         Panel(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Column(children: [
-            for (final r in [
+            if (live && byCat.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(tr(context, 'No completed donations in this period', 'لا تبرعات مكتملة في هذه الفترة'),
+                    style: F.body(context, size: 13, color: C.muted)),
+              ),
+            for (final r in live ? byCat : [
               (tr(context, 'Cooked food', 'طعام مطبوخ'), tr(context, '23 boxes · 12 litres', '23 صندوقاً · 12 لتراً')),
               (tr(context, 'Packaged food', 'طعام معلّب'), tr(context, '160 pieces', '160 قطعة')),
               (tr(context, 'Fresh produce', 'خضار وفواكه'), tr(context, '74 kg', '74 كغ')),
@@ -118,7 +182,12 @@ class _ImpactScreenState extends State<ImpactScreen> {
                 Pill(tr(context, 'Estimated', 'تقديري'), tone: Tone.gold),
               ]),
               const SizedBox(height: 4),
-              Text(tr(context, 'Food kg ÷ 0.5', 'كغ الطعام ÷ 0.5'), style: F.body(context, size: 11.5, color: C.muted)),
+              Text(
+                  live && meals.isNotEmpty && (meals.first['factors'] as List? ?? const []).isNotEmpty
+                      ? tr(context, 'Food kg ÷ ${((meals.first['factors'] as List).first as Map)['value']}',
+                          'كغ الطعام ÷ ${((meals.first['factors'] as List).first as Map)['value']}')
+                      : tr(context, 'Food kg ÷ 0.5', 'كغ الطعام ÷ 0.5'),
+                  style: F.body(context, size: 11.5, color: C.muted)),
             ],
           ),
         ),
@@ -135,6 +204,7 @@ class _ImpactScreenState extends State<ImpactScreen> {
           Btn('PDF', onTap: () => _report(0)),
           Btn('CSV', kind: BtnKind.outline, onTap: () => _report(1)),
         ),
+        if (_working) const Center(child: CircularProgressIndicator(color: C.gold)),
         if (_format >= 0)
           Notice(tr(context, 'Report ready to share.', 'التقرير جاهز للمشاركة.'),
               tone: Tone.sky, icon: Icons.ios_share_rounded),

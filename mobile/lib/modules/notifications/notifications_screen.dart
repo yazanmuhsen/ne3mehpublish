@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../core/backend.dart';
+import '../../core/messages.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../donations/donations_screens.dart';
 import '../offers/offers_screens.dart';
 import '../volunteering/volunteering_screens.dart';
+import '../requests/requests_screens.dart';
 import 'notifications_api.dart';
 
 // ---------------------------------------------------------------------------
@@ -20,9 +23,94 @@ class NotificationsScreen extends StatefulWidget {
   State<NotificationsScreen> createState() => _NotificationsScreenState();
 }
 
-class _NotificationsScreenState extends State<NotificationsScreen> {
+class _NotificationsScreenState extends State<NotificationsScreen> with LiveLoad {
   bool _allRead = false;
   final Set<int> _read = {}; // opened ones count as read (FR-NA-05)
+  List<Map<String, dynamic>> _live = const [];
+
+  @override
+  Future<void> fetch() async {
+    _live = ((await NotificationsApi.list())['items'] as List).cast<Map<String, dynamic>>();
+  }
+
+  static IconData _icon(String code) {
+    if (code.startsWith('MATCH') || code.startsWith('PROPOSAL')) return Icons.handshake_outlined;
+    if (code.startsWith('ARRANGEMENT') || code.startsWith('COLLECTION')) return Icons.local_shipping_outlined;
+    if (code.startsWith('CONFIRM')) return Icons.inventory_2_outlined;
+    if (code.startsWith('DRAFTS') || code.startsWith('EXTRACTION')) return Icons.auto_awesome_rounded;
+    if (code.startsWith('APPLICATION')) return Icons.groups_outlined;
+    if (code == 'OPPORTUNITY_PUBLISHED') return Icons.campaign_outlined;
+    if (code == 'OPPORTUNITY_CHANGED') return Icons.edit_calendar_outlined;
+    if (code.endsWith('EXPIRED') || code.endsWith('CANCELLED')) return Icons.event_busy_outlined;
+    if (code == 'NEW_MESSAGE') return Icons.chat_bubble_outline_rounded;
+    if (code.startsWith('REPORT') || code.startsWith('REVIEW')) return Icons.flag_outlined;
+    if (code.startsWith('TAG')) return Icons.verified_outlined;
+    if (code == 'DONATION_UNDER_REVIEW') return Icons.error_outline_rounded;
+    return Icons.check_circle_outline_rounded;
+  }
+
+  /// The second line: the user text and values that came with the event.
+  String _detail(BuildContext c, Map p) {
+    final parts = <String>[
+      if (p['sender_name'] != null) '${p['sender_name']}',
+      if (p['item_name'] != null) '${p['item_name']}',
+      if (p['title'] != null) '${p['title']}',
+      if (p['count'] != null) '${p['count']}',
+      if (p['date'] != null) '${dayText(c, p['date'])} ${clockText(c, p['start_time'])}'.trim(),
+      if (p['hours'] != null) tr(c, 'in ${p['hours']} h', 'خلال ${p['hours']} س'),
+      if (p['reason'] != null) tr(c, 'Reason: ${p['reason']}', 'السبب: ${p['reason']}'),
+    ];
+    return parts.join(' · ');
+  }
+
+  String _ago(BuildContext c, Object? at) {
+    final d = parseDate(at);
+    if (d == null) return '';
+    final m = DateTime.now().toUtc().difference(d.toUtc()).inMinutes;
+    if (m < 1) return tr(c, 'Now', 'الآن');
+    if (m < 60) return tr(c, '$m min', '$m د');
+    if (m < 60 * 24) return tr(c, '${m ~/ 60} h', '${m ~/ 60} س');
+    if (m < 60 * 48) return tr(c, 'Yesterday', 'أمس');
+    return tr(c, '${m ~/ (60 * 24)} days', '${m ~/ (60 * 24)} أيام');
+  }
+
+  /// The screen a notification opens, from its target (live).
+  void _open(Map<String, dynamic> n) {
+    final id = n['target_id'] as String?;
+    final role = widget.role;
+    switch (n['target_type']) {
+      case 'MATCH':
+        if (id != null) openMatch(context, id, donor: role == Role.donor);
+      case 'MATCHES':
+        go(context, DonationsScreen(donor: role == Role.donor, back: true, start: 1));
+      case 'OFFER':
+        if (id != null) go(context, OfferDetailScreen(id: id));
+      case 'REQUEST':
+        if (id != null) go(context, RequestDetailScreen(id: id));
+      case 'EXTRACTION':
+        go(context, const DonationsScreen(donor: true, back: true));
+      case 'OPPORTUNITY':
+        if (id == null) return;
+        go(context, role == Role.provider ? ApplyScreen(id: id) : OpportunityScreen(id: id));
+      case 'APPLICATION':
+        go(context, role == Role.provider ? const OpportunitiesScreen(back: true, mine: true) : const VolunteeringScreen());
+    }
+  }
+
+  List<(IconData, String, String, String, bool, Widget)> _liveItems(BuildContext c) => [
+        for (final n in _live)
+          (
+            _icon('${n['event_code']}'),
+            () {
+              final t = eventTexts['${n['event_code']}'];
+              return t == null ? tr(c, 'You have a new notification', 'لديك إشعار جديد') : tr(c, t.$1, t.$2);
+            }(),
+            _detail(c, (n['params'] as Map?) ?? const {}),
+            _ago(c, n['created_at']),
+            n['read'] != true,
+            const SizedBox.shrink(),
+          ),
+      ];
 
   /// Sample alerts per account type (event catalogue, §2.8).
   /// (icon, title, detail, time, unread, screen it opens)
@@ -70,7 +158,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final items = _items(context);
+    final live = Backend.live;
+    final wait = busy(context);
+    final items = live ? _liveItems(context) : _items(context);
     bool isNew(int i) => items[i].$5 && !_allRead && !_read.contains(i);
     final unread = [for (var i = 0; i < items.length; i++) if (isNew(i)) i].length;
     return AppPage(
@@ -80,15 +170,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       trailing: unread > 0
           ? TextButton(
               onPressed: () async {
-                await NotificationsApi.markAllRead(); // TODO(backend)
-                if (mounted) setState(() => _allRead = true);
+                if (!await attempt(context, NotificationsApi.markAllRead)) return;
+                if (mounted && !live) setState(() => _allRead = true);
               },
               child: Text(tr(context, 'Read all', 'قراءة الكل'),
                   style: F.body(context, color: C.goldInk, w: FontWeight.w600)),
             )
           : null,
       gap: 10,
-      children: [
+      children: wait ?? [
+        if (live && items.isEmpty) EmptyBox(tr(context, 'No notifications yet', 'لا إشعارات بعد')),
         Text(unread == 0 ? tr(context, 'All read', 'كلها مقروءة') : tr(context, '$unread unread', '$unread غير مقروءة'),
             textAlign: TextAlign.center, style: F.body(context, size: 12.5, color: C.muted)),
         for (var i = 0; i < items.length; i++)
@@ -96,7 +187,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             color: isNew(i) ? C.white : C.paper,
             border: isNew(i) ? C.gold : C.goldLine,
             onTap: () {
-              NotificationsApi.markRead('notification-$i'); // TODO(backend)
+              if (live) {
+                final n = _live[i];
+                if (n['read'] != true) NotificationsApi.markRead('${n['id']}').catchError((_) {});
+                _open(n);
+                return;
+              }
+              NotificationsApi.markRead('notification-$i');
               setState(() => _read.add(i));
               go(context, items[i].$6);
             },

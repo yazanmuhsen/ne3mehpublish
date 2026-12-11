@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'backend.dart';
+import 'pickers.dart';
 import 'theme.dart';
 
 // ---------------------------------------------------------------------------
@@ -1806,32 +1808,109 @@ class _WindowsEditorState extends State<WindowsEditor> {
   }
 }
 
+/// An address with its map pin, as a form holds it.
+class Place {
+  final TextEditingController address;
+  double? lat, lng;
+  Place({String? address, this.lat, this.lng}) : address = TextEditingController(text: address ?? '');
+
+  /// The signed-in organization's own address (the default for a new post).
+  factory Place.mine() => Place.of(Backend.me ?? const {});
+
+  /// From server fields; [prefix] is "pickup_" on offers.
+  factory Place.of(Map j, {String prefix = ''}) => Place(
+        address: j['${prefix}address_text'] as String?,
+        lat: (j['${prefix}latitude'] as num?)?.toDouble(),
+        lng: (j['${prefix}longitude'] as num?)?.toDouble(),
+      );
+
+  bool get complete => address.text.trim().isNotEmpty && lat != null && lng != null;
+
+  Map<String, Object?> json({String prefix = ''}) => {
+        '${prefix}address_text': address.text.trim(),
+        '${prefix}latitude': lat,
+        '${prefix}longitude': lng,
+      };
+}
+
 /// Address and map pin, filled in from the profile; a change applies only to
 /// this one post (Part I §5).
-class LocationField extends StatelessWidget {
+class LocationField extends StatefulWidget {
   final String label;
   final String? help;
-  const LocationField({super.key, required this.label, this.help});
+  /// Live: the address and pin this field edits.
+  final Place? place;
+  final bool showErrors;
+  const LocationField({super.key, required this.label, this.help, this.place, this.showErrors = false});
 
   @override
+  State<LocationField> createState() => _LocationFieldState();
+}
+
+class _LocationFieldState extends State<LocationField> {
+  @override
   Widget build(BuildContext context) {
+    final place = widget.place;
+    final help = widget.help ??
+        tr(context, 'From your profile. A change here applies only to this post.', 'من ملفك. التغيير هنا يخص هذا المنشور فقط.');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Field(
-          label: label,
-          need: Need.required,
-          initial: tr(context, '12 Al-Madina St, Jabal Amman', '12 شارع المدينة، جبل عمّان'),
-          maxLength: 200,
-          help: help ?? tr(context, 'From your profile. A change here applies only to this post.',
-              'من ملفك. التغيير هنا يخص هذا المنشور فقط.'),
-        ),
+        if (place == null)
+          Field(
+            label: widget.label,
+            need: Need.required,
+            initial: tr(context, '12 Al-Madina St, Jabal Amman', '12 شارع المدينة، جبل عمّان'),
+            maxLength: 200,
+            help: help,
+          )
+        else
+          Field(
+            label: widget.label,
+            need: Need.required,
+            controller: place.address,
+            maxLength: 200,
+            help: help,
+            onChanged: (_) => setState(() {}),
+            error: widget.showErrors && place.address.text.trim().isEmpty ? tr(context, 'Required', 'مطلوب') : null,
+          ),
         const SizedBox(height: 8),
-        Btn(tr(context, 'Move map pin', 'حرّك الموقع على الخريطة'),
+        Btn(
+            place == null || place.lat == null
+                ? tr(context, 'Move map pin', 'حرّك الموقع على الخريطة')
+                : '${tr(context, 'Move map pin', 'حرّك الموقع على الخريطة')} · ${place.lat!.toStringAsFixed(4)}, ${place.lng!.toStringAsFixed(4)}',
             kind: BtnKind.outline,
             icon: Icons.place_outlined,
-            onTap: () => snack(context, tr(context, 'Pin saved', 'تم حفظ الموقع'))), // TODO(backend): map pin picker
+            onTap: () async {
+              if (place == null) {
+                snack(context, tr(context, 'Pin saved', 'تم حفظ الموقع'));
+                return;
+              }
+              final pin = await pickPin(context, initial: place.lat == null ? null : (place.lat!, place.lng!));
+              if (pin == null || !mounted) return;
+              setState(() {
+                place.lat = pin.$1;
+                place.lng = pin.$2;
+              });
+            }),
+        if (widget.showErrors && place != null && place.lat == null)
+          Text(tr(context, 'Put the pin on the map', 'ضع الموقع على الخريطة'), style: F.body(context, size: 12, color: C.alert)),
       ],
     );
   }
+}
+
+/// Collection windows as the server takes them.
+List<Map<String, String>> windowsJson(List<TimeWindow> ws) => [
+      for (final w in ws)
+        if (w.complete) {'date': isoDate(w.date!), 'start_time': hhmm(w.start!), 'end_time': hhmm(w.end!)},
+    ];
+
+/// Collection windows from the server, for the editor (one empty when none).
+List<TimeWindow> windowsOf(Object? list) {
+  final out = [
+    for (final w in (list as List? ?? const []))
+      TimeWindow(date: parseDate((w as Map)['date']), start: parseTime(w['start_time']), end: parseTime(w['end_time'])),
+  ];
+  return out.isEmpty ? [TimeWindow()] : out;
 }
