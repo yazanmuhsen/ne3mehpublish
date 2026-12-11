@@ -967,6 +967,21 @@ class _DonationScreenState extends State<DonationScreen> with LiveLoad {
     return '–';
   }
 
+  /// The server's timeline without the lines that say the same step twice:
+  /// the offer's and the match's own status lines repeat "handed over" and
+  /// "donation completed".
+  List<Map> _steps() {
+    final all = [for (final e in (_d['timeline'] as List? ?? const [])) e as Map];
+    String key(Map e) => '${e['source']}:${e['event']}';
+    final keys = {for (final e in all) key(e)};
+    return [
+      for (final e in all)
+        if (!(key(e) == 'OFFER:COLLECTED' && keys.contains('CONFIRMATION:HANDED_OVER')) &&
+            !((key(e) == 'OFFER:COMPLETED' || key(e) == 'MATCH:COMPLETED') && keys.contains('OUTCOME:COMPLETED')))
+          e,
+    ];
+  }
+
   /// One line of the server's timeline in words.
   String _event(BuildContext c, Map e) {
     final ev = '${e['event']}';
@@ -1093,7 +1108,7 @@ class _DonationScreenState extends State<DonationScreen> with LiveLoad {
     final live = Backend.live;
     final timeline = live
         ? <(String, String)>[
-            for (final e in (_d['timeline'] as List? ?? const []).reversed) (_event(c, e as Map), whenText(c, e['at'])),
+            for (final e in _steps().reversed) (_event(c, e), whenText(c, e['at'])),
           ]
         : <(String, String)>[
       (tr(c, 'Both accepted', 'قبل الطرفان'), tr(c, '28 Nov · 1:42 PM', '28 نوفمبر · 1:42 م')),

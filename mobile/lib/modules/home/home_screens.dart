@@ -524,7 +524,7 @@ class _LiveHome extends StatefulWidget {
 }
 
 class _LiveHomeState extends State<_LiveHome> with LiveLoad {
-  List<Map<String, dynamic>> _needs = const [], _active = const [], _drafts = const [];
+  List<Map<String, dynamic>> _needs = const [], _active = const [], _drafts = const [], _toRate = const [];
   List<_Donor> _top = const [];
   List<Map> _spots = const [];
   Map _impact = const {};
@@ -551,6 +551,10 @@ class _LiveHomeState extends State<_LiveHome> with LiveLoad {
       _soft(Backend.call('GET', '/placements/active'), const {'placements': []}),
       _soft<Map>(ImpactApi.mine(DateTime(now.year, now.month, 1), now), const {}),
       NotificationsApi.unreadCount(),
+      // Charity: donations of the last 30 days that it can still rate (FR-ORR-01).
+      widget.donor
+          ? Future.value(const <Map<String, dynamic>>[])
+          : _soft(DonationsApi.list('COMPLETED', from: now.subtract(const Duration(days: 30))), const <Map<String, dynamic>>[]),
     ]);
     _needs = r[0] as List<Map<String, dynamic>>;
     _active = r[1] as List<Map<String, dynamic>>;
@@ -559,6 +563,7 @@ class _LiveHomeState extends State<_LiveHome> with LiveLoad {
     _spots = ((r[4] as Map)['placements'] as List).cast<Map>();
     _impact = r[5] as Map;
     _unread = r[6] as int;
+    _toRate = [for (final d in r[7] as List<Map<String, dynamic>>) if (DonationsApi.can(d, 'REVIEW')) d];
   }
 
   String _impactText(BuildContext c) {
@@ -607,6 +612,12 @@ class _LiveHomeState extends State<_LiveHome> with LiveLoad {
       } else if (arr == 2 && DonationsApi.canConfirm(d) && hand == 0) {
         rows.add((null, Icons.inventory_2_outlined, tr(c, 'Confirm the handoff when it happens', 'أكّد التسليم عند حدوثه'), other, false, open));
       }
+    }
+    for (final d in _toRate) {
+      if (rows.length >= 5) break;
+      final name = '${(d['donor'] as Map?)?['name'] ?? ''}';
+      rows.add((null, Icons.star_outline_rounded, tr(c, 'Rate the donation', 'قيّم التبرع'),
+          '$name · ${(d['offer'] as Map)['item_name']}', false, () => go(c, DonationScreen(donor: false, id: '${d['id']}'))));
     }
     if (_drafts.isNotEmpty) {
       rows.add((
