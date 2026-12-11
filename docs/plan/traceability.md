@@ -347,3 +347,60 @@ Paths: `M/` = `backend/app/modules/am/`. Backend tests: **MT** = `b/tests/am/tes
 | FR-AM-05 | 2.11 | BUILT | M/service.py monitoring; m MonitoringScreen | MT::test_fr_am_05_*; W11; LIVE11 | completion rate as 2.10 (A-09) |
 | FR-AM-06 | 2.11 | BUILT | 2.1 account page reached from search | MT::test_fr_am_01_06_*; W11 | |
 | Part I §6 settings | 2.11 | BUILT | M/service.py get/update_settings, settings_history; thc timer copy (C7); m AdminSettingsScreen | MT::test_part1_s6_* (2); W11; LIVE11 | version-checked, logged, applied to records created afterwards |
+
+## Integration phase (P16)
+
+Tests added by the integration phase. `E2E` = `b/tests/e2e/`.
+
+| What | Requirement IDs | Test(s) |
+|---|---|---|
+| Flow a: register, administrator approves, log in | FR-OVAM-01/02/04, GR-01 | E2E/test_flows.py::test_e2e_a_register_approve_login |
+| Flow b: offer, request, matching, both accept, confirmed | FR-DCM-01, FR-CNM-01, FR-AIDM-* | E2E/test_flows.py::test_e2e_b_* |
+| Flow c: description, Drafts, confirm, matched | FR-AIDIE-*, NFR-AIQ-02 | E2E/test_flows.py::test_e2e_c_* |
+| Flow d: chat, arrangement, handoff, history, impact, review | FR-DCC-*, FR-THC-*, FR-DHT-*, FR-ITR-*, FR-ORR-* | E2E/test_flows.py::test_e2e_d_* |
+| Flow e: "did not happen", Under Review, administrator cancels, release and re-match | FR-THC-*, FR-AM-02/03, FR-AIDM-* | E2E/test_flows.py::test_e2e_e_* |
+| Flow f: suspend an account with open proposals and a confirmed donation | AC-OVAM-37, FR-OVAM-05/06 | E2E/test_flows.py::test_e2e_f_* |
+| Flow g: opportunity, applications, filled, completed | FR-USVR-* | E2E/test_flows.py::test_e2e_g_* |
+| Flow h: AI unavailable: manual offer, fallback proposals, template explanations | NFR-REL-05 | E2E/test_flows.py::test_e2e_h_* |
+| Every status change in every flow has its log row | GR-10, NFR-DATA-02 | E2E/conftest.py (`gr_10_logs_explain_every_status`, runs after each E2E test) |
+| Check order on all 137 endpoints | GR-02, NFR-SEC-03 | E2E/test_cross_cutting_api.py::test_gr_02_* |
+| Error format and spec-only error codes on all endpoints | GR-04 | E2E/test_cross_cutting_api.py::test_gr_04_* |
+| Every notification event is raised, stored, and has Arabic and English text | FR-NA-*, FR-BIA-04 | E2E/test_cross_cutting_notifications.py |
+| Demo data follows every rule | P16 STEP 5 | E2E/test_demo_seed.py |
+| Every screen in Arabic, right to left, 360 dp, 200% text | FR-BIA-02, NFR-USAB-04/05, NFR-LOC-03 | m/test/integration_rtl_all_screens_test.dart |
+| The app's API layer against the running backend, all modules | P16 STEP 3 | m/test_live/*_api_live_test.dart via scripts/live_checks.sh (15 checks) |
+
+### IDs that had no row above
+
+| Requirement ID | Module | Status | File(s) | Test(s) | Note |
+|---|---|---|---|---|---|
+| AC-OVAM-16 | 2.1 | BUILT | b/app/core/auth/service.py (lockout) | b/tests/ovam/test_register_login.py::test_ac_ovam_16_* (2) | same row as NFR-SEC-05 |
+| AC-OVAM-37 | 2.1 | BUILT | b/app/modules/ovam/service.py (suspend) | b/tests/ovam/test_admin.py::test_ac_ovam_37_* (2); E2E flow f | |
+| NFR-DATA-01 | all | BUILT | = GR-11: the only DELETE endpoints remove a Draft, a discarded extraction, an offer photo, the caller's own pending change request and a placement that has not started | test_gr_11_* (dcm, cnm); E2E GR-10 chain check | |
+| NFR-DATA-03 | 0 | BUILT | = GR-10: log tables append-only by trigger | b/tests/core/test_core_misc.py::test_gr_10_log_tables_are_append_only | |
+| NFR-LOC-01 | all | BUILT | UTF-8 JSON and database | Arabic text round-trips in every module's tests and in E2E/test_demo_seed.py | no test carries the ID in its name |
+| NFR-LOC-02 | 0 | BUILT | = BR-BIA-01 | m/test/core_test.dart (BR-BIA-01 digits) | |
+| NFR-LOC-03 | all | BUILT | direction from the app language | m/test/integration_rtl_all_screens_test.dart | |
+| NFR-PRIV-01 | all | BUILT | only the fields §7 lists are stored | — | design rule, no single test |
+| NFR-PRIV-02 | 2.16 | BUILT | applications store a participant count only | b/tests/usvr/* | brief 2.16 |
+| NFR-PRIV-03 | — | REMOVED | — | — | removed by the Developer Requirements (coverage note) |
+| NFR-USAB-02 | all | BUILT | one router, shared widgets (m/lib/core/widgets) | — | consistency is a design rule |
+| NFR-USAB-05 | all | BUILT (part) | 200% text and semantic labels on every screen; primary colour on white is 6.5:1 | m/test/integration_rtl_all_screens_test.dart; m/test/auth_flow_test.dart (accessibility) | a TalkBack/VoiceOver pass on real phones is not done |
+| FR-OVAM-07, FR-USVR-05, FR-USVR-13 | — | REMOVED | — | — | removed by the Developer Requirements (coverage note) |
+
+### IDs with no automated proof (honest list)
+
+These cannot be proven by the test suite. None of them blocks the demo.
+
+| Requirement ID | What is missing | Why |
+|---|---|---|
+| NFR-PERF-01, NFR-PERF-02 | 3-second response for 95% of requests | no load test has been run; needs a hosted server |
+| NFR-PERF-03, NFR-AIQ-01, NFR-AIQ-03 | AI speed and the 90% accuracy run | need an Anthropic API key (Q-25); sample sets and scripts are ready (`b/scripts/aidie_accuracy.py`, `aidm_accuracy.py`) |
+| NFR-PERF-04 | matching within 1 minute under load | works within seconds in the live checks; not load-tested |
+| NFR-REL-01, NFR-REL-02, NFR-REL-03 | 99% availability, daily backups, 4-hour recovery | hosting decisions; no server chosen yet |
+| NFR-SCAL-01, NFR-SCAL-02 | 500 concurrent users, 100,000 donations | not measured; lists are paged and indexed |
+| NFR-SEC-02 | HTTPS only | set at the hosting layer |
+| NFR-USAB-01 | publish an offer in under 3 minutes without training | needs a test with real users |
+| NFR-COMP-01, NFR-COMP-02 | Android 10+, iOS 16+ | set in the build files (minSdk 29, iOS 16.0); no iOS build has been made (Q-17) |
+| REVIEW_RESTORED notification | never raised | no action restores a review (Q-28) |
+| Phone push delivery | Firebase | needs the Firebase project files and an Apple account (Q-17); the in-app notification centre is tested |

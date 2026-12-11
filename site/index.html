@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ne3meh | نعمة</title>
+<style>
+  :root { --navy:#14264B; --gold:#B0843C; --ink:#1b2233; --soft:#5d6473; --bg:#FCFBF7; --card:#ffffff; --line:#E6D8BC; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; min-height:100%; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, sans-serif; background:var(--bg); color:var(--ink); }
+  a { color:var(--navy); }
+  .page { min-height:100vh; display:flex; gap:48px; align-items:flex-start; justify-content:center; padding:32px; flex-wrap:wrap; }
+  .info { max-width:440px; flex:1 1 320px; }
+  .brand { display:flex; align-items:baseline; gap:12px; color:var(--navy); margin:0 0 4px; font-size:34px; font-weight:700; font-family: Georgia, "Times New Roman", serif; }
+  .brand span { font-size:28px; color:var(--gold); }
+  .lead { color:var(--soft); margin:0 0 20px; line-height:1.5; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin:0 0 14px; }
+  .card h2 { font-size:15px; margin:0 0 8px; color:var(--gold); letter-spacing:.04em; text-transform:uppercase; }
+  .card p, .card li { font-size:14px; line-height:1.55; margin:0 0 6px; }
+  .card ul, .card ol { margin:0; padding-inline-start:20px; }
+  .ar { direction:rtl; text-align:right; }
+  code, pre { background:#f3eee2; border-radius:6px; font-size:12.5px; direction:ltr; unicode-bidi:embed; font-family: ui-monospace, Consolas, monospace; }
+  code { padding:1px 5px; }
+  pre { padding:10px 12px; overflow:auto; margin:6px 0 8px; line-height:1.5; text-align:left; }
+  .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:6px; }
+  .btn { display:inline-block; border:1px solid var(--navy); background:var(--navy); color:#fff; border-radius:10px; padding:9px 14px; font-size:14px; cursor:pointer; text-decoration:none; }
+  .btn.ghost { background:transparent; color:var(--navy); }
+  .choice .ar { text-align:center; }
+  .phone { position:sticky; top:20px; flex:0 0 auto; width:412px; height:860px; max-height:calc(100vh - 40px); background:#0f1830; border-radius:44px; padding:12px; box-shadow:0 24px 60px rgba(20,38,75,.28); }
+  .phone iframe { width:100%; height:100%; border:0; border-radius:33px; background:#fff; display:block; }
+  .small { font-size:12px; color:var(--soft); }
+  .choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; max-width:760px; width:100%; }
+  .choice { display:block; text-decoration:none; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px; }
+  .choice:hover { border-color:var(--gold); }
+  .choice h2 { margin:0 0 6px; color:var(--navy); font-size:20px; font-family: Georgia, serif; }
+  .choice p { margin:0 0 6px; font-size:14px; line-height:1.55; color:var(--soft); }
+  .choice .go { color:var(--gold); font-weight:600; font-size:14px; }
+  .home { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:32px; gap:22px; text-align:center; }
+  @media (max-width: 860px) {
+    .page { padding:0; display:block; }
+    .info { display:none; }
+    .phone { position:static; width:100vw; height:100vh; height:100dvh; max-height:none; border-radius:0; padding:0; box-shadow:none; }
+    .phone iframe { border-radius:0; }
+  }
+</style>
+</head>
+<body>
+<div class="home">
+  <div>
+    <h1 class="brand" style="justify-content:center">Ne3meh <span>نعمة</span></h1>
+    <p class="lead" style="margin:0">Businesses donate surplus food and goods to charities, and charities find volunteers.</p>
+    <p class="lead ar" lang="ar" style="margin:6px 0 0;text-align:center">تتبرع الشركات بفائض الطعام والسلع للجمعيات، وتجد الجمعيات متطوعين.</p>
+  </div>
+  <div class="choices">
+    <a class="choice" href="demo/">
+      <h2>Demo</h2>
+      <p>The app with sample data. Works right away in any browser, nothing to install. Best for screenshots.</p>
+      <p class="ar" lang="ar">التطبيق ببيانات تجريبية. يعمل فوراً في أي متصفح. الأنسب لالتقاط الصور.</p>
+      <span class="go">Open the demo →</span>
+    </a>
+    <a class="choice" href="app/">
+      <h2>Actual app</h2>
+      <p>The same app connected to the real backend. It needs the backend running on your computer first (steps on the page).</p>
+      <p class="ar" lang="ar">التطبيق نفسه متصلاً بالخادم الحقيقي. يحتاج تشغيل الخادم على جهازك أولاً (الخطوات في الصفحة).</p>
+      <span class="go">Open the app →</span>
+    </a>
+  </div>
+  <p class="small">Source: <a href="https://github.com/yazanmuhsen/ne3mehpublish">github.com/yazanmuhsen/ne3mehpublish</a></p>
+</div>
+</body>
+</html>

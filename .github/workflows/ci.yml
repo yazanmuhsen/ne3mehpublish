@@ -40,11 +40,33 @@ jobs:
       - name: Tests
         run: uv run pytest
 
+  # The team's app (from salmaNe3meh), connected to the backend.
   mobile:
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Install packages
+        run: flutter pub get
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+      - name: Tests (demo build)
+        run: flutter test
+      - name: Tests (live build)
+        run: flutter test --dart-define=LIVE=true test_live
+
+  # The first app, kept for its tests of the API layer (scripts/live_checks.sh).
+  mobile_legacy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile_legacy
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -59,3 +81,39 @@ jobs:
         run: flutter analyze
       - name: Tests
         run: flutter test
+
+  # Android builds of the team's app, downloadable from the run page ("Artifacts").
+  #   ne3meh-demo.apk : sample data, no server. Install and open.
+  #   ne3meh-live.apk : talks to a backend; set its address on the log-in screen ("Server").
+  #                     Debug build, so it may reach a backend on the local network over plain HTTP.
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Install packages
+        run: flutter pub get
+      - name: Build the demo app
+        run: |
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk ne3meh-demo.apk
+      - name: Build the live app
+        run: |
+          flutter build apk --debug --dart-define=LIVE=true --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1 --dart-define=SEED_PASSWORD=Ne3meh-dev-2026
+          cp build/app/outputs/flutter-apk/app-debug.apk ne3meh-live.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ne3meh-android
+          path: |
+            mobile/ne3meh-demo.apk
+            mobile/ne3meh-live.apk

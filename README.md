@@ -3,7 +3,8 @@
 Bilingual (Arabic/English) mobile app: approved businesses donate surplus food and goods to approved charities, and charities publish volunteer opportunities.
 
 - `backend/` — FastAPI + PostgreSQL API (`/api/v1`) and a worker process (jobs + scheduler)
-- `mobile/` — Flutter app (talks only to the backend)
+- `mobile/` — Flutter app: the team's front end (from `salmaNe3meh`), connected to the backend. Details in [mobile/README.md](mobile/README.md)
+- `mobile_legacy/` — the first app, kept for its tests of the API layer
 - `docs/specs/` — the requirements (authority: `Ne3meh_Developer_Requirements.md`)
 - `docs/contracts/` — API contract per module · `docs/plan/` — briefs, questions, traceability
 
@@ -47,22 +48,63 @@ If you created the compose volume before `ne3meh_test` existed, create it once:
 
 ## Mobile
 
+The app has two builds from the same code:
+
+- **Demo** (default): no server. Every screen shows the sample data it was designed with; **Demo account** on the log-in screen enters as any role.
+- **Live** (`--dart-define=LIVE=true`): talks to the backend.
+
 ```powershell
 cd mobile
 flutter pub get
-flutter gen-l10n
 flutter test
+flutter test --dart-define=LIVE=true test_live
+flutter run                                        # demo
+flutter run --dart-define=LIVE=true --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1   # Android emulator + local backend
 ```
 
-Run on the Android emulator against the local backend (default `API_BASE_URL` is `http://10.0.2.2:8000/api/v1`):
+On a physical phone, start the backend with `--host 0.0.0.0` and pass your PC's LAN address as `API_BASE_URL`.
+The address can also be changed on the log-in screen ("Server").
+Add `--dart-define=SEED_PASSWORD=Ne3meh-dev-2026` in development to get the seeded accounts as one-tap choices on the log-in screen.
+
+## Demo kit
+
+Demo data (a realistic Arabic/English story: offers, requests, proposals, an agreed donation with chat, a completed one with reviews, one Under Review, Drafts read from a description, volunteer opportunities, a featured organization). Every record is made through the API, so it follows every rule and has its logs:
 
 ```powershell
-flutter run
+cd backend
+uv run alembic upgrade head
+uv run python -m app.seed
+uv run python -m app.demo_seed
 ```
 
-On a physical phone, start the backend with `--host 0.0.0.0` and pass your PC's LAN address:
-`flutter run --dart-define=API_BASE_URL=http://192.168.x.x:8000/api/v1`.
-Without a backend: `flutter run --dart-define=USE_MOCK=true`.
+Run the backend and the worker with `AI_PROVIDER=demo` in `backend/.env` to get scripted AI answers without an API key (development only). The demo walk-through is in [docs/demo/demo-script.md](docs/demo/demo-script.md).
+
+### The app in a browser
+
+Demo (what the shared demo link runs):
+
+```powershell
+cd mobile
+flutter build web --release --no-web-resources-cdn --pwa-strategy=none
+```
+
+Live, against your local backend: set `CORS_ORIGINS=http://localhost:8080` in `backend/.env`, then
+`flutter run -d chrome --web-port 8080 --dart-define=LIVE=true --dart-define=SEED_PASSWORD=Ne3meh-dev-2026`.
+`CORS_ORIGINS` is empty by default: the phone app does not need it.
+
+### The published links
+
+`scripts/build_site.sh` builds the GitHub Pages site into `_site/` (pages in `site/`); its contents go to the `gh-pages` branch.
+
+- <https://yazanmuhsen.github.io/ne3mehpublish/demo/> — the demo build: sample data, no server.
+- <https://yazanmuhsen.github.io/ne3mehpublish/app/> — the live build. There is no hosted backend: it talks to the backend on the viewer's own computer (`http://localhost:8000/api/v1`, changeable on the log-in screen), which must run with `CORS_ORIGINS=https://yazanmuhsen.github.io`.
+
+### Integration checks
+
+- `uv run pytest tests/e2e` (in `backend/`): the end-to-end flows, the permission and error-format sweep over every endpoint, the notification sweep and the demo data.
+- `flutter test` (in `mobile/`): every screen of the team's app on sample data in English and Arabic, at 360 dp and at 200% text, plus the connection layer.
+- `flutter test` (in `mobile_legacy/`): the first app's tests.
+- `scripts/live_checks.sh` (bash): the API layer of all 15 modules (the `mobile_legacy` one) against a running backend and worker, on an empty seeded database.
 
 ## Development accounts
 

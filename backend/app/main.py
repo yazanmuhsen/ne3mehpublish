@@ -7,10 +7,12 @@ import uuid
 from collections.abc import Awaitable, Callable
 
 from fastapi import APIRouter, FastAPI, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.exc import InterfaceError, OperationalError
 
 from app.api import health
 from app.core.body_limit import BodySizeLimit
+from app.core.config import get_config
 from app.modules.aidie import router as aidie_router
 from app.modules.aidm import router as aidm_router
 from app.modules.dcc import router as dcc_router
@@ -58,6 +60,10 @@ def create_app() -> FastAPI:
         return response
 
     app.add_middleware(BodySizeLimit)  # SD §13.4: JSON bodies ≤ 64 KB (Q-10)
+    origins = [o.strip() for o in get_config().cors_origins.split(",") if o.strip()]
+    if origins:  # only for browser clients (web build of the app); off by default
+        app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["*"], allow_headers=["*"],
+                           expose_headers=["X-Request-ID", "Content-Disposition"])
 
     api = APIRouter(prefix=API_PREFIX)
     api.include_router(health.router)

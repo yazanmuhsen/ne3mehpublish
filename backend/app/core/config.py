@@ -18,14 +18,19 @@ class Config(BaseSettings):
     test_database_url: str = "postgresql+psycopg://ne3meh:ne3meh@localhost:5432/ne3meh_test"
 
     # AI provider chosen by configuration (NFR-REL-05). "stub" works without the AI (tests, offline);
-    # "anthropic" is the real provider (Q-25), which needs ANTHROPIC_API_KEY (kept out of git).
-    ai_provider: Literal["stub", "anthropic"] = "stub"
+    # "anthropic" is the real provider (Q-25), which needs ANTHROPIC_API_KEY (kept out of git);
+    # "demo" is a scripted stand-in for demos and live checks (pattern rules, not a model).
+    ai_provider: Literal["stub", "anthropic", "demo"] = "stub"
     anthropic_api_key: str | None = None
     ai_model: str = "claude-opus-5-5"
     # SD ED-21: the extraction call's time limit and when a PROCESSING extraction counts as stuck (Q-24).
     ai_extract_timeout_seconds: float = 15.0
     extraction_stuck_seconds: int = 120
     extraction_lease_seconds: int = 60
+
+    # Browser clients (the Flutter web build) need CORS; the phone app does not. Comma-separated origins,
+    # e.g. "http://localhost:8080,https://example.github.io". Empty = no CORS headers (the default).
+    cors_origins: str = ""
 
     file_storage_dir: Path = Path("var/files")
     log_level: str = "INFO"

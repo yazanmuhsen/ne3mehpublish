@@ -1,27 +1,57 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/date_symbol_data_local.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
-import 'app.dart';
-import 'core/config.dart';
-import 'core/l10n/language.dart';
-import 'features/na/data/firebase_push_service.dart';
-import 'features/na/data/push_service.dart';
-import 'features/na/providers/na_providers.dart';
+import 'core/backend.dart';
+import 'core/theme.dart';
+import 'modules/accounts/start_screens.dart';
+import 'splash.dart';
+
+final navKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Future.wait([initializeDateFormatting('ar'), initializeDateFormatting('en')]);
-  final languageStore = await PrefsLanguageStore.load();
-  // Push (PFR-NA-01): Firebase when configured; otherwise the app runs without push (Q-17).
-  final PushService push = AppConfig.useMock ? FakePushService() : await FirebasePushService.create();
-  runApp(
-    ProviderScope(
-      overrides: [
-        languageStoreProvider.overrideWithValue(languageStore),
-        pushServiceProvider.overrideWithValue(push),
-      ],
-      child: const Ne3mehApp(),
-    ),
-  );
+  // Live mode: pick up the saved session. When the server ends it (idle for
+  // 30 minutes, suspended), go back to the welcome page.
+  await Backend.restore();
+  Backend.onSessionEnded = () => navKey.currentState
+      ?.pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const WelcomeScreen()), (route) => false);
+  runApp(const Ne3mehApp());
+}
+
+class Ne3mehApp extends StatelessWidget {
+  const Ne3mehApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<Locale>(
+      valueListenable: appLocale,
+      builder: (context, locale, _) {
+        return MaterialApp(
+          title: 'Ne3meh',
+          navigatorKey: navKey,
+          debugShowCheckedModeBanner: false,
+          locale: locale,
+          supportedLocales: const [Locale('en'), Locale('ar')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          theme: buildTheme(locale.languageCode == 'ar'),
+          scrollBehavior: const NoStretchScroll(),
+          home: const SplashScreen(),
+        );
+      },
+    );
+  }
+}
+
+/// Turns off the Android "stretch" effect when you scroll past the top or bottom.
+class NoStretchScroll extends MaterialScrollBehavior {
+  const NoStretchScroll();
+
+  @override
+  Widget buildOverscrollIndicator(BuildContext context, Widget child, ScrollableDetails details) {
+    return child;
+  }
 }

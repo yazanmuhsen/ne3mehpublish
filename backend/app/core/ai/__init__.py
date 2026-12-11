@@ -1,4 +1,5 @@
-"""AI provider chosen by configuration (AI_PROVIDER): "stub" (no AI, NFR-REL-05) or "anthropic" (Q-25)."""
+"""AI provider chosen by configuration (AI_PROVIDER): "stub" (no AI, NFR-REL-05), "anthropic" (Q-25) or
+"demo" (scripted stand-in for demos and live checks, no network)."""
 
 from __future__ import annotations
 
@@ -14,6 +15,10 @@ def get_ai() -> AiProvider:
     provider = get_config().ai_provider
     if provider == "stub":
         return StubAi()
+    if provider == "demo":
+        from app.core.ai.demo import DemoAi
+
+        return DemoAi()
     if provider == "anthropic":
         from app.core.ai.anthropic_provider import AnthropicAi
 
