@@ -790,9 +790,8 @@ class _DraftScreenState extends State<DraftScreen> with LiveLoad {
             ],
           ),
         ),
-        Row(children: [
+        Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
           Text(tr(context, 'Item', 'العنصر'), style: F.body(context, w: FontWeight.w500)),
-          const SizedBox(width: 8),
           if (!live || _hint('item_name')) aiTag(context),
         ]),
         Field(
@@ -803,9 +802,8 @@ class _DraftScreenState extends State<DraftScreen> with LiveLoad {
           onChanged: (v) => setState(() => _nameText = v),
           error: _tried && nameBad ? tr(context, '2 to 100 characters', 'من 2 إلى 100 حرف') : null,
         ),
-        Row(children: [
+        Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
           FieldTitle(tr(context, 'Category', 'الفئة'), need: Need.required),
-          const SizedBox(width: 8),
           if (!_catChanged && (!live || _hint('category'))) aiTag(context),
         ]),
         Choices(
@@ -830,9 +828,8 @@ class _DraftScreenState extends State<DraftScreen> with LiveLoad {
           error: _tried ? qErr : null,
           need: Need.required,
         ),
-        Row(children: [
+        Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
           FieldTitle(tr(context, 'Unit', 'الوحدة'), need: Need.required),
-          const SizedBox(width: 8),
           if (!_unitChanged && (!live || _hint('unit'))) aiTag(context),
         ]),
         Choices(

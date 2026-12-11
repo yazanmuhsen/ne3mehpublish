@@ -40,11 +40,33 @@ jobs:
       - name: Tests
         run: uv run pytest
 
+  # The team's app (from salmaNe3meh), connected to the backend.
   mobile:
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Install packages
+        run: flutter pub get
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+      - name: Tests (demo build)
+        run: flutter test
+      - name: Tests (live build)
+        run: flutter test --dart-define=LIVE=true test_live
+
+  # The first app, kept for its tests of the API layer (scripts/live_checks.sh).
+  mobile_legacy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile_legacy
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2

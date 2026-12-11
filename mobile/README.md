@@ -1,18 +1,26 @@
-# Ne3meh — Android app (front end)
+# Ne3meh — the app (front end)
 
-Flutter front end for Ne3meh. **No backend is connected yet.**
-Every button already calls a placeholder function, so connecting the
-server means filling in those functions — the screens don't need to change.
+The team's Flutter front end, connected to the FastAPI backend.
 
-## Run it
+## Two builds, one code base
+
+| Build | How | What it does |
+|---|---|---|
+| **Demo** (default) | `flutter run` | No server. Every screen shows its sample data. **Demo account** on the log-in screen enters as Charity, Business, University, Administrator or a new account. |
+| **Live** | `flutter run --dart-define=LIVE=true` | Real calls to the backend at `API_BASE_URL` (default `http://localhost:8000/api/v1`; on the Android emulator use `http://10.0.2.2:8000/api/v1`). The address can be changed on the log-in screen ("Server"). |
+
+Development only: `--dart-define=SEED_PASSWORD=Ne3meh-dev-2026` shows the seeded accounts
+(`python -m app.seed` and `python -m app.demo_seed` in `backend/`) as one-tap choices on the log-in screen.
+
+In a browser the backend must allow the page's address: `CORS_ORIGINS=http://localhost:8080` in `backend/.env`.
+
+## Tests
 
 ```
-flutter pub get
-flutter run
+flutter analyze --no-fatal-infos
+flutter test                                        # demo build: every screen, EN + AR, 360 dp, 200% text; connection layer
+flutter test --dart-define=LIVE=true test_live      # live build: log in and saved session
 ```
-
-On the log-in screen, use **Demo account** to enter as Charity, Business,
-University, Administrator or a new account.
 
 ## Folder layout (one folder per module)
 
@@ -38,26 +46,15 @@ lib/
     home/           home screens (2.14 ORA featured spots, 2.15 tags shown)
 ```
 
-## How to connect the backend
+## How the backend is connected
 
-1. Each `modules/<module>/<module>_api.dart` lists the calls that module
-   makes. Every method has a comment with the **endpoint** (from the
-   System Design, base path `/api/v1`) and the **requirement IDs**.
-2. Every method goes through `Backend.request(...)` in
-   `lib/core/backend.dart`. Right now it only prints the call and returns
-   sample data. Replace its body with a real HTTP call (add the `http` or
-   `dio` package, auth token, error mapping).
-3. Search the project for `TODO(backend)` to find every button that calls
-   a placeholder (plus a few notes where sample data or fake timers are used,
-   e.g. the 3‑second "other side answered" timers in matching and donations).
-4. Screens still show sample text (`[Name]`, `[Address]`…). Replace with
-   data from the matching GET endpoints.
-
-Example:
-
-```dart
-// modules/matching/matching_api.dart
-/// POST /matches/{id}/accept · FR-AIDM-06/07
-static Future<MatchState> accept(String id) =>
-    Backend.request('POST', '/matches/$id/accept', sample: MatchState.waiting);
-```
+1. Each `modules/<module>/<module>_api.dart` lists the calls of that module, with the
+   **endpoint** (see `docs/contracts/`, base path `/api/v1`) and the **requirement IDs**.
+2. Every call goes through `lib/core/backend.dart`. In the demo build `Backend.request`
+   returns the `sample` value; in the live build it sends the call and `parse` reads the answer.
+   Errors come back as `ApiError` (code + field codes) and are shown through
+   `lib/core/messages.dart` in the app language.
+3. A screen that takes an `id` loads real data in the live build (`LiveLoad` in
+   `lib/core/live_widgets.dart`: loading, error with retry, and loading again after a change).
+   Without an id, or in the demo build, it shows the sample data.
+4. The administrator's live screens are in `modules/admin/admin_live.dart`.

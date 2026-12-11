@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'backend.dart';
@@ -48,7 +49,16 @@ class _AppPageState extends State<AppPage> {
 
   bool _onScroll(ScrollMetrics m) {
     if (m.axis != Axis.vertical) return false;
-    _progress.value = m.maxScrollExtent <= 0 ? 0 : (m.pixels / m.maxScrollExtent).clamp(0.0, 1.0);
+    final v = m.maxScrollExtent <= 0 ? 0.0 : (m.pixels / m.maxScrollExtent).clamp(0.0, 1.0);
+    // The list can report new sizes while the page is being laid out; a
+    // rebuild may not start then, so the bar moves right after the frame.
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _progress.value = v;
+      });
+    } else {
+      _progress.value = v;
+    }
     return false;
   }
 
