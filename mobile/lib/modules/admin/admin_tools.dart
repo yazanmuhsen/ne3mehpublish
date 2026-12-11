@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../offers/offers_screens.dart';
+import '../../core/backend.dart';
 import 'admin_api.dart';
+import 'admin_live.dart';
 
 // Administrator screens linked from the Overview (FR-AM-01). Sample data
 // until the backend is connected; each screen names its endpoint.
@@ -52,6 +54,7 @@ class _AdminUnderReviewScreenState extends State<AdminUnderReviewScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (Backend.live) return const LiveUnderReview();
     return AppPage(
       center: true,
       title: tr(context, 'Under review', 'قيد المراجعة'),
@@ -115,6 +118,7 @@ class _AdminMonitoringScreenState extends State<AdminMonitoringScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (Backend.live) return const LiveMonitoring();
     final d = const [
       ['31', '4', '22', '15', '18', '14', '78'],
       ['112', '17', '96', '61', '70', '55', '79'],
@@ -197,6 +201,7 @@ class _AdminFactorsScreenState extends State<AdminFactorsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (Backend.live) return const LiveFactors();
     final v = double.tryParse(normalizeDigits(_value.trim()));
     final bad = _name.trim().isEmpty || v == null || v <= 0 || _source.trim().isEmpty || _from == null;
     return AppPage(
@@ -296,6 +301,7 @@ class _AdminTagsScreenState extends State<AdminTagsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (Backend.live) return const LiveTags();
     final qualityTags = [
       (tr(context, 'Verified', 'موثّق'), tr(context, 'Every approved account', 'كل حساب مقبول'), tr(context, 'Automatic', 'تلقائي')),
       (tr(context, 'Highly Rated', 'تقييم عالٍ'), tr(context, 'Average ≥ 4.5 and ≥ 5 reviews', 'متوسط ≥ 4.5 و ≥ 5 تقييمات'), tr(context, 'Automatic', 'تلقائي')),
@@ -393,6 +399,7 @@ class _AdminMatchesScreenState extends State<AdminMatchesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (Backend.live) return const LiveMatches();
     // (offer → request, parties, status index, score, S source, AI reason)
     final all = [
       ("Za'atar manakeesh → Hot meals", 'Al-Reef Bakery · Tkiyet Um Ali', 1, '85', 'AI', 'Baked snack, not a hot meal.'),
@@ -463,6 +470,7 @@ class _AdminLogScreenState extends State<AdminLogScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (Backend.live) return const LiveLog();
     // (kind, action, target, admin, reason, time)
     final all = [
       (1, tr(context, 'Approved registration', 'موافقة على تسجيل'), 'Sahtain Restaurant', 'Admin · Sara', '—', '10 min'),
@@ -525,6 +533,7 @@ class _AdminRecordsScreenState extends State<AdminRecordsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (Backend.live) return const LiveRecords();
     // (title, detail, status, tone)
     final lists = <List<(String, String, String, Tone)>>[
       [

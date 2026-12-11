@@ -120,3 +120,14 @@ void goFresh(BuildContext c, Widget page) {
 void snack(BuildContext c, String text) {
   ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(text)));
 }
+
+/// Keeps a name, phone number or other user text together when it sits inside
+/// a sentence of the other writing direction (Arabic name in English text).
+String iso(Object? text) => '\u2068${text ?? ''}\u2069';
+
+/// A phone number always reads left to right.
+String ltr(Object? text) => '\u2066${text ?? ''}\u2069';
+
+/// The direction a piece of user text should be laid out in, from its first letter.
+TextDirection dirOf(String text) =>
+    RegExp(r'^[^A-Za-z\u0600-\u06FF]*[\u0600-\u06FF]').hasMatch(text) ? TextDirection.rtl : TextDirection.ltr;

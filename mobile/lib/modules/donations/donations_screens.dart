@@ -942,7 +942,7 @@ class _DonationScreenState extends State<DonationScreen> with LiveLoad {
       }
     }
     _msgs = [
-      for (final m in msgs) (m['mine'] == true, '${m['body']}', '${m['sender_name']} · ${mounted ? whenText(context, m['created_at']) : ''}'),
+      for (final m in msgs) (m['mine'] == true, '${m['body']}', '${iso(m['sender_name'])} · ${mounted ? whenText(context, m['created_at']) : ''}'),
     ];
     if (!_loaded) {
       _loaded = true;
@@ -962,7 +962,7 @@ class _DonationScreenState extends State<DonationScreen> with LiveLoad {
   /// The other side's handoff contact ("name · phone").
   String get _theirContact {
     for (final c in (_d['handoff_contacts'] as List? ?? const [])) {
-      if ((c as Map)['side'] != _d['my_side']) return '${c['name']} · ${c['phone']}';
+      if ((c as Map)['side'] != _d['my_side']) return '${iso(c['name'])} · ${ltr(c['phone'])}';
     }
     return '–';
   }
@@ -1148,7 +1148,7 @@ class _DonationScreenState extends State<DonationScreen> with LiveLoad {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(tr(c, 'You', 'أنت'), style: F.body(c, size: 12, color: C.muted)),
-                Text(live && _myName.isEmpty ? tr(c, 'Not set yet', 'لم تُحدَّد بعد') : '$_myName · $_myPhone', style: F.body(c, w: FontWeight.w600)),
+                Text(live && _myName.isEmpty ? tr(c, 'Not set yet', 'لم تُحدَّد بعد') : '${iso(_myName)} · ${ltr(_myPhone)}', style: F.body(c, w: FontWeight.w600)),
               ]),
             ),
             if (live ? DonationsApi.can(_d, 'EDIT_CONTACT') : _active)
@@ -1456,7 +1456,7 @@ class _DonationScreenState extends State<DonationScreen> with LiveLoad {
                   border: m.$1 ? null : Border.all(color: C.goldLine),
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: Text(m.$2, style: F.body(c, color: m.$1 ? C.paper : C.navy)),
+                child: Text(m.$2, textDirection: dirOf(m.$2), style: F.body(c, color: m.$1 ? C.paper : C.navy)),
               ),
               const SizedBox(height: 3),
               Text(live ? m.$3 : '${m.$1 ? me : _other} · ${m.$3}', style: F.body(c, size: 11, color: C.muted)),

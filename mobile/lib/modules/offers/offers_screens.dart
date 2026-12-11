@@ -513,7 +513,8 @@ class OfferExtrasData {
     place = o['pickup_address_text'] == null && o['pickup_latitude'] == null ? Place.mine() : Place.of(o, prefix: 'pickup_');
   }
 
-  bool get placeBad => place != null && !place!.complete;
+  /// Live: the server needs both availability dates and a full pickup location.
+  bool get bad => Backend.live && (from == null || until == null || place == null || !place!.complete);
 
   Map<String, Object?> json() => {
         'availability_start': from == null ? null : isoDate(from!),
@@ -560,6 +561,7 @@ class _OfferExtrasState extends State<_OfferExtras> {
   set _until(DateTime? v) => _data.until = v;
 
   String? _availError(BuildContext c) {
+    if (Backend.live && (_from == null || _until == null)) return tr(c, 'Pick both dates', 'اختر التاريخين');
     if (_from != null && _until != null && !_until!.isAfter(_from!)) {
       return tr(c, '"Until" must be after "Available from"', 'يجب أن يكون «حتى» بعد «متاح من»');
     }
@@ -587,7 +589,7 @@ class _OfferExtrasState extends State<_OfferExtras> {
           Expanded(
             child: DateField(
               label: tr(context, 'Available from', 'متاح من'),
-              need: Need.optional,
+              need: Backend.live ? Need.required : Need.optional,
               initial: _from,
               onPicked: (d) {
                 setState(() => _from = d);
@@ -599,7 +601,7 @@ class _OfferExtrasState extends State<_OfferExtras> {
           Expanded(
             child: DateField(
               label: tr(context, 'Until', 'حتى'),
-              need: Need.optional,
+              need: Backend.live ? Need.required : Need.optional,
               initial: _until,
               last: widget.expiry,
               onPicked: (d) {
@@ -663,7 +665,7 @@ class _OfferExtrasState extends State<_OfferExtras> {
               }
               if (_data.photos.length >= 5) return;
               final f = await pickFile(pdf: false);
-              if (f == null || !mounted) return;
+              if (f == null || !context.mounted) return;
               if (f.bytes.length > 5 * 1024 * 1024) {
                 snack(context, 'JPG · PNG ≤ 5 MB');
                 return;
@@ -866,7 +868,7 @@ class _DraftScreenState extends State<DraftScreen> with LiveLoad {
         Btn(
           tr(context, 'Confirm & publish', 'تأكيد ونشر'),
           onTap: () async {
-            if (qErr != null || expBad || catBad || nameBad || winBad() || _availErr != null || _extras.placeBad) {
+            if (qErr != null || expBad || catBad || nameBad || winBad() || _availErr != null || _extras.bad) {
               setState(() => _tried = true);
               return;
             }
@@ -1045,7 +1047,7 @@ class _OfferFormScreenState extends State<OfferFormScreen> with LiveLoad {
           onUntil: (d) => _until = d,
         ),
         Btn(widget.edit ? tr(context, 'Save changes', 'حفظ التغييرات') : tr(context, 'Publish', 'نشر'), onTap: () async {
-          if (nameBad || qErr != null || catBad || expBad || winBad() || _availErr != null || _extras.placeBad) {
+          if (nameBad || qErr != null || catBad || expBad || winBad() || _availErr != null || _extras.bad) {
             setState(() => _tried = true);
             return;
           }
@@ -1353,6 +1355,8 @@ String _statusName(BuildContext c, Object? s) => switch ('$s') {
       _ => '$s',
     };
 
+String _shown(Object? field, Object? v) => v == null ? '–' : (field == 'quantity' ? qty(v) : '$v');
+
 /// Status changes and edits, oldest first, as the Timeline shows them.
 List<(String, String)> historyLines(BuildContext c, Map history) {
   final rows = <(String, String, String)>[];
@@ -1366,7 +1370,7 @@ List<(String, String)> historyLines(BuildContext c, Map history) {
     final changes = (m['changes'] as List? ?? const []).cast<Map>();
     final simple = changes.length == 1 && const {'quantity', 'item_name', 'expiry_date', 'needed_by', 'open_until'}.contains(changes[0]['field']);
     final what = simple
-        ? '${_fieldName(c, changes[0]['field'])} ${changes[0]['old_value'] ?? '–'} ${isAr(c) ? '←' : '→'} ${changes[0]['new_value'] ?? '–'}'
+        ? '${_fieldName(c, changes[0]['field'])} ${_shown(changes[0]['field'], changes[0]['old_value'])} ${isAr(c) ? '←' : '→'} ${_shown(changes[0]['field'], changes[0]['new_value'])}'
         : {for (final ch in changes) _fieldName(c, ch['field'])}.join(isAr(c) ? '، ' : ', ');
     rows.add(('${m['at']}', '${tr(c, 'Edited', 'عُدّل')} · $what', whenText(c, m['at'])));
   }

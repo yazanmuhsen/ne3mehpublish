@@ -5,7 +5,9 @@ import '../../core/widgets.dart';
 import '../accounts/accounts_api.dart';
 import '../accounts/start_screens.dart';
 import '../donations/donations_api.dart';
+import '../../core/backend.dart';
 import 'admin_api.dart';
+import 'admin_live.dart';
 import 'admin_tools.dart';
 
 Widget _logout(BuildContext c) => RoundIcon(
@@ -105,6 +107,7 @@ class _AdminHomeState extends State<AdminHome> {
 
   @override
   Widget build(BuildContext context) {
+    if (Backend.live) return const LiveAdminHome();
     final actions = [
       (tr(context, 'Approved registration', 'موافقة على تسجيل'), 'Sahtain Restaurant · 10 min'),
       (tr(context, 'Resolved report', 'حل بلاغ'), '#NE-1031 · 1 h'),
@@ -215,6 +218,7 @@ class _AdminAccountsState extends State<AdminAccounts> {
 
   @override
   Widget build(BuildContext context) {
+    if (Backend.live) return const LiveAdminAccounts();
     final regs = [
       ('Olive Tree Café', tr(context, 'Business', 'شركة'), tr(context, '3 days', '3 أيام')),
       ('Dar Al-Hanan', tr(context, 'Charity', 'جمعية'), tr(context, '1 day', 'يوم')),
@@ -441,6 +445,7 @@ class _AdminReportsState extends State<AdminReports> {
 
   @override
   Widget build(BuildContext context) {
+    if (Backend.live) return const LiveAdminReports();
     return AppPage(
       back: false,
       kicker: tr(context, 'Administrator', 'المسؤول'),
@@ -743,6 +748,7 @@ class _AdminSettingsState extends State<AdminSettings> {
 
   @override
   Widget build(BuildContext context) {
+    if (Backend.live) return const LiveAdminSettings();
     final total = _w.fold<int>(0, (a, b) => a + b);
     final rTotal = _rw.fold<int>(0, (a, b) => a + b);
     final okW = total == 100;

@@ -595,7 +595,7 @@ class _LiveHomeState extends State<_LiveHome> with LiveLoad {
       if (rows.length >= 5) break;
       final arr = DonationsApi.arrOf(d), hand = DonationsApi.handOf(d);
       final item = '${(d['offer'] as Map)['item_name']}';
-      final other = '${(d['counterparty'] as Map)['name']} · $item';
+      final other = '${((donor ? d['receiver'] : d['donor']) as Map?)?['name'] ?? ''} · $item';
       void open() => go(c, DonationScreen(donor: donor, id: '${d['id']}'));
       if (hand == 3) continue;
       if (hand == 4) {

@@ -13,7 +13,7 @@ uv run python -m app.worker > /tmp/ne3meh-worker.log 2>&1 &
 WORKER_PID=$!
 trap 'kill $API_PID $WORKER_PID 2>/dev/null' EXIT
 sleep 7
-cd ../mobile
+cd ../mobile_legacy
 D="--dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1 --dart-define=SEED_PASSWORD=${SEED_PASSWORD:-Ne3meh-dev-2026}"
 fail=0
 run() { if flutter test --no-pub "$@" $D > /tmp/ne3meh-live.log 2>&1; then echo "PASS $*"; else echo "FAIL $*"; tail -20 /tmp/ne3meh-live.log; fail=1; fi; }
