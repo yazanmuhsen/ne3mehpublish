@@ -58,6 +58,25 @@ void main() {
     });
   }
 
+  test('FR-OVAM-04: the reset link from the email sets a new password', () async {
+    http.Request? sent;
+    Backend.client = MockClient((r) async {
+      sent = r;
+      return http.Response('', 204);
+    });
+    await AccountsApi.confirmPasswordReset('  ne3meh://reset?token=AbC-123_x  ', 'new-pass-1');
+    expect(sent!.url.path, '/api/v1/auth/password-reset/confirm');
+    expect(jsonDecode(sent!.body), {'token': 'AbC-123_x', 'new_password': 'new-pass-1'});
+    expect(AccountsApi.resetToken('AbC-123_x'), 'AbC-123_x', reason: 'the bare code also works');
+    expect(AccountsApi.resetToken('https://x.test/r?lang=ar&token=a%2Bb#top'), 'a+b');
+  });
+
+  test('FR-OVAM-04: a used or expired reset link is refused with its own message', () async {
+    Backend.client = MockClient((r) async => json({'error': {'code': 'INVALID_OR_EXPIRED_TOKEN', 'message': 'x'}}, 400));
+    await expectLater(AccountsApi.confirmPasswordReset('old', 'new-pass-1'),
+        throwsA(isA<ApiError>().having((e) => e.code, 'code', 'INVALID_OR_EXPIRED_TOKEN')));
+  });
+
   test('a saved session is picked up when the app starts', () async {
     SharedPreferences.setMockInitialValues({'token': 'tok-3', 'api_base': 'http://other.test/api/v1'});
     Backend.client = MockClient((r) async {
