@@ -66,18 +66,5 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>CFBundleURLTypes</key>
-	<array>
-		<dict>
-			<key>CFBundleURLName</key>
-			<string>com.ne3meh.reset</string>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>ne3meh</string>
-			</array>
-		</dict>
-	</array>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Ne3meh uses your location to place your organization's pin on the map.</string>
 </dict>
 </plist>
