@@ -8,7 +8,7 @@ from collections.abc import Awaitable, Callable
 
 from fastapi import APIRouter, FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy.exc import InterfaceError, OperationalError
+from sqlalchemy.exc import DataError, InterfaceError, OperationalError
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.api import health
@@ -92,6 +92,15 @@ def create_app() -> FastAPI:
             # Database unreachable or connection lost: nothing was changed (System Design §10.3).
             log.error("database unavailable", exc_info=exc, extra={"method": request.method, "path": request.url.path})
             response = error_response(AppError(ErrorCode.SERVICE_UNAVAILABLE))
+        except DataError as exc:
+            if "NUL" not in str(exc.orig):
+                log.error("unhandled error", exc_info=exc, extra={"method": request.method, "path": request.url.path})
+                response = error_response(AppError(ErrorCode.SERVER_ERROR))
+            else:
+                # Text containing the NUL character cannot be stored; the statement was refused and
+                # nothing changed. That is invalid input from the caller, not a server failure.
+                log.warning("text with a NUL character refused", extra={"method": request.method, "path": request.url.path})
+                response = error_response(AppError(ErrorCode.VALIDATION_ERROR))
         except Exception as exc:  # noqa: BLE001 — the user only ever receives a code
             log.error("unhandled error", exc_info=exc, extra={"method": request.method, "path": request.url.path})
             response = error_response(AppError(ErrorCode.SERVER_ERROR))
