@@ -442,7 +442,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final nameBad = _name.trim().length < 2 || _name.trim().length > 100;
     final phoneBad = digits.length < 8 || digits.length > 15;
     final emailBad = !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(_email.trim());
-    final pwBad = _pw.length < 8 || !RegExp(r'[A-Za-z]').hasMatch(_pw) || !RegExp(r'[0-9]').hasMatch(_pw);
+    final pwBad = !passwordMeetsRule(_pw);
     final needsDoc = _cat < 3;
     final pinRequired = _cat < 2;
     // BR-OVAM-04: contact person 2–100; registration number 3–50; participant count ≥ 1.
@@ -637,7 +637,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   Widget build(BuildContext context) {
     final pw = _pw.text;
     final linkBad = AccountsApi.resetToken(_link.text).isEmpty;
-    final pwBad = pw.length < 8 || !RegExp(r'[A-Za-z\u0600-\u06FF]').hasMatch(pw) || !RegExp(r'[0-9\u0660-\u0669]').hasMatch(pw);
+    final pwBad = !passwordMeetsRule(pw);
     final againBad = _again.text != pw;
     if (_done) {
       return AppPage(

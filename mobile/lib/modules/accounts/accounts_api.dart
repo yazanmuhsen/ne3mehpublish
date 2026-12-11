@@ -139,3 +139,7 @@ class AccountsApi {
   static Future<Map<String, dynamic>> organization(String id) async =>
       ((await Backend.call('GET', '/organizations/$id')) as Map)['organization'] as Map<String, dynamic>;
 }
+
+/// BR-OVAM-04: at least 8 characters with a letter and a digit, in any alphabet (the server's rule).
+bool passwordMeetsRule(String pw) =>
+    pw.length >= 8 && RegExp(r'\p{L}', unicode: true).hasMatch(pw) && RegExp(r'\p{Nd}', unicode: true).hasMatch(pw);
