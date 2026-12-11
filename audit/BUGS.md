@@ -6,7 +6,7 @@ Each bug has a test that shows it, the root cause, and the commit that fixed it.
 
 | ID | Severity | Role | Summary | Status | Fix commit |
 |---|---|---|---|---|---|
-| BUG-001 | High | QA | A password reset could be requested but never finished in the app | Fixed (deep link still to do, see RISKS R-23) | `37f682f` |
+| BUG-001 | High | QA | A password reset could be requested but never finished in the app | Fixed (deep link still to do, see RISKS R-48) | `37f682f` |
 | BUG-002 | Medium | Security | No protective browser headers on any answer | Fixed | `998e9fe` |
 | BUG-003 | Low | Security | Interactive API documentation public in production | Fixed | `998e9fe` |
 | BUG-004 | Medium | DevOps | Nothing stopped a production start with development settings | Fixed | `998e9fe` |
@@ -18,8 +18,9 @@ Each bug has a test that shows it, the root cause, and the commit that fixed it.
 | BUG-010 | Low | QA | Registration form refused passwords with Arabic letters or digits | Fixed | `f2b8f7a` |
 | BUG-011 | Medium | UX | The app forgot the chosen language on every restart | Fixed | `0ba5d6e` |
 | BUG-012 | Low | Security | A file that only starts like a picture is accepted as a picture | Open, recommendation only | — |
+| BUG-013 | Medium | UX | Gold and green text is below the required contrast of 4.5:1 | Open, needs the team's design decision | — |
 
-No Critical bug was found. Both High bugs are fixed.
+No Critical bug was found. Both High bugs are fixed. Two bugs stay open on purpose, with the reason next to each.
 
 Honest notes on process:
 - BUG-002, 003 and 004 went into one commit instead of three (they touch the same lines of `main.py`). Everything after that is one commit per bug.
@@ -33,7 +34,7 @@ Honest notes on process:
 - **Actual:** nothing. The app had no page for a new password and does not register the `ne3meh://` link. A user who forgot the password was locked out for good.
 - **Root cause:** the team's front end only built the "request" half; the "confirm" call (`POST /auth/password-reset/confirm`) was never wired.
 - **Fix:** new "I have the link" page (paste the link or the code, type the new password twice), new API calls `AccountsApi.resetToken` and `confirmPasswordReset`. Tests: `mobile/test_live/live_mode_test.dart` (two FR-OVAM-04 tests), `mobile/test/demo_screens_test.dart` (the new page in both languages and sizes).
-- **Still open:** opening the page straight from the link (Android intent filter, iOS URL scheme) needs a build on real phones. Until then the user pastes the link. Tracked as risk R-23.
+- **Still open:** opening the page straight from the link (Android intent filter, iOS URL scheme) needs a build on real phones. Until then the user pastes the link. Tracked as risk R-48.
 
 ## BUG-002 · Medium · Security · no protective browser headers
 - **Steps:** `curl -i localhost:8000/api/v1/health`.
@@ -102,3 +103,10 @@ Honest notes on process:
 - **Steps:** upload 8 bytes (just the PNG signature) as an offer photo.
 - **Actual:** accepted and stored; it shows as a broken picture. HTML, SVG, programs and PDFs are correctly refused, and files are served with `nosniff`, so this cannot run code.
 - **Why not fixed:** a real fix means decoding every picture on the server (a new dependency and a change of behaviour the documents do not ask for: GR-12 says "type from content"). Recommended for later: decode and re-save pictures, which also removes hidden location data from photos (see risk R-16).
+
+## BUG-013 · Medium · UX & Accessibility · text colours below the required contrast (open)
+- **Requirement:** NFR-USAB-05: contrast of at least 4.5:1.
+- **Measured from `mobile/lib/core/theme.dart`:** gold `#B0843E` on the page background: 3.3. White on gold: 3.4. Green `#2E7D4F` on soft green: 4.3. Everything else passes (dark blue 14.6, grey 6.1, dark gold on soft gold 5.7, red on soft red 6.0).
+- **Where:** gold is used as a text colour in about 29 places (for example the selected tab label), plus white labels on gold.
+- **Why not fixed:** it changes the look the team designed, in many places, and each place needs an eye on its background. The demo shares these files.
+- **Recommended fix (about an hour):** use the existing darker gold `goldInk` (`#7A5520`) for any text smaller than 18 pt, keep bright gold for large titles, icons and borders, and darken the green to about `#2A7449`. Question Q-12.
