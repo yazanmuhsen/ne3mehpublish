@@ -92,6 +92,13 @@ Live, against your local backend: set `CORS_ORIGINS=http://localhost:8080` in `b
 `flutter run -d chrome --web-port 8080 --dart-define=LIVE=true --dart-define=SEED_PASSWORD=Ne3meh-dev-2026`.
 `CORS_ORIGINS` is empty by default: the phone app does not need it.
 
+### The published links
+
+`scripts/build_site.sh` builds the GitHub Pages site into `_site/` (pages in `site/`); its contents go to the `gh-pages` branch.
+
+- <https://yazanmuhsen.github.io/ne3mehpublish/demo/> — the demo build: sample data, no server.
+- <https://yazanmuhsen.github.io/ne3mehpublish/app/> — the live build. There is no hosted backend: it talks to the backend on the viewer's own computer (`http://localhost:8000/api/v1`, changeable on the log-in screen), which must run with `CORS_ORIGINS=https://yazanmuhsen.github.io`.
+
 ### Integration checks
 
 - `uv run pytest tests/e2e` (in `backend/`): the end-to-end flows, the permission and error-format sweep over every endpoint, the notification sweep and the demo data.

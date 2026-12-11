@@ -50,12 +50,25 @@ def test_gr_15_fr_na_01_fr_na_06_channels_per_event():
 
 
 def test_d_34_app_catalogue_matches_backend():
-    """The app's event list (event_titles.dart) is the same catalogue minus the email-only events."""
+    """The first app's event list (mobile_legacy, event_titles.dart) is the same catalogue minus the email-only events."""
     import pathlib
     import re
 
-    dart = pathlib.Path(__file__).resolve().parents[3] / "mobile/lib/features/na/event_titles.dart"
+    dart = pathlib.Path(__file__).resolve().parents[3] / "mobile_legacy/lib/features/na/event_titles.dart"
     app_codes = set(re.findall(r"'([A-Z_]+)' => l\.notif", dart.read_text(encoding="utf-8")))
+    assert app_codes == {e.value for e in EventCode if Channel.IN_APP in channels(e)}
+
+
+def test_d_34_team_app_catalogue_matches_backend():
+    """The team's app (mobile/, core/messages.dart eventTexts) has a title for exactly the in-app events."""
+    import pathlib
+    import re
+
+    dart = pathlib.Path(__file__).resolve().parents[3] / "mobile/lib/core/messages.dart"
+    text = dart.read_text(encoding="utf-8")
+    block = text[text.index("eventTexts = {") :]
+    block = block[: block.index("};")]
+    app_codes = set(re.findall(r"'([A-Z_0-9]+)': \(", block))
     assert app_codes == {e.value for e in EventCode if Channel.IN_APP in channels(e)}
 
 

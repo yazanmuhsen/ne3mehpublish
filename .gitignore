@@ -54,3 +54,4 @@ mobile/lib/l10n/app_localizations*.dart
 # Firebase keys and other local secrets (2.8, Q-17)
 backend/secrets/
 mobile/dart_defines/
+_site/
