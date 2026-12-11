@@ -8,11 +8,12 @@ from collections.abc import Awaitable, Callable
 
 from fastapi import APIRouter, FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy.exc import InterfaceError, OperationalError
+from sqlalchemy.exc import DataError, InterfaceError, OperationalError
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.api import health
 from app.core.body_limit import BodySizeLimit
-from app.core.config import get_config
+from app.core.config import get_config, require_safe_production
 from app.modules.aidie import router as aidie_router
 from app.modules.aidm import router as aidm_router
 from app.modules.dcc import router as dcc_router
@@ -35,10 +36,50 @@ API_PREFIX = "/api/v1"  # GR-04
 log = logging.getLogger("ne3meh.api")
 
 
+class SecurityHeaders:
+    """Headers that make browsers strict about every answer (web build of the app, shared links).
+
+    - nosniff: an uploaded file is shown only as the type the server checked (GR-12), never guessed.
+    - no framing, no referrer: the API is never embedded in another page and leaks no addresses.
+    - no-store: answers hold personal data; browsers and proxies must not keep copies.
+    - Strict-Transport-Security (production): the browser refuses plain HTTP afterwards (NFR-SEC-02).
+    """
+
+    _ALWAYS = [
+        (b"x-content-type-options", b"nosniff"),
+        (b"x-frame-options", b"DENY"),
+        (b"referrer-policy", b"no-referrer"),
+        (b"cache-control", b"no-store"),
+    ]
+    _HSTS = (b"strict-transport-security", b"max-age=31536000; includeSubDomains")
+
+    def __init__(self, app: ASGIApp, https_only: bool = False) -> None:
+        self.app = app
+        self.extra = self._ALWAYS + ([self._HSTS] if https_only else [])
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        async def send_with_headers(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                names = {k.lower() for k, _ in message.get("headers", [])}
+                message.setdefault("headers", []).extend((k, v) for k, v in self.extra if k not in names)
+            await send(message)
+
+        await self.app(scope, receive, send_with_headers)
+
+
 def create_app() -> FastAPI:
+    config = get_config()
+    require_safe_production(config)
+    prod = config.env == "prod"
     configure_logging()
     load_all_models()
-    app = FastAPI(title="Ne3meh API", version="0.1.0", openapi_url=f"{API_PREFIX}/openapi.json", docs_url=f"{API_PREFIX}/docs", redoc_url=None)
+    # The interactive API documentation is a development aid; it is not served in production.
+    app = FastAPI(title="Ne3meh API", version="0.1.0", redoc_url=None,
+                  openapi_url=None if prod else f"{API_PREFIX}/openapi.json", docs_url=None if prod else f"{API_PREFIX}/docs")
     install_error_handlers(app)
 
     @app.middleware("http")
@@ -51,6 +92,15 @@ def create_app() -> FastAPI:
             # Database unreachable or connection lost: nothing was changed (System Design §10.3).
             log.error("database unavailable", exc_info=exc, extra={"method": request.method, "path": request.url.path})
             response = error_response(AppError(ErrorCode.SERVICE_UNAVAILABLE))
+        except DataError as exc:
+            if "NUL" not in str(exc.orig):
+                log.error("unhandled error", exc_info=exc, extra={"method": request.method, "path": request.url.path})
+                response = error_response(AppError(ErrorCode.SERVER_ERROR))
+            else:
+                # Text containing the NUL character cannot be stored; the statement was refused and
+                # nothing changed. That is invalid input from the caller, not a server failure.
+                log.warning("text with a NUL character refused", extra={"method": request.method, "path": request.url.path})
+                response = error_response(AppError(ErrorCode.VALIDATION_ERROR))
         except Exception as exc:  # noqa: BLE001 — the user only ever receives a code
             log.error("unhandled error", exc_info=exc, extra={"method": request.method, "path": request.url.path})
             response = error_response(AppError(ErrorCode.SERVER_ERROR))
@@ -60,10 +110,12 @@ def create_app() -> FastAPI:
         return response
 
     app.add_middleware(BodySizeLimit)  # SD §13.4: JSON bodies ≤ 64 KB (Q-10)
-    origins = [o.strip() for o in get_config().cors_origins.split(",") if o.strip()]
+    origins = [o.strip() for o in config.cors_origins.split(",") if o.strip()]
     if origins:  # only for browser clients (web build of the app); off by default
         app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["*"], allow_headers=["*"],
                            expose_headers=["X-Request-ID", "Content-Disposition"])
+
+    app.add_middleware(SecurityHeaders, https_only=prod)  # outermost: also on CORS and size-limit answers
 
     api = APIRouter(prefix=API_PREFIX)
     api.include_router(health.router)

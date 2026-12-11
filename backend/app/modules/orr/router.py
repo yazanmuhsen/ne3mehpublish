@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from app.core.auth.models import OrgType, Role
 from app.core.db import get_session
 from app.core.permissions import Principal, access
-from app.core.schemas import ApiModel
+from app.core.schemas import MAX_PAGE, ApiModel
 from app.modules.orr import service
 
 router = APIRouter(tags=["reviews (2.13)"])
@@ -23,7 +23,7 @@ org = access(Role.ORG)
 org_or_admin = access(Role.ORG, Role.ADMIN)
 admin = access(Role.ADMIN)
 
-Page = Annotated[int, Query(ge=1)]
+Page = Annotated[int, Query(ge=1, le=MAX_PAGE)]
 
 
 class ReviewIn(ApiModel):

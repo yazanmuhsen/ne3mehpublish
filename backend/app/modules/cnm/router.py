@@ -18,7 +18,7 @@ from app.core.auth.models import OrgType, Role
 from app.core.db import get_session
 from app.core.errors import AppError, ErrorCode
 from app.core.permissions import Principal, access
-from app.core.schemas import ApiModel
+from app.core.schemas import MAX_PAGE, ApiModel
 from app.modules.cnm import service
 from app.modules.cnm.models import RequestStatus, Urgency
 from app.modules.cnm.rules import RequestData
@@ -113,7 +113,7 @@ def create_request(body: RequestCreateIn, principal: Principal = Depends(receive
 
 @router.get("/requests/mine")
 def my_requests(
-    status: RequestStatus | None = None, page: Annotated[int, Query(ge=1)] = 1,
+    status: RequestStatus | None = None, page: Annotated[int, Query(ge=1, le=MAX_PAGE)] = 1,
     principal: Principal = Depends(receiver), session: Session = Depends(get_session),
 ) -> dict[str, Any]:
     """2. PFR-CNM-01."""

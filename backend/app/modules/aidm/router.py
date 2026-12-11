@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from app.core.auth.models import OrgType, Role
 from app.core.db import get_session
 from app.core.permissions import Principal, access
-from app.core.schemas import ApiModel
+from app.core.schemas import MAX_PAGE, ApiModel
 from app.modules.aidm import service
 from app.modules.aidm.models import MatchStatus
 from app.modules.dcm.models import Category
@@ -25,7 +25,7 @@ donor = access(Role.ORG, org_types=[OrgType.DONATOR])
 receiver = access(Role.ORG, org_types=[OrgType.RECEIVER])
 admin = access(Role.ADMIN)
 
-Page = Annotated[int, Query(ge=1)]
+Page = Annotated[int, Query(ge=1, le=MAX_PAGE)]
 
 
 @router.get("/matches/inbox")

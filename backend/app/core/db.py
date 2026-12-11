@@ -54,7 +54,9 @@ class Versioned:
 
 @lru_cache
 def get_engine() -> Engine:
-    return create_engine(get_config().effective_database_url, pool_pre_ping=True)
+    # hide_parameters: a failed statement is logged without its values (they hold personal data
+    # and password hashes).
+    return create_engine(get_config().effective_database_url, pool_pre_ping=True, hide_parameters=True)
 
 
 @lru_cache

@@ -55,6 +55,19 @@ class AccountsApi {
   static Future<void> requestPasswordReset(String email) =>
       Backend.request<void>('POST', '/auth/password-reset/request', body: {'email': email.trim()}, sample: null);
 
+  /// The token inside a reset link (`ne3meh://reset?token=…`), or the text itself
+  /// when only the code was pasted.
+  static String resetToken(String linkOrCode) {
+    final t = linkOrCode.trim();
+    final m = RegExp(r'[?&]token=([^&\s#]+)').firstMatch(t);
+    return m == null ? t : Uri.decodeQueryComponent(m.group(1)!);
+  }
+
+  /// POST /auth/password-reset/confirm · FR-OVAM-04 (single-use link, valid 1 hour)
+  static Future<void> confirmPasswordReset(String linkOrCode, String newPassword) =>
+      Backend.request<void>('POST', '/auth/password-reset/confirm',
+          body: {'token': resetToken(linkOrCode), 'new_password': newPassword}, sample: null);
+
   /// POST /auth/register · FR-OVAM-01 (multipart, with the registration document)
   static Future<void> register(Map<String, Object?> form, {Picked? document}) async {
     if (!Backend.live) return Backend.request<void>('POST', '/auth/register', body: form, sample: null);
@@ -126,3 +139,7 @@ class AccountsApi {
   static Future<Map<String, dynamic>> organization(String id) async =>
       ((await Backend.call('GET', '/organizations/$id')) as Map)['organization'] as Map<String, dynamic>;
 }
+
+/// BR-OVAM-04: at least 8 characters with a letter and a digit, in any alphabet (the server's rule).
+bool passwordMeetsRule(String pw) =>
+    pw.length >= 8 && RegExp(r'\p{L}', unicode: true).hasMatch(pw) && RegExp(r'\p{Nd}', unicode: true).hasMatch(pw);

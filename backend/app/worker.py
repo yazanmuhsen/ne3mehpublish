@@ -10,7 +10,7 @@ import signal
 import threading
 import time
 
-from app.core.config import get_config
+from app.core.config import get_config, require_safe_production
 from app.core.jobs import dispatch_once
 from app.core.jobs.pollers import run_pollers
 from app.core.jobs.scheduler import SchedulerLeader
@@ -27,6 +27,7 @@ def main() -> None:
     load_all_models()
     load_all_jobs()
     cfg = get_config()
+    require_safe_production(cfg)
     stop = threading.Event()
 
     def _stop(*_: object) -> None:

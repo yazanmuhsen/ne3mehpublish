@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from app.core.auth.models import OrgType, Role
 from app.core.db import get_session
 from app.core.permissions import Principal, access
-from app.core.schemas import ApiModel
+from app.core.schemas import MAX_PAGE, ApiModel
 from app.modules.aidie import service
 from app.modules.aidie.models import ExtractionStatus
 from app.modules.dcm.router import OfferFieldsIn
@@ -47,7 +47,7 @@ def submit(body: SubmitIn, principal: Principal = Depends(donator), session: Ses
 
 @router.get("/ai-extractions")
 def attention(
-    status: ExtractionStatus | None = None, page: Annotated[int, Query(ge=1)] = 1,
+    status: ExtractionStatus | None = None, page: Annotated[int, Query(ge=1, le=MAX_PAGE)] = 1,
     principal: Principal = Depends(donator), session: Session = Depends(get_session),
 ) -> dict[str, Any]:
     """2. Needs attention (PROCESSING, FAILED, NO_ITEMS)."""
@@ -78,7 +78,7 @@ def retry(extraction_id: uuid.UUID, principal: Principal = Depends(donator), ses
 
 
 @router.get("/drafts")
-def drafts(page: Annotated[int, Query(ge=1)] = 1, principal: Principal = Depends(donator), session: Session = Depends(get_session)) -> dict[str, Any]:
+def drafts(page: Annotated[int, Query(ge=1, le=MAX_PAGE)] = 1, principal: Principal = Depends(donator), session: Session = Depends(get_session)) -> dict[str, Any]:
     """6. My drafts."""
     return service.list_drafts(session, principal, page)
 

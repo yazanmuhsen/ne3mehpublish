@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: ne3meh
       POSTGRES_DB: ne3meh
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"   # this computer only: the development password must never be reachable from the network
     volumes:
       - db-data:/var/lib/postgresql/data
       - ./backend/scripts/create-test-db.sql:/docker-entrypoint-initdb.d/01-create-test-db.sql:ro
@@ -21,8 +21,8 @@ services:
   mail:
     image: axllent/mailpit:v1.21
     ports:
-      - "1025:1025"
-      - "8025:8025"
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
 
 volumes:
   db-data:

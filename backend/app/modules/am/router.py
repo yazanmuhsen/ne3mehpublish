@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from app.core.auth.models import Role
 from app.core.db import get_session
 from app.core.permissions import Principal, access
-from app.core.schemas import ApiModel
+from app.core.schemas import MAX_PAGE, ApiModel
 from app.modules.am import service
 from app.modules.dcc.models import ReportStatus
 from app.modules.orr import service as orr
@@ -20,7 +20,7 @@ from app.modules.orr import service as orr
 router = APIRouter(tags=["administration (2.11)"])
 
 admin = access(Role.ADMIN)
-Page = Annotated[int, Query(ge=1)]
+Page = Annotated[int, Query(ge=1, le=MAX_PAGE)]
 From = Annotated[date | None, Query(alias="from")]
 
 

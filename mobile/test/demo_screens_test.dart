@@ -22,6 +22,7 @@ final screens = <String, Widget Function()>{
   'log in': () => const LoginScreen(),
   'register': () => const RegisterScreen(),
   'register again after rejection': () => const RegisterScreen(resubmit: true),
+  'new password with the emailed link': () => const ResetPasswordScreen(),
   'account pending': () => const AccountStatusScreen(status: AccountState.pending),
   'account rejected': () => const AccountStatusScreen(status: AccountState.rejected),
   'account suspended': () => const AccountStatusScreen(status: AccountState.suspended),

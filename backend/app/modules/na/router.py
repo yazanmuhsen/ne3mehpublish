@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from app.core.auth.models import Role
 from app.core.db import get_session
 from app.core.permissions import Principal, access
-from app.core.schemas import ApiModel
+from app.core.schemas import MAX_PAGE, ApiModel
 from app.modules.na import service
 from app.modules.na.models import Platform
 
@@ -41,7 +41,7 @@ def register_device_token(
 @router.get("/notifications")
 def list_notifications(
     unread_only: bool = False,
-    page: Annotated[int, Query(ge=1)] = 1,
+    page: Annotated[int, Query(ge=1, le=MAX_PAGE)] = 1,
     principal: Principal = Depends(any_account),
     session: Session = Depends(get_session),
 ) -> dict[str, Any]:

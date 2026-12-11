@@ -63,6 +63,38 @@ class Config(BaseSettings):
         return self.test_database_url if self.env == "test" else self.database_url
 
 
+def production_problems(config: Config) -> list[str]:
+    """What is unsafe about this configuration for ENV=prod; empty when it is fine (or not prod).
+
+    The API and the worker refuse to start in production while this list is not empty, so a
+    forgotten development default (database password, stand-in AI, emails written to the log,
+    an open or plain-HTTP browser origin) cannot reach real users unnoticed.
+    """
+    if config.env != "prod":
+        return []
+    problems: list[str] = []
+    if "ne3meh:ne3meh@" in config.database_url:
+        problems.append("DATABASE_URL still uses the development user and password (ne3meh:ne3meh).")
+    if config.ai_provider == "demo":
+        problems.append("AI_PROVIDER=demo is a scripted stand-in for demos; use stub or anthropic.")
+    if config.ai_provider == "anthropic" and not config.anthropic_api_key:
+        problems.append("AI_PROVIDER=anthropic needs ANTHROPIC_API_KEY.")
+    if config.email_provider == "LOG":
+        problems.append("EMAIL_PROVIDER=LOG writes password-reset links to the log instead of sending them; use SMTP.")
+    if config.push_provider == "FCM" and config.fcm_credentials_file is None:
+        problems.append("PUSH_PROVIDER=FCM needs FCM_CREDENTIALS_FILE.")
+    for origin in (o.strip() for o in config.cors_origins.split(",") if o.strip()):
+        if origin == "*" or not origin.startswith("https://"):
+            problems.append(f"CORS_ORIGINS entry {origin!r} must be one exact https:// origin.")
+    return problems
+
+
+def require_safe_production(config: Config) -> None:
+    problems = production_problems(config)
+    if problems:
+        raise RuntimeError("Unsafe production configuration:\n- " + "\n- ".join(problems))
+
+
 @lru_cache
 def get_config() -> Config:
     return Config()

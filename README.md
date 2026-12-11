@@ -115,3 +115,11 @@ Live, against your local backend: set `CORS_ORIGINS=http://localhost:8080` in `b
 Docker Desktop and the Android emulator both need CPU virtualization turned on in the BIOS/UEFI (Intel VT-x or AMD SVM Mode) and WSL 2.
 
 Android builds need the Android SDK command-line tools, NDK 28.2.13676358 and a system image for the emulator. Install them from Android Studio (SDK Manager / Device Manager) or with `sdkmanager`. A Pixel 7 device on Android 16 (API 36, Google APIs x86_64) is the one tested.
+
+## Run every check with one command
+
+```bash
+scripts/test_all.sh
+```
+
+Runs the backend tests, the code checks, the dependency vulnerability check, the app tests in both modes and the first app's tests, then rebuilds the requirement-to-test table in `audit/TEST_PLAN.md`. Needs the database from `docker compose up -d db`, `uv` and Flutter. The audit of December 2026 (what was tested, the bugs fixed, the open risks and what the team still has to decide) is in `audit/FINAL_REPORT.md`.

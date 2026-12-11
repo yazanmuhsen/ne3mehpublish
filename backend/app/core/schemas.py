@@ -9,6 +9,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstra
 from app.core.audit import REASON_MAX
 
 PAGE_SIZE = 20  # GR-13: fixed page size
+MAX_PAGE = 1_000_000  # technical bound: a larger number overflows the database row offset (audit BUG-008)
 
 
 class ApiModel(BaseModel):

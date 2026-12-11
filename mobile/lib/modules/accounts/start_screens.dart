@@ -281,6 +281,8 @@ class _LoginScreenState extends State<LoginScreen> {
             if (!await attempt(context, () => AccountsApi.requestPasswordReset(_email))) return;
             if (mounted) setState(() => _sent = true);
           }),
+          Btn(tr(context, 'I have the link', 'وصلني الرابط'),
+              kind: BtnKind.outline, onTap: () => go(context, const ResetPasswordScreen())),
           Btn(tr(context, 'Back to log in', 'العودة لتسجيل الدخول'),
               kind: BtnKind.ghost, onTap: () => setState(() => _forgot = false)),
         ],
@@ -440,7 +442,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final nameBad = _name.trim().length < 2 || _name.trim().length > 100;
     final phoneBad = digits.length < 8 || digits.length > 15;
     final emailBad = !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(_email.trim());
-    final pwBad = _pw.length < 8 || !RegExp(r'[A-Za-z]').hasMatch(_pw) || !RegExp(r'[0-9]').hasMatch(_pw);
+    final pwBad = !passwordMeetsRule(_pw);
     final needsDoc = _cat < 3;
     final pinRequired = _cat < 2;
     // BR-OVAM-04: contact person 2–100; registration number 3–50; participant count ≥ 1.
@@ -601,6 +603,96 @@ class _RegisterScreenState extends State<RegisterScreen> {
             goFresh(context, const AccountStatusScreen(status: AccountState.pending));
           },
         ),
+      ],
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// New password with the emailed link (FR-OVAM-04)
+// ---------------------------------------------------------------------------
+
+/// The reset email carries a link with a single-use code. The user pastes the
+/// link (or the code) here and chooses a new password.
+class ResetPasswordScreen extends StatefulWidget {
+  const ResetPasswordScreen({super.key});
+
+  @override
+  State<ResetPasswordScreen> createState() => _ResetPasswordScreenState();
+}
+
+class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
+  final _link = TextEditingController(), _pw = TextEditingController(), _again = TextEditingController();
+  bool _tried = false, _busy = false, _done = false;
+
+  @override
+  void dispose() {
+    _link.dispose();
+    _pw.dispose();
+    _again.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pw = _pw.text;
+    final linkBad = AccountsApi.resetToken(_link.text).isEmpty;
+    final pwBad = !passwordMeetsRule(pw);
+    final againBad = _again.text != pw;
+    if (_done) {
+      return AppPage(
+        title: tr(context, 'Password changed', 'تم تغيير كلمة المرور'),
+        back: false,
+        children: [
+          Notice(tr(context, 'You can log in with your new password now.', 'يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.'),
+              tone: Tone.sky, icon: Icons.check_circle_outline_rounded),
+          Btn(tr(context, 'Back to log in', 'العودة لتسجيل الدخول'), onTap: () => Navigator.of(context).maybePop()),
+        ],
+      );
+    }
+    return AppPage(
+      title: tr(context, 'New password', 'كلمة مرور جديدة'),
+      children: [
+        Field(
+          need: Need.required,
+          label: tr(context, 'Link from the email', 'الرابط من البريد'),
+          help: tr(context, 'Copy the whole link from the email and paste it here.', 'انسخ الرابط كاملاً من البريد والصقه هنا.'),
+          controller: _link,
+          onChanged: (_) => setState(() {}),
+          error: _tried && linkBad ? tr(context, 'Paste the link', 'الصق الرابط') : null,
+        ),
+        Field(
+          need: Need.required,
+          label: tr(context, 'New password', 'كلمة المرور الجديدة'),
+          help: tr(context, '8+ characters, a letter and a digit', '8 أحرف على الأقل، حرف ورقم'),
+          controller: _pw,
+          obscure: true,
+          onChanged: (_) => setState(() {}),
+          error: _tried && pwBad ? tr(context, 'Too weak', 'ضعيفة جداً') : null,
+        ),
+        Field(
+          need: Need.required,
+          label: tr(context, 'New password again', 'كلمة المرور الجديدة مرة أخرى'),
+          controller: _again,
+          obscure: true,
+          onChanged: (_) => setState(() {}),
+          error: _tried && againBad ? tr(context, 'The passwords do not match', 'كلمتا المرور غير متطابقتين') : null,
+        ),
+        Btn(tr(context, 'Save new password', 'احفظ كلمة المرور'), onTap: () async {
+          if (_busy) return;
+          if (linkBad || pwBad || againBad) {
+            setState(() => _tried = true);
+            return;
+          }
+          setState(() => _busy = true);
+          final ok = await attempt(context, () => AccountsApi.confirmPasswordReset(_link.text, pw));
+          if (mounted) {
+            setState(() {
+              _busy = false;
+              _done = ok;
+            });
+          }
+        }),
       ],
     );
   }
