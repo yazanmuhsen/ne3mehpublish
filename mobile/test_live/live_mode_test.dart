@@ -1,0 +1,79 @@
+// Live mode only: run with  flutter test --dart-define=LIVE=true test_live
+// The app's API files against a fake HTTP client.
+// ignore_for_file: invalid_use_of_visible_for_testing_member
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:ne3meh/core/backend.dart';
+import 'package:ne3meh/core/theme.dart';
+import 'package:ne3meh/modules/accounts/accounts_api.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+http.Response json(Object body, [int status = 200]) =>
+    http.Response.bytes(utf8.encode(jsonEncode(body)), status, headers: {'content-type': 'application/json'});
+
+void main() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    Backend.base = 'http://server.test/api/v1';
+    await Backend.setSession(null, null);
+    appLocale.value = const Locale('en');
+  });
+
+  test('this run is the live build', () {
+    expect(Backend.live, isTrue, reason: 'run with --dart-define=LIVE=true');
+  });
+
+  test('log in keeps the session and applies the saved language (FR-BIA-03)', () async {
+    http.Request? sent;
+    Backend.client = MockClient((r) async {
+      sent = r;
+      return json({
+        'session': {'token': 'tok-9'},
+        'account': {'id': 'a1', 'name': 'مطعم الياسمين', 'preferred_language': 'AR'},
+      });
+    });
+    expect(await AccountsApi.login('  donator@ne3meh.test ', 'secret-1'), LoginResult.success);
+    expect(sent!.url.path, '/api/v1/auth/login');
+    expect(jsonDecode(sent!.body), {'email': 'donator@ne3meh.test', 'password': 'secret-1'});
+    expect(Backend.token, 'tok-9');
+    expect(Backend.myName, 'مطعم الياسمين');
+    expect(appLocale.value.languageCode, 'ar');
+    expect((await SharedPreferences.getInstance()).getString('token'), 'tok-9');
+  });
+
+  for (final c in {
+    'INVALID_CREDENTIALS': LoginResult.invalidCredentials,
+    'ACCOUNT_LOCKED': LoginResult.locked,
+    'ACCOUNT_SUSPENDED': LoginResult.suspended,
+    'ACCOUNT_DEACTIVATED': LoginResult.suspended,
+  }.entries) {
+    test('log in answer ${c.key} is shown as ${c.value.name}', () async {
+      Backend.client = MockClient((r) async => json({'error': {'code': c.key, 'message': 'x'}}, 401));
+      expect(await AccountsApi.login('a@b.co', 'x'), c.value);
+      expect(Backend.token, isNull);
+    });
+  }
+
+  test('a saved session is picked up when the app starts', () async {
+    SharedPreferences.setMockInitialValues({'token': 'tok-3', 'api_base': 'http://other.test/api/v1'});
+    Backend.client = MockClient((r) async {
+      expect(r.url.toString(), 'http://other.test/api/v1/me');
+      expect(r.headers['Authorization'], 'Bearer tok-3');
+      return json({'account': {'id': 'a1', 'name': 'Amman Model School'}});
+    });
+    await Backend.restore();
+    expect(Backend.myName, 'Amman Model School');
+  });
+
+  test('an expired saved session starts logged out', () async {
+    SharedPreferences.setMockInitialValues({'token': 'old'});
+    Backend.client = MockClient((r) async => json({'error': {'code': 'UNAUTHENTICATED', 'message': 'x'}}, 401));
+    await Backend.restore();
+    expect(Backend.token, isNull);
+    expect(Backend.me, isNull);
+  });
+}

@@ -1,11 +1,11 @@
 {
-    "name": "Ne3meh",
-    "short_name": "Ne3meh",
+    "name": "ne3meh",
+    "short_name": "ne3meh",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#1B6B4A",
-    "theme_color": "#1B6B4A",
-    "description": "Ne3meh: surplus food and goods from businesses to charities.",
+    "background_color": "#0175C2",
+    "theme_color": "#0175C2",
+    "description": "A new Flutter project.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
