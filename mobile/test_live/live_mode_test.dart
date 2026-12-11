@@ -118,4 +118,18 @@ void main() {
     await Backend.setSession(null, null);
     expect(await const FlutterSecureStorage().read(key: 'token'), isNull);
   });
+
+  test('FR-BIA-03: the language is remembered on the device and applied when the app starts again', () async {
+    SharedPreferences.setMockInitialValues({});
+    await Backend.restore();
+    appLocale.value = const Locale('ar'); // the user switches to Arabic on the welcome page
+    await Future<void>.delayed(Duration.zero);
+    expect((await SharedPreferences.getInstance()).getString('lang'), 'ar');
+
+    appLocale.value = const Locale('en'); // a fresh start of the app begins in the default language…
+    SharedPreferences.setMockInitialValues({'lang': 'ar'});
+    await Backend.restore();
+    expect(appLocale.value.languageCode, 'ar', reason: '…and picks up the remembered one');
+    appLocale.value = const Locale('en');
+  });
 }

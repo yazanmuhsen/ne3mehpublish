@@ -62,12 +62,24 @@ class Backend {
   // ----- session -----------------------------------------------------------
 
   static const _secure = FlutterSecureStorage();
+  static bool _remembersLanguage = false;
 
   static Future<void> restore() async {
     if (!live) return;
     try {
       final p = await SharedPreferences.getInstance();
       base = p.getString('api_base') ?? _defaultBase;
+      // FR-BIA-03: the language is remembered on the device.
+      final lang = p.getString('lang');
+      if (lang == 'ar' || lang == 'en') appLocale.value = Locale(lang!);
+      if (!_remembersLanguage) {
+        _remembersLanguage = true;
+        appLocale.addListener(() async {
+          try {
+            (await SharedPreferences.getInstance()).setString('lang', appLocale.value.languageCode);
+          } catch (_) {}
+        });
+      }
       token = await _secure.read(key: 'token');
       final old = p.getString('token'); // versions before the audit kept it in plain settings
       if (old != null) {
