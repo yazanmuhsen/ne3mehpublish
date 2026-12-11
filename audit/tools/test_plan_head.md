@@ -14,8 +14,8 @@ It runs the backend tests, the backend code check, the dependency vulnerability 
 
 | What | Where | Command | Size at the end of the audit |
 |---|---|---|---|
-| Backend (API, worker, AI layer) | `backend/` | `uv run pytest` | 642 tests, about 4.5 minutes |
-| Audit tests only | `backend/` | `uv run pytest tests/audit` | 25 tests |
+| Backend (API, worker, AI layer) | `backend/` | `uv run pytest` | 642 tests, about 4 minutes |
+| Audit tests only | `backend/` | `uv run pytest tests/audit` | 22 tests |
 | App, every screen on sample data | `mobile/` | `flutter test` | 267 tests |
 | App, connected-to-server mode | `mobile/` | `flutter test --dart-define=LIVE=true test_live` | 13 tests |
 | First app (API layer tests) | `mobile_legacy/` | `flutter test` | 252 tests |
