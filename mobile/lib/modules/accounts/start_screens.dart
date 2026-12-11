@@ -499,7 +499,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
         if (_pinSet)
           Text(tr(context, '✓ Pin saved', '✓ تم حفظ الموقع'), style: F.body(context, size: 12, color: C.green))
         else if (_tried && pinBad)
-          Text(tr(context, 'Drop your pin on the map', 'حدد موقعك على الخريطة'), style: F.body(context, size: 12, color: C.alert)),
+          Text(tr(context, 'Drop your pin on the map', 'حدد موقعك على الخريطة'), style: F.body(context, size: 12, color: C.alert))
+        else
+          // Always one widget here, so the fields below keep their typed text.
+          const SizedBox.shrink(),
         Field(
           label: tr(context, 'Contact person', 'الشخص المسؤول'),
           need: Need.required,
@@ -566,7 +569,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
           if (_docSet)
             Text(tr(context, '✓ Document added', '✓ أُضيفت الوثيقة'), style: F.body(context, size: 12, color: C.green))
           else if (_tried && docBad)
-            Text(tr(context, 'Upload the registration document', 'ارفع وثيقة التسجيل'), style: F.body(context, size: 12, color: C.alert)),
+            Text(tr(context, 'Upload the registration document', 'ارفع وثيقة التسجيل'), style: F.body(context, size: 12, color: C.alert))
+          else
+            const SizedBox.shrink(),
         ],
         if (_cat == 3)
           Field(

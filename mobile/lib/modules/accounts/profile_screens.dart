@@ -120,6 +120,7 @@ class _Header extends StatelessWidget {
               Role.provider => tr(context, 'Student volunteering office.', 'مكتب العمل التطوعي للطلبة.'),
             },
             textAlign: TextAlign.center,
+            textDirection: o != null ? dirOf('${o['description'] ?? ''}') : null,
             style: F.body(context, color: C.muted)),
       ],
     );

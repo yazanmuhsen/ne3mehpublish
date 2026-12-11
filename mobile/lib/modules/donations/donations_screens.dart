@@ -92,7 +92,7 @@ Future<void> openMatch(BuildContext c, String id, {required bool donor}) async {
 
 /// "Rice · 20 kg"
 String itemLine(BuildContext c, Object? name, Object? quantity, Object? unit) =>
-    '${name ?? '–'} · ${qty(quantity)} ${units(c)[unitIndex(unit)]}';
+    '${iso(name ?? '–')} · ${qty(quantity)} ${units(c)[unitIndex(unit)]}';
 
 /// Requests tab (charity) or Offers tab (business). The class keeps the name
 /// DonationsScreen so links from notifications and offer details still work.

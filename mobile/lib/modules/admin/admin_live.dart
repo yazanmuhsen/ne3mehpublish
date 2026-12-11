@@ -332,7 +332,7 @@ String _age(BuildContext c, Object? hours) {
 }
 
 String itemLine(BuildContext c, Object? name, Object? quantity, Object? unit) =>
-    '${name ?? '–'} · ${qty(quantity)} ${units(c)[unitIndex(unit)]}';
+    '${iso(name ?? '–')} · ${qty(quantity)} ${units(c)[unitIndex(unit)]}';
 
 // ---------------------------------------------------------------------------
 // One organization: details, document, status actions, tags (FR-OVAM-02, 06; FR-OQST-06)
@@ -653,7 +653,7 @@ String problemName(BuildContext c, Object? t) => switch ('$t') {
 
 Pill reportPill(BuildContext c, Object? s) => switch ('$s') {
       'RESOLVED' => Pill(tr(c, 'Resolved', 'محلول'), tone: Tone.sky),
-      'INVESTIGATING' => Pill(tr(c, 'Investigating', 'قيد التحقيق'), tone: Tone.gold),
+      'UNDER_INVESTIGATION' => Pill(tr(c, 'Investigating', 'قيد التحقيق'), tone: Tone.gold),
       _ => Pill(tr(c, 'Open', 'مفتوح'), tone: Tone.alert),
     };
 
@@ -712,7 +712,7 @@ class _LiveAdminReportsState extends State<LiveAdminReports> with LiveLoad {
                 const SizedBox(height: 8),
                 Text('"${r['description'] ?? ''}"', style: F.body(context, size: 13)),
                 const SizedBox(height: 4),
-                Text('${tr(context, 'Reported by', 'أبلغ عنه')} ${(r['reporter'] as Map?)?['name'] ?? ''} · ${ago(context, r['created_at'])}',
+                Text('${tr(context, 'Reported by', 'أبلغ عنه')} ${iso((r['reporter'] as Map?)?['name'] ?? '')} · ${ago(context, r['created_at'])}',
                     style: F.body(context, size: 12, color: C.muted)),
               ]),
             ),
@@ -835,7 +835,7 @@ class _AdminReportScreenState extends State<AdminReportScreen> with LiveLoad {
               Expanded(child: Text(_parties(_r), style: F.body(context, size: 15, w: FontWeight.w600))),
               reportPill(context, status),
             ]),
-            Text('${tr(context, 'Reported by', 'أبلغ عنه')} ${(_r['reporter'] as Map?)?['name'] ?? ''} · ${whenText(context, _r['created_at'])}',
+            Text('${tr(context, 'Reported by', 'أبلغ عنه')} ${iso((_r['reporter'] as Map?)?['name'] ?? '')} · ${whenText(context, _r['created_at'])}',
                 style: F.body(context, size: 12.5, color: C.muted)),
             const SizedBox(height: 8),
             Text('"${_r['description'] ?? ''}"', style: F.body(context, size: 13)),
@@ -863,7 +863,7 @@ class _AdminReportScreenState extends State<AdminReportScreen> with LiveLoad {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               if (_msgs.isEmpty) Text(tr(context, 'No messages', 'لا رسائل'), style: F.body(context, size: 12.5, color: C.muted)),
               for (final m in _msgs)
-                Text('${m['sender_type'] == 'ADMIN' ? tr(context, 'Administrator', 'المسؤول') : (m['sender_name'] ?? '')}: ${m['body'] ?? ''}',
+                Text('${m['sender_type'] == 'ADMIN' ? tr(context, 'Administrator', 'المسؤول') : iso(m['sender_name'] ?? '')}: ${iso(m['body'] ?? '')}',
                     style: m['sender_type'] == 'ADMIN'
                         ? F.body(context, size: 12.5, color: C.goldInk, w: FontWeight.w600)
                         : F.body(context, size: 12.5)),
