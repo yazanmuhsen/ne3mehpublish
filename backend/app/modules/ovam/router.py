@@ -19,7 +19,7 @@ from app.core.db import get_session
 from app.core.errors import AppError, ErrorCode
 from app.core.files import FileKind, StoredFile, get_file_store, receive_form, receive_upload
 from app.core.permissions import Principal, access
-from app.core.schemas import ApiModel
+from app.core.schemas import MAX_PAGE, ApiModel
 from app.core.settings import get_platform_settings
 from app.modules.ovam import service
 from app.modules.ovam.models import ChangeRequestStatus
@@ -33,7 +33,7 @@ org_any_status = access(Role.ORG, approved=False)  # the service applies the mod
 org_approved = access(Role.ORG)
 admin_only = access(Role.ADMIN)
 
-Page = Annotated[int, Query(ge=1)]
+Page = Annotated[int, Query(ge=1, le=MAX_PAGE)]
 
 
 def _client_ip(request: Request) -> str:

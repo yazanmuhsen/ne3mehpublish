@@ -17,7 +17,7 @@ from app.core.auth.models import OrgType, Role
 from app.core.db import get_session
 from app.core.errors import AppError, ErrorCode, FieldError
 from app.core.permissions import Principal, access, check_org_type
-from app.core.schemas import ApiModel
+from app.core.schemas import MAX_PAGE, ApiModel
 from app.modules.dcc import service
 from app.modules.dcc.models import ProblemType, TransportMethod
 from app.modules.dcm.models import Category, OfferStatus
@@ -33,7 +33,7 @@ def org_or_admin(principal: Principal = Depends(_signed_in)) -> Principal:
         check_org_type(principal, [OrgType.DONATOR, OrgType.RECEIVER])
     return principal
 
-Page = Annotated[int, Query(ge=1)]
+Page = Annotated[int, Query(ge=1, le=MAX_PAGE)]
 _HHMM = re.compile(r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
 
 

@@ -52,3 +52,15 @@ def test_audit_bug_006_a_failed_statement_does_not_put_its_values_in_the_error_t
         conn.execute(text("SELECT 1 / CAST(:zero AS integer), :value"), {"zero": 0, "value": secret})
     assert secret not in str(failure.value)
     assert "hidden" in str(failure.value)
+
+
+# BUG-008: an absurdly large page number overflowed the database's row offset → 500.
+
+
+@pytest.mark.parametrize("path", ["/offers/mine", "/notifications", "/donations"])
+def test_audit_bug_008_an_absurd_page_number_is_invalid_input_not_a_server_error(client: TestClient, path: str) -> None:
+    headers = login(client, make_account(category=OrgCategory.BUSINESS))
+    r = client.get(f"/api/v1{path}?page=999999999999999999999", headers=headers)
+    _invalid(r)
+    assert {"field": "page", "code": "VALUE_OUT_OF_RANGE"} in r.json()["error"]["fields"]
+    assert client.get(f"/api/v1{path}?page=5000", headers=headers).status_code == 200  # far past the end: empty page

@@ -19,7 +19,7 @@ from app.core.db import get_session
 from app.core.errors import AppError, ErrorCode
 from app.core.files import FileKind, get_file_store, receive_upload
 from app.core.permissions import Principal, access
-from app.core.schemas import ApiModel
+from app.core.schemas import MAX_PAGE, ApiModel
 from app.modules.dcm import service
 from app.modules.dcm.models import Category, OfferStatus, Unit
 from app.modules.dcm.rules import OfferData, WindowData
@@ -120,7 +120,7 @@ def create_offer(body: OfferCreateIn, principal: Principal = Depends(donator), s
 
 @router.get("/offers/mine")
 def my_offers(
-    status: OfferStatus | None = None, page: Annotated[int, Query(ge=1)] = 1,
+    status: OfferStatus | None = None, page: Annotated[int, Query(ge=1, le=MAX_PAGE)] = 1,
     principal: Principal = Depends(donator), session: Session = Depends(get_session),
 ) -> dict[str, Any]:
     """2. PFR-DCM-01."""

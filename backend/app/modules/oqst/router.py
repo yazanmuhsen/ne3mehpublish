@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from app.core.auth.models import Role
 from app.core.db import get_session
 from app.core.permissions import Principal, access
-from app.core.schemas import ApiModel
+from app.core.schemas import MAX_PAGE, ApiModel
 from app.modules.oqst import service
 from app.modules.oqst.models import TagCode
 
@@ -38,7 +38,7 @@ def update_tag(code: TagCode, body: TagUpdateIn, principal: Principal = Depends(
 
 
 @router.get("/admin/tag-recommendations")
-def recommendations(page: Annotated[int, Query(ge=1)] = 1, _: Principal = Depends(admin), session: Session = Depends(get_session)) -> dict[str, Any]:
+def recommendations(page: Annotated[int, Query(ge=1, le=MAX_PAGE)] = 1, _: Principal = Depends(admin), session: Session = Depends(get_session)) -> dict[str, Any]:
     return service.list_recommendations(session, page)
 
 

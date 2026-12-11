@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from app.core.auth.models import OrgType, Role
 from app.core.db import get_session
 from app.core.permissions import Principal, access
-from app.core.schemas import ApiModel
+from app.core.schemas import MAX_PAGE, ApiModel
 from app.modules.usvr import service
 from app.modules.usvr.models import ApplicationStatus, OpportunityStatus
 
@@ -24,7 +24,7 @@ charity = access(Role.ORG, org_types=[OrgType.RECEIVER])
 provider = access(Role.ORG, org_types=[OrgType.VOLUNTEER_PROVIDER])
 _viewer = access(Role.ORG, Role.ADMIN)
 admin = access(Role.ADMIN)
-Page = Annotated[int, Query(ge=1)]
+Page = Annotated[int, Query(ge=1, le=MAX_PAGE)]
 
 
 def charity_provider_or_admin(principal: Principal = Depends(_viewer)) -> Principal:

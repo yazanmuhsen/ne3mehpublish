@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from app.core.auth.models import OrgType, Role
 from app.core.db import get_session
 from app.core.permissions import Principal, access, check_org_type
-from app.core.schemas import ApiModel
+from app.core.schemas import MAX_PAGE, ApiModel
 from app.modules.dcm.models import Category
 from app.modules.itr import service
 from app.modules.itr.models import FactorKind
@@ -63,7 +63,7 @@ def create_report(body: ReportIn, principal: Principal = Depends(org_or_admin), 
 
 
 @router.get("/impact-reports")
-def list_reports(page: Annotated[int, Query(ge=1)] = 1, principal: Principal = Depends(org_or_admin),
+def list_reports(page: Annotated[int, Query(ge=1, le=MAX_PAGE)] = 1, principal: Principal = Depends(org_or_admin),
                  session: Session = Depends(get_session)) -> dict[str, Any]:
     return service.list_reports(session, principal, page)
 
