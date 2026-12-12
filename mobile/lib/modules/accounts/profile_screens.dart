@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/demo.dart';
+
 import '../../core/backend.dart';
 import '../../core/live_widgets.dart';
 import '../../core/pickers.dart';
@@ -13,7 +15,7 @@ import 'accounts_api.dart';
 import 'start_screens.dart';
 
 String _name(Role r) => switch (r) {
-      Role.charity => 'Tkiyet Um Ali',
+      Role.charity => Demo.charity,
       Role.donor => 'Al-Reef Bakery',
       Role.provider => 'Amman Valley University',
     };
@@ -115,6 +117,7 @@ class _Header extends StatelessWidget {
             o != null
                 ? '${o['description'] ?? ''}'
                 : switch (role) {
+              Role.charity when Demo.thareed => Demo.about(context),
               Role.charity => tr(context, 'Serving hot meals to families in East Amman since 1999.', 'نقدّم وجبات ساخنة للعائلات في شرق عمّان منذ 1999.'),
               Role.donor => tr(context, 'Neighbourhood bakery. Fresh bread and pastries every morning.', 'مخبز الحي. خبز ومعجنات طازجة كل صباح.'),
               Role.provider => tr(context, 'Student volunteering office.', 'مكتب العمل التطوعي للطلبة.'),
@@ -206,7 +209,7 @@ class _Reviews extends StatelessWidget {
                         Text(
                             live
                                 ? '${(items[i]['reviewer'] as Map)['name']}'
-                                : donor ? (i == 0 ? 'Dar Al-Hanan' : 'Tkiyet Um Ali') : (i == 0 ? 'Green Basket Market' : 'Al-Reef Bakery'),
+                                : donor ? (i == 0 ? 'Dar Al-Hanan' : Demo.charity) : (i == 0 ? 'Green Basket Market' : 'Al-Reef Bakery'),
                             style: F.body(context, w: FontWeight.w600)),
                         Text(
                             live

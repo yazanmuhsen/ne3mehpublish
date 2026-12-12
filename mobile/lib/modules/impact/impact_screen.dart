@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/demo.dart';
+
 import '../../core/backend.dart';
 import '../../core/theme.dart';
 import '../offers/offers_screens.dart';
@@ -100,7 +102,7 @@ class _ImpactScreenState extends State<ImpactScreen> with LiveLoad {
     return AppPage(
       center: true,
       title: tr(context, 'Impact', 'الأثر'),
-      kicker: live ? Backend.myName : (widget.donor ? 'Al-Reef Bakery' : 'Tkiyet Um Ali'),
+      kicker: live ? Backend.myName : (widget.donor ? 'Al-Reef Bakery' : Demo.charityIn(context)),
       children: wait ?? [
         Seg(
           items: [tr(context, 'Week', 'أسبوع'), tr(context, 'Month', 'شهر'), tr(context, 'Year', 'سنة')],

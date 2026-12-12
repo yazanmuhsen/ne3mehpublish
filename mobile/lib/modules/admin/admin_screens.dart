@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/demo.dart';
+
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../accounts/accounts_api.dart';
@@ -148,7 +150,7 @@ class _AdminHomeState extends State<AdminHome> {
           attention: true,
           leading: const Icon(Icons.priority_high_rounded, color: C.alert),
           title: 'Mujaddara · 3 boxes',
-          sub: tr(context, 'Sahtain → Tkiyet Um Ali · 6 days', 'Sahtain ← Tkiyet Um Ali · 6 أيام'),
+          sub: tr(context, 'Sahtain → ${Demo.charity} · 6 days', 'Sahtain ← ${Demo.charityAr} · 6 أيام'),
           onTap: () => go(context, const AdminUnderReviewScreen()),
         ),
         RowCard(
@@ -226,7 +228,7 @@ class _AdminAccountsState extends State<AdminAccounts> {
     ];
     final orgs = [
       ('Al-Reef Bakery', tr(context, 'Business', 'شركة')),
-      ('Tkiyet Um Ali', tr(context, 'Charity', 'جمعية')),
+      (Demo.charity, tr(context, 'Charity', 'جمعية')),
       ('Green Basket Market', tr(context, 'Business', 'شركة')),
     ];
     return AppPage(
@@ -305,13 +307,13 @@ class _AdminAccountsState extends State<AdminAccounts> {
                     color: C.mist,
                     border: C.mist,
                     padding: const EdgeInsets.all(12),
-                    child: Text('Tkiyet Um Ali', style: F.body(context, size: 13)),
+                    child: Text(Demo.charity, style: F.body(context, size: 13)),
                   ),
                   Panel(
                     color: C.goldSoft,
                     border: C.goldSoft,
                     padding: const EdgeInsets.all(12),
-                    child: Text('Tkiyet Um Ali Food Bank', style: F.body(context, size: 13, w: FontWeight.w600)),
+                    child: Text('${Demo.charity} Food Bank', style: F.body(context, size: 13, w: FontWeight.w600)),
                   ),
                 ]),
                 const SizedBox(height: 10),
@@ -469,7 +471,7 @@ class _AdminReportsState extends State<AdminReports> {
                   ),
                   _pill(context),
                 ]),
-                Text('Al-Reef Bakery → Tkiyet Um Ali', style: F.body(context, size: 12.5, color: C.muted)),
+                Text('Al-Reef Bakery → ${Demo.charity}', style: F.body(context, size: 12.5, color: C.muted)),
                 const SizedBox(height: 8),
                 Text('"The van didn\'t come."', style: F.body(context, size: 13)),
                 const SizedBox(height: 8),
@@ -491,7 +493,7 @@ class _AdminReportsState extends State<AdminReports> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Tkiyet Um Ali: This evening works?', style: F.body(context, size: 12.5)),
+                Text('${Demo.charity}: This evening works?', style: F.body(context, size: 12.5)),
                 Text('Al-Reef Bakery: Yes, after 6.', style: F.body(context, size: 12.5)),
                 for (final m in _adminMsgs)
                   Text('${tr(context, 'Administrator', 'المسؤول')}: $m',

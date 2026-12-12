@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/demo.dart';
+
 import '../../core/backend.dart';
 import '../../core/messages.dart';
 import '../../core/theme.dart';
@@ -142,10 +144,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> with LiveLoad
                 tr(context, 'Yesterday', 'أمس'), false, const OfferDetailScreen(item: 'Cake slices', status: 5)),
           ],
         Role.provider => [
-            (Icons.campaign_outlined, tr(context, 'New opportunity', 'فرصة جديدة'), 'Tkiyet Um Ali · ${tr(context, 'Food box packing', 'تعبئة صناديق الطعام')}',
+            (Icons.campaign_outlined, tr(context, 'New opportunity', 'فرصة جديدة'), '${Demo.charity} · ${tr(context, 'Food box packing', 'تعبئة صناديق الطعام')}',
                 tr(context, '20 min', '20 د'), true, const ApplyScreen()),
             (Icons.check_circle_outline_rounded, tr(context, 'Application accepted', 'تم قبول طلبك'),
-                'Tkiyet Um Ali · ${tr(context, 'Kitchen help', 'مساعدة في المطبخ')}', tr(context, '2 h', '2 س'), true,
+                '${Demo.charity} · ${tr(context, 'Kitchen help', 'مساعدة في المطبخ')}', tr(context, '2 h', '2 س'), true,
                 const ApplyScreen(state: 2, title: 'Kitchen help')),
             (Icons.edit_calendar_outlined, tr(context, 'Opportunity changed', 'تغيّرت الفرصة'),
                 tr(context, 'Food box packing · start 9:00 → 10:00 AM', 'تعبئة صناديق الطعام · البداية 9:00 ← 10:00 ص'),

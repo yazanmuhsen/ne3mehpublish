@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/demo.dart';
+
 import '../../core/backend.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
@@ -460,7 +462,7 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> with LiveLoad
           (tr(context, 'Open until', 'مفتوح حتى'), tr(context, '3 Dec', '3 ديسمبر')),
           (tr(context, 'We need', 'نحتاج'), tr(context, 'Sealed packaging', 'تغليف محكم')),
           (tr(context, 'Collection times', 'أوقات الاستلام'), tr(context, '2 Dec · 5–8 PM', '2 ديسمبر · 5–8 م')),
-          (tr(context, 'Location', 'الموقع'), tr(context, 'Tkiyet Um Ali, Al-Hashmi St', 'Tkiyet Um Ali، شارع الهاشمي')),
+          (tr(context, 'Location', 'الموقع'), Demo.address(context)),
         ]),
         Label(tr(context, 'History', 'السجل')),
         Timeline([

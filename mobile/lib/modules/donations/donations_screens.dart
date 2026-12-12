@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/demo.dart';
+
 import '../../core/backend.dart';
 import '../../core/live_widgets.dart';
 import '../../core/theme.dart';
@@ -400,6 +402,21 @@ class _DonationsScreenState extends State<DonationsScreen> with LiveLoad {
               _Post('Croissants', '2 ${tr(c, 'boxes', 'صناديق')}', tr(c, '1 match · waiting in step 2', 'مطابقة واحدة · بانتظارهم في الخطوة 2')),
             ];
     }
+    if (Demo.thareed) {
+      return past
+          ? [
+              _Post('Ramadan iftar meals', tr(c, 'boxes', 'صناديق'), '', have: 400, need: 1000, tag: tr(c, 'Closed', 'مغلق'), status: 3),
+              _Post('Lentils', tr(c, 'kg', 'كغ'), '', have: 30, need: 100, tag: tr(c, 'Expired', 'منتهي'), status: 4),
+            ]
+          : [
+              _Post('Hot meals', tr(c, 'boxes', 'صناديق'), tr(c, '3 matches · in step 2', '3 مطابقات · في الخطوة 2'),
+                  have: 15, need: 300, tag: tr(c, 'High', 'عالٍ'), tone: Tone.alert),
+              _Post('Bread & dairy', tr(c, 'pieces', 'قطع'), tr(c, 'Covered · see step 3', 'مكتمل التغطية · الخطوة 3'),
+                  have: 65, need: 65, tag: tr(c, 'Medium', 'متوسط'), tone: Tone.gold, status: 1),
+              _Post('Rice & vegetables', tr(c, 'kg', 'كغ'), tr(c, 'Looking for matches', 'نبحث عن مطابقات'),
+                  have: 0, need: 200, tag: tr(c, 'High', 'عالٍ'), tone: Tone.alert),
+            ];
+    }
     return past
         ? [
             _Post('School bags', tr(c, 'pieces', 'قطع'), '', have: 6, need: 15, tag: tr(c, 'Closed', 'مغلق'), status: 3),
@@ -428,7 +445,7 @@ class _DonationsScreenState extends State<DonationsScreen> with LiveLoad {
       ];
     }
     // Sample counterparts: charities see businesses, businesses see charities.
-    final o1 = donor ? 'Tkiyet Um Ali' : 'Al-Reef Bakery';
+    final o1 = donor ? Demo.charity : 'Al-Reef Bakery';
     final i1 = donor ? 'TU' : 'AR';
     final o2 = donor ? 'Dar Al-Hanan' : 'Sahtain Restaurant';
     final i2 = donor ? 'DA' : 'SR';
@@ -437,16 +454,18 @@ class _DonationsScreenState extends State<DonationsScreen> with LiveLoad {
     String from(String en, String ar) =>
         donor ? tr(c, 'Their request: $en', 'طلبهم: $ar') : tr(c, 'For your request: $en', 'لطلبك: $ar');
     final meals = from('Hot meals', 'وجبات ساخنة');
-    final breakfast = from('Breakfast items', 'مواد فطور');
+    final breakfast = Demo.thareed && !donor ? from('Bread & dairy', 'خبز وألبان') : from('Breakfast items', 'مواد فطور');
+    // Waqf Thareed (food only): kitchen-friendly items on the charity side.
+    final wt = Demo.thareed && !donor;
     return [
       [
-        _Entry("Za'atar manakeesh · 3 boxes", '$o1 · ~3 km', i1, '85', tr(c, 'Reply within 5 h', 'رد خلال 5 س'),
+        _Entry(wt ? 'Arabic bread · 200 pieces' : "Za'atar manakeesh · 3 boxes", '$o1 · ~3 km', i1, '85', tr(c, 'Reply within 5 h', 'رد خلال 5 س'),
             Tone.alert, 1, 0, proposal: true, from: meals),
-        _Entry('Hummus trays · 10 boxes', '$o2 · ~30 km', i2, '75', tr(c, 'Reply within 20 h', 'رد خلال 20 س'),
+        _Entry(wt ? 'Chicken & rice · 15 boxes' : 'Hummus trays · 10 boxes', '$o2 · ~30 km', i2, '75', tr(c, 'Reply within 20 h', 'رد خلال 20 س'),
             Tone.gold, 1, 0, proposal: true, from: meals),
       ],
       [
-        _Entry('Croissants · 2 boxes', '$o2 · ~26 km', i2, '77', '', Tone.sky, 2, 1,
+        _Entry(wt ? 'Lentil soup · 6 boxes' : 'Croissants · 2 boxes', '$o2 · ~26 km', i2, '77', '', Tone.sky, 2, 1,
             proposal: true, from: meals, note: tr(c, 'You accepted · waiting for $o2', 'قبلتَ · بانتظار $o2')),
       ],
       [
@@ -470,14 +489,14 @@ class _DonationsScreenState extends State<DonationsScreen> with LiveLoad {
       [
         _Entry('Rice bags · 20 kg', '$o3 · 12 Nov', i3, '81', tr(c, 'Finished · rate them', 'مكتمل · قيّمهم'), Tone.green, 4, 1,
             done: true, from: from('Rice for families', 'أرز للعائلات'), offered: 20, unit: 0, arr: 2, hand: 2),
-        _Entry('Winter jackets · 15 pieces', '$o1 · 3 Nov', i1, '90', tr(c, 'Finished', 'مكتمل'), Tone.green, 4, 3,
-            done: true, from: from('Winter clothing', 'ملابس شتوية'), offered: 15, unit: 1, arr: 2, hand: 2, rated: true),
+        _Entry(wt ? 'Lentils · 15 kg' : 'Winter jackets · 15 pieces', '$o1 · 3 Nov', i1, '90', tr(c, 'Finished', 'مكتمل'), Tone.green, 4, 3,
+            done: true, from: wt ? from('Lentils for soup', 'عدس للشوربة') : from('Winter clothing', 'ملابس شتوية'), offered: 15, unit: wt ? 0 : 1, arr: 2, hand: 2, rated: true),
       ],
       [
         _Entry('Arabic bread · 18 pieces', '$o3 · ~36 km', i3, '58', tr(c, 'Expired', 'انتهت'), Tone.mist, 0, 0, proposal: true),
         _Entry('Fresh tomatoes · 30 kg', '$o2 · ~36 km', i2, '71', tr(c, 'Cancelled', 'ملغاة'), Tone.mist, 0, 2, proposal: true),
         _Entry('Pastries · 4 boxes', '$o3 · ~44 km', i3, '52', tr(c, 'Rejected', 'مرفوضة'), Tone.mist, 0, 1, proposal: true),
-        _Entry('Cleaning sprays · 12 pieces', '$o2 · 9 Nov', i2, '74', tr(c, 'Donation cancelled', 'أُلغي التبرع'), Tone.mist, 0, 4,
+        _Entry(wt ? 'Cooking oil · 12 pieces' : 'Cleaning sprays · 12 pieces', '$o2 · 9 Nov', i2, '74', tr(c, 'Donation cancelled', 'أُلغي التبرع'), Tone.mist, 0, 4,
             offered: 12, unit: 1, arr: 2, hand: 5),
       ],
     ];
@@ -1063,7 +1082,7 @@ class _DonationScreenState extends State<DonationScreen> with LiveLoad {
 
   String get _other => Backend.live
       ? '${((widget.donor ? _d['receiver'] : _d['donor']) as Map?)?['name'] ?? ''}'
-      : widget.other ?? (widget.donor ? 'Tkiyet Um Ali' : 'Al-Reef Bakery');
+      : widget.other ?? (widget.donor ? Demo.charity : 'Al-Reef Bakery');
   String _unitName(BuildContext c) => units(c)[_unit];
   bool get _active => _hand != 2 && _hand != 5;
   bool get _food => Backend.live
@@ -1454,7 +1473,7 @@ class _DonationScreenState extends State<DonationScreen> with LiveLoad {
     final conversation = _d['conversation'] as Map?;
     final canPost = (conversation ?? const {})['can_post'] == true;
     final open = live ? canPost : _active;
-    final me = widget.donor ? 'Al-Reef Bakery' : 'Tkiyet Um Ali';
+    final me = widget.donor ? 'Al-Reef Bakery' : Demo.charity;
     return [
       if (live && _msgs.isEmpty) EmptyBox(tr(c, 'No messages yet', 'لا رسائل بعد')),
       for (final m in _msgs)
@@ -1581,7 +1600,7 @@ class _DonationScreenState extends State<DonationScreen> with LiveLoad {
         KvList([
           (tr(c, 'Pickup', 'الاستلام'), live ? _methodName(c, DonationsApi.methods.indexOf('${_proposal?['transport_method']}')) : _methodName(c, 1)),
           (tr(c, 'When', 'متى'), live ? _whenOf(c, _proposal) : tr(c, 'Tomorrow · 10:00 AM', 'غداً · 10:00 ص')),
-          (tr(c, 'Where', 'أين'), live ? '${_proposal?['location_text'] ?? '–'}' : tr(c, 'Tkiyet Um Ali, Al-Hashmi St', 'Tkiyet Um Ali، شارع الهاشمي')),
+          (tr(c, 'Where', 'أين'), live ? '${_proposal?['location_text'] ?? '–'}' : Demo.address(c)),
           (tr(c, 'Notes', 'ملاحظات'), live ? '${_proposal?['notes'] ?? '–'}' : tr(c, 'We’ll bring it in two crates.', 'سنحضرها في صندوقين.')),
         ]),
         if (!_contactOk)
@@ -1659,7 +1678,7 @@ class _DonationScreenState extends State<DonationScreen> with LiveLoad {
       Field(
         need: Need.required,
         label: tr(c, 'Location', 'الموقع'),
-        initial: _method == 1 ? tr(c, 'Tkiyet Um Ali, Al-Hashmi St', 'Tkiyet Um Ali، شارع الهاشمي') : where,
+        initial: _method == 1 ? Demo.address(c) : where,
         key: ValueKey(_method),
         maxLength: 200,
       ),
