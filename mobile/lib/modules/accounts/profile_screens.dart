@@ -344,7 +344,7 @@ class _ProfileScreenState extends State<ProfileScreen> with LiveLoad {
         onTap: () => go(context, EditProfileScreen(role: role)),
       ),
       children: [
-        if (_pendingChange && !indep)
+        if (_pendingChange && !indep && !(Demo.thareed && role == Role.charity))
           Notice(
             tr(context, 'Name change waiting for approval', 'تغيير الاسم بانتظار الموافقة'),
             icon: Icons.schedule_rounded,
@@ -387,7 +387,7 @@ class _ProfileScreenState extends State<ProfileScreen> with LiveLoad {
                   child: ListTile(
                   leading: const Icon(Icons.place_outlined, color: C.goldInk),
                   title: Text(tr(context, 'Address', 'العنوان'), style: F.body(context, size: 12, color: C.muted)),
-                  subtitle: Text(live ? '${me['address_text'] ?? '–'}' : tr(context, '12 Al-Madina St, Jabal Amman', '12 شارع المدينة، جبل عمّان'), style: F.body(context, w: FontWeight.w600)),
+                  subtitle: Text(live ? '${me['address_text'] ?? '–'}' : (Demo.thareed && role == Role.charity ? Demo.address(context) : tr(context, '12 Al-Madina St, Jabal Amman', '12 شارع المدينة، جبل عمّان')), style: F.body(context, w: FontWeight.w600)),
                   trailing: AnimatedRotation(
                     turns: _mapOpen ? 0.25 : 0,
                     duration: const Duration(milliseconds: 200),
