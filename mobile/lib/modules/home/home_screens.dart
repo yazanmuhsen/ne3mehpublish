@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/demo.dart';
+
 import '../../core/backend.dart';
 import '../../core/live_widgets.dart';
 import '../../core/theme.dart';
@@ -449,7 +451,7 @@ class CharityHome extends StatelessWidget {
     return AppPage(
       back: false,
       kicker: greeting(context),
-      title: 'Tkiyet Um Ali',
+      title: Demo.charityIn(context),
       trailing: _bell(context, Role.charity),
       children: [
         _GoldBar(tr(context, 'New request', 'طلب جديد'), Icons.add_rounded, () => go(context, const NewRequestScreen())),

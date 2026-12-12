@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'backend.dart';
+import 'demo.dart';
 import 'pickers.dart';
 import 'theme.dart';
 
@@ -1174,12 +1175,13 @@ class LogoRing extends StatelessWidget {
     'AW': Color(0xFF4A5E8A), // Al-Wadi Dairy
     'NP': Color(0xFF8A4A6A), // Nour Pastry
     'JC': Color(0xFF5B606B), // Jabal Café
+    'WT': Color(0xFF7A3E12), // Waqf Thareed (demo)
   };
 
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(size * 0.24);
-    if (charityLogo) {
+    if (charityLogo && !Demo.thareed) {
       return Container(
         width: size,
         height: size,
@@ -1188,7 +1190,7 @@ class LogoRing extends StatelessWidget {
         child: Image.asset('assets/tkiyet.png', fit: BoxFit.contain),
       );
     }
-    final ini = (initials ?? '').toUpperCase();
+    final ini = (charityLogo ? 'WT' : initials ?? '').toUpperCase();
     final color = _colors[ini] ?? C.blue;
     return Container(
       width: size,

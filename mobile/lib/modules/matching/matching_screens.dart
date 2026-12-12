@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/demo.dart';
+
 import '../../core/backend.dart';
 import '../../core/live_widgets.dart';
 import '../../core/theme.dart';
@@ -130,7 +132,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen> with LiveLoad {
     final comp = (_m['components'] as Map?) ?? const {}, weights = (_m['weights'] as Map?) ?? const {};
     int pts(String k) => (((comp[k] as num?) ?? 0) * ((weights[k] as num?) ?? 0)).round();
     int w(String k) => ((weights[k] as num?) ?? 0).round();
-    final other = live ? '${party['name']}' : widget.org ?? (donor ? 'Tkiyet Um Ali' : 'Al-Reef Bakery');
+    final other = live ? '${party['name']}' : widget.org ?? (donor ? Demo.charity : 'Al-Reef Bakery');
     final item = live
         ? '${mOffer['item_name']} · ${qty(mOffer['quantity'])} ${units(context)[unitIndex(mOffer['unit'])]}'
         : widget.item ?? "Za'atar manakeesh · 3 boxes";
@@ -202,7 +204,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen> with LiveLoad {
             children: [
               live
                   ? OrgLogo(size: 52, name: other, url: party['logo_url'] as String?)
-                  : donor && (widget.org == null || widget.org == 'Tkiyet Um Ali')
+                  : donor && (widget.org == null || widget.org == Demo.charity)
                   ? const LogoRing(size: 52, charityLogo: true)
                   : LogoRing(size: 52, initials: initials),
               const SizedBox(width: 14),
@@ -358,7 +360,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen> with LiveLoad {
             (tr(context, 'Address', 'العنوان'),
                 live
                     ? '${(_m['counterparty_location'] as Map?)?['address_text'] ?? '–'}'
-                    : donor ? tr(context, 'Tkiyet Um Ali, Al-Hashmi St', 'Tkiyet Um Ali، شارع الهاشمي') : tr(context, '12 Al-Madina St, Jabal Amman', '12 شارع المدينة، جبل عمّان')),
+                    : donor ? Demo.address(context) : tr(context, '12 Al-Madina St, Jabal Amman', '12 شارع المدينة، جبل عمّان')),
             if (!live) (tr(context, 'Contact', 'التواصل'), donor ? 'Huda Khalil · +962 79 555 0199' : 'Omar Nasser · +962 79 555 0111'),
           ]),
           Btn(tr(context, 'Open donation', 'فتح التبرع'),

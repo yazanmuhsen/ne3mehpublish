@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/demo.dart';
+
 import '../../core/backend.dart';
 import '../../core/pickers.dart';
 import '../../core/theme.dart';
@@ -189,11 +191,12 @@ class _LoginScreenState extends State<LoginScreen> {
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (s) {
-        Widget item(String en, String ar, IconData icon, Widget page) => ListTile(
+        Widget item(String en, String ar, IconData icon, Widget page, {bool thareed = false}) => ListTile(
               leading: Icon(icon, color: C.goldInk),
               title: Text(tr(s, en, ar), style: F.body(s, w: FontWeight.w600)),
               onTap: () {
                 Navigator.pop(s);
+                Demo.thareed = thareed;
                 goFresh(context, page);
               },
             );
@@ -211,6 +214,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 item('Charity', 'جمعية', Icons.volunteer_activism_outlined, const CharityApp()),
+                item('Waqf Thareed (charity)', 'وقف ثريد (جمعية)', Icons.soup_kitchen_outlined, const CharityApp(), thareed: true),
                 item('Business', 'شركة', Icons.storefront_outlined, const DonorApp()),
                 item('University', 'جامعة', Icons.school_outlined, const ProviderApp()),
                 item('Administrator', 'مسؤول', Icons.admin_panel_settings_outlined, const AdminApp()),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/demo.dart';
+
 import '../../core/backend.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
@@ -700,7 +702,7 @@ class _OpportunitiesScreenState extends State<OpportunitiesScreen> with LiveLoad
   Widget build(BuildContext context) {
     // (title, charity, km, date, spots left)
     final all = [
-      (tr(context, 'Food box packing', 'تعبئة صناديق الطعام'), 'Tkiyet Um Ali', 3, tr(context, 'Sat 5 Dec · 9 AM–1 PM', 'السبت 5 ديسمبر · 9 ص–1 م'), 8),
+      (tr(context, 'Food box packing', 'تعبئة صناديق الطعام'), Demo.charity, 3, tr(context, 'Sat 5 Dec · 9 AM–1 PM', 'السبت 5 ديسمبر · 9 ص–1 م'), 8),
       (tr(context, 'Iftar meal serving', 'تقديم وجبات'), 'Dar Al-Hanan', 9, tr(context, 'Thu 10 Dec · 4–8 PM', 'الخميس 10 ديسمبر · 4–8 م'), 15),
       (tr(context, 'Toy sorting', 'فرز الألعاب'), 'Al-Amal Society', 6, tr(context, 'Sat 19 Dec · 10 AM–1 PM', 'السبت 19 ديسمبر · 10 ص–1 م'), 6),
     ];
@@ -791,19 +793,19 @@ class _OpportunitiesScreenState extends State<OpportunitiesScreen> with LiveLoad
         if (_tab == 1 && !live) ...[
           RowCard(
             title: tr(context, 'Food box packing', 'تعبئة صناديق الطعام'),
-            sub: tr(context, 'Tkiyet Um Ali · 6 people', 'Tkiyet Um Ali · 6 أشخاص'),
+            sub: tr(context, '${Demo.charity} · 6 people', '${Demo.charityAr} · 6 أشخاص'),
             pill: Pill(tr(context, 'Pending', 'قيد الانتظار'), tone: Tone.gold),
             onTap: () => go(context, const ApplyScreen(state: 1)),
           ),
           RowCard(
             title: tr(context, 'Kitchen help', 'مساعدة في المطبخ'),
-            sub: tr(context, 'Tkiyet Um Ali · 5 people', 'Tkiyet Um Ali · 5 أشخاص'),
+            sub: tr(context, '${Demo.charity} · 5 people', '${Demo.charityAr} · 5 أشخاص'),
             pill: Pill(tr(context, 'Accepted', 'مقبول'), tone: Tone.sky),
             onTap: () => go(context, const ApplyScreen(state: 2, title: 'Kitchen help')),
           ),
           RowCard(
             title: tr(context, 'Clothing sort', 'فرز الملابس'),
-            sub: tr(context, 'Tkiyet Um Ali · attended 6 of 6', 'Tkiyet Um Ali · حضر 6 من 6'),
+            sub: tr(context, '${Demo.charity} · attended 6 of 6', '${Demo.charityAr} · حضر 6 من 6'),
             pill: Pill(tr(context, 'Completed', 'منجزة'), tone: Tone.green),
             onTap: () => go(context, const ApplyScreen(state: 5, title: 'Clothing sort')),
           ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/demo.dart';
+
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../offers/offers_screens.dart';
@@ -402,9 +404,9 @@ class _AdminMatchesScreenState extends State<AdminMatchesScreen> {
     if (Backend.live) return const LiveMatches();
     // (offer → request, parties, status index, score, S source, AI reason)
     final all = [
-      ("Za'atar manakeesh → Hot meals", 'Al-Reef Bakery · Tkiyet Um Ali', 1, '85', 'AI', 'Baked snack, not a hot meal.'),
-      ('Croissants → Hot meals', 'Sahtain Restaurant · Tkiyet Um Ali', 2, '77', 'AI', 'Pastry, not a hot meal, but same category.'),
-      ('Yogurt cups → Breakfast items', 'Al-Reef Bakery · Tkiyet Um Ali', 3, '88', 'FALLBACK', '—'),
+      ("Za'atar manakeesh → Hot meals", 'Al-Reef Bakery · ${Demo.charity}', 1, '85', 'AI', 'Baked snack, not a hot meal.'),
+      ('Croissants → Hot meals', 'Sahtain Restaurant · ${Demo.charity}', 2, '77', 'AI', 'Pastry, not a hot meal, but same category.'),
+      ('Yogurt cups → Breakfast items', 'Al-Reef Bakery · ${Demo.charity}', 3, '88', 'FALLBACK', '—'),
       ('Pastries → Snacks', 'Green Basket Market · Dar Al-Hanan', 4, '52', 'CATEGORY_ONLY', '—'),
     ];
     final names = [
@@ -542,19 +544,19 @@ class _AdminRecordsScreenState extends State<AdminRecordsScreen> {
         ('Cake slices · 6 boxes', 'Al-Reef Bakery', tr(context, 'Expired', 'منتهي'), Tone.mist),
       ],
       [
-        ('Hot meals · 5 boxes', 'Tkiyet Um Ali', tr(context, 'Open · 3 matched', 'مفتوح · 3 مطابَقة'), Tone.sky),
-        ('Breakfast items · 65 pieces', 'Tkiyet Um Ali', tr(context, 'Matched', 'مطابَق'), Tone.gold),
-        ('Blankets · 40 pieces', 'Tkiyet Um Ali', tr(context, 'Expired', 'منتهي'), Tone.mist),
+        ('Hot meals · 5 boxes', Demo.charity, tr(context, 'Open · 3 matched', 'مفتوح · 3 مطابَقة'), Tone.sky),
+        ('Breakfast items · 65 pieces', Demo.charity, tr(context, 'Matched', 'مطابَق'), Tone.gold),
+        ('Blankets · 40 pieces', Demo.charity, tr(context, 'Expired', 'منتهي'), Tone.mist),
       ],
       [
-        ('Yogurt cups · 40', 'Al-Reef Bakery → Tkiyet Um Ali', tr(context, 'Active', 'نشط'), Tone.gold),
-        ('Mujaddara · 3', 'Sahtain Restaurant → Tkiyet Um Ali', tr(context, 'Under review', 'قيد المراجعة'), Tone.alert),
-        ('Rice bags · 20 kg', 'Green Basket Market → Tkiyet Um Ali', tr(context, 'Completed', 'مكتمل'), Tone.green),
+        ('Yogurt cups · 40', 'Al-Reef Bakery → ${Demo.charity}', tr(context, 'Active', 'نشط'), Tone.gold),
+        ('Mujaddara · 3', 'Sahtain Restaurant → ${Demo.charity}', tr(context, 'Under review', 'قيد المراجعة'), Tone.alert),
+        ('Rice bags · 20 kg', 'Green Basket Market → ${Demo.charity}', tr(context, 'Completed', 'مكتمل'), Tone.green),
       ],
       [
-        (tr(context, 'Food box packing', 'تعبئة صناديق الطعام'), 'Tkiyet Um Ali · 12 / 20', tr(context, 'Open', 'مفتوحة'), Tone.sky),
-        (tr(context, 'Kitchen help', 'مساعدة في المطبخ'), 'Tkiyet Um Ali · 10 / 10', tr(context, 'Filled', 'مكتملة العدد'), Tone.gold),
-        (tr(context, 'Clothing sort', 'فرز الملابس'), 'Tkiyet Um Ali · 14 attended', tr(context, 'Completed', 'منجزة'), Tone.green),
+        (tr(context, 'Food box packing', 'تعبئة صناديق الطعام'), '${Demo.charity} · 12 / 20', tr(context, 'Open', 'مفتوحة'), Tone.sky),
+        (tr(context, 'Kitchen help', 'مساعدة في المطبخ'), '${Demo.charity} · 10 / 10', tr(context, 'Filled', 'مكتملة العدد'), Tone.gold),
+        (tr(context, 'Clothing sort', 'فرز الملابس'), '${Demo.charity} · 14 attended', tr(context, 'Completed', 'منجزة'), Tone.green),
       ],
     ];
     return AppPage(

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/demo.dart';
+
 import '../../core/backend.dart';
 import '../../core/live_widgets.dart';
 import '../../core/pickers.dart';
@@ -1221,7 +1223,7 @@ class _OfferDetailScreenState extends State<OfferDetailScreen> with LiveLoad {
         if (!live && (_status >= 1 && _status <= 3 || _status == 6))
           RowCard(
             leading: const Icon(Icons.volunteer_activism_outlined, color: C.goldInk),
-            title: tr(context, 'Donation with Tkiyet Um Ali', 'تبرع مع Tkiyet Um Ali'),
+            title: tr(context, 'Donation with ${Demo.charity}', 'تبرع مع ${Demo.charityAr}'),
             onTap: () => go(
                 context,
                 DonationScreen(
@@ -1298,8 +1300,8 @@ class _OfferDetailScreenState extends State<OfferDetailScreen> with LiveLoad {
                         ? (live
                             ? tr(context, 'It can’t be undone. The donation is cancelled too, and the charity sees your reason.',
                                 'لا يمكن التراجع. يُلغى التبرع أيضاً، وترى الجمعية السبب.')
-                            : tr(context, 'It can’t be undone. The donation with Tkiyet Um Ali is cancelled too, and they see your reason.',
-                                'لا يمكن التراجع. يُلغى التبرع مع Tkiyet Um Ali أيضاً، ويرون السبب.'))
+                            : tr(context, 'It can’t be undone. The donation with ${Demo.charity} is cancelled too, and they see your reason.',
+                                'لا يمكن التراجع. يُلغى التبرع مع ${Demo.charityAr} أيضاً، ويرون السبب.'))
                         : tr(context, 'It can’t be undone. Matches waiting for an answer are cancelled.',
                             'لا يمكن التراجع. تُلغى المطابقات التي لم يُرد عليها.'),
                     ok: tr(context, 'Cancel offer', 'إلغاء العرض'),

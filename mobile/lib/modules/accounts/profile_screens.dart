@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/demo.dart';
+
 import '../../core/backend.dart';
 import '../../core/live_widgets.dart';
 import '../../core/pickers.dart';
@@ -13,7 +15,7 @@ import 'accounts_api.dart';
 import 'start_screens.dart';
 
 String _name(Role r) => switch (r) {
-      Role.charity => 'Tkiyet Um Ali',
+      Role.charity => Demo.charity,
       Role.donor => 'Al-Reef Bakery',
       Role.provider => 'Amman Valley University',
     };
@@ -115,6 +117,7 @@ class _Header extends StatelessWidget {
             o != null
                 ? '${o['description'] ?? ''}'
                 : switch (role) {
+              Role.charity when Demo.thareed => Demo.about(context),
               Role.charity => tr(context, 'Serving hot meals to families in East Amman since 1999.', 'نقدّم وجبات ساخنة للعائلات في شرق عمّان منذ 1999.'),
               Role.donor => tr(context, 'Neighbourhood bakery. Fresh bread and pastries every morning.', 'مخبز الحي. خبز ومعجنات طازجة كل صباح.'),
               Role.provider => tr(context, 'Student volunteering office.', 'مكتب العمل التطوعي للطلبة.'),
@@ -206,7 +209,7 @@ class _Reviews extends StatelessWidget {
                         Text(
                             live
                                 ? '${(items[i]['reviewer'] as Map)['name']}'
-                                : donor ? (i == 0 ? 'Dar Al-Hanan' : 'Tkiyet Um Ali') : (i == 0 ? 'Green Basket Market' : 'Al-Reef Bakery'),
+                                : donor ? (i == 0 ? 'Dar Al-Hanan' : Demo.charity) : (i == 0 ? 'Green Basket Market' : 'Al-Reef Bakery'),
                             style: F.body(context, w: FontWeight.w600)),
                         Text(
                             live
@@ -341,7 +344,7 @@ class _ProfileScreenState extends State<ProfileScreen> with LiveLoad {
         onTap: () => go(context, EditProfileScreen(role: role)),
       ),
       children: [
-        if (_pendingChange && !indep)
+        if (_pendingChange && !indep && !(Demo.thareed && role == Role.charity))
           Notice(
             tr(context, 'Name change waiting for approval', 'تغيير الاسم بانتظار الموافقة'),
             icon: Icons.schedule_rounded,
@@ -384,7 +387,7 @@ class _ProfileScreenState extends State<ProfileScreen> with LiveLoad {
                   child: ListTile(
                   leading: const Icon(Icons.place_outlined, color: C.goldInk),
                   title: Text(tr(context, 'Address', 'العنوان'), style: F.body(context, size: 12, color: C.muted)),
-                  subtitle: Text(live ? '${me['address_text'] ?? '–'}' : tr(context, '12 Al-Madina St, Jabal Amman', '12 شارع المدينة، جبل عمّان'), style: F.body(context, w: FontWeight.w600)),
+                  subtitle: Text(live ? '${me['address_text'] ?? '–'}' : (Demo.thareed && role == Role.charity ? Demo.address(context) : tr(context, '12 Al-Madina St, Jabal Amman', '12 شارع المدينة، جبل عمّان')), style: F.body(context, w: FontWeight.w600)),
                   trailing: AnimatedRotation(
                     turns: _mapOpen ? 0.25 : 0,
                     duration: const Duration(milliseconds: 200),
